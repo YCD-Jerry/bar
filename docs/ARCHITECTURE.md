@@ -82,7 +82,8 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 |---|---|
 | pages/index | 首页：局列表、按区筛选 |
 | pages/map | 上海酒鬼地图（原生 map 组件，坐标 GCJ-02） |
-| pages/games | 小游戏「手速干杯」+ 排行榜 |
+| pages/games | 游戏厅首页（霓虹灯牌墙），目录在 `src/utils/minigame-catalog.js` |
+| minigames/*（分包） | 七个小游戏：抓手指、骰盅、数字炸弹、定时炸弹、真心话大冒险、谁是卧底、手速干杯（带排行榜）。详见 [MINIGAMES.md](MINIGAMES.md) |
 | pages/mine | 我的：订单、进入组局人端、客服 |
 | pages/party/detail | 局详情 + 报名支付 |
 | pages/order/* | 订单列表 / 详情（支付、取消、售后） |

@@ -2,7 +2,7 @@
   "pages": [
     { "path": "pages/index/index", "style": { "navigationBarTitleText": "今晚组局" } },
     { "path": "pages/map/map", "style": { "navigationBarTitleText": "上海酒鬼地图" } },
-    { "path": "pages/games/games", "style": { "navigationBarTitleText": "小游戏" } },
+    { "path": "pages/games/games", "style": { "navigationBarTitleText": "游戏厅", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
     { "path": "pages/mine/mine", "style": { "navigationBarTitleText": "我的" } },
     { "path": "pages/login/login", "style": { "navigationBarTitleText": "登录" } },
     { "path": "pages/party/detail", "style": { "navigationBarTitleText": "局详情" } },
@@ -18,6 +18,18 @@
         { "path": "apply", "style": { "navigationBarTitleText": "成为组局人" } },
         { "path": "create", "style": { "navigationBarTitleText": "发布新局" } },
         { "path": "detail", "style": { "navigationBarTitleText": "局管理" } }
+      ]
+    },
+    {
+      "root": "minigames",
+      "pages": [
+        { "path": "grab", "style": { "navigationBarTitleText": "抓手指", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+        { "path": "dice", "style": { "navigationBarTitleText": "骰盅", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+        { "path": "number", "style": { "navigationBarTitleText": "数字炸弹", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+        { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+        { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+        { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+        { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯" } }
       ]
     }
   ],

@@ -1,89 +1,51 @@
 <template>
-  <view>
-    <view class="card">
-      <view class="title">🍺 手速干杯</view>
-      <view class="muted">20 秒内点中尽可能多的酒杯。成绩进入全服排行榜。</view>
-      <view class="muted">（引流小游戏示例：后续可在 games/ 下按同样方式添加更多游戏）</view>
+  <view class="mg-page hall">
+    <view class="head" :style="hueStyle('pink')">
+      <text class="kicker">TONIGHT · SHANGHAI</text>
+      <text class="title neon">今晚玩什么</text>
+      <text class="sub">酒桌游戏一台手机就能开局，全部免费。</text>
     </view>
 
-    <view class="hud row">
-      <text>得分 {{ score }}</text>
-      <text>剩余 {{ left }}s</text>
-    </view>
-    <view class="grid">
-      <view v-for="i in 9" :key="i" class="cell" :class="{ hot: target === i - 1 && playing }" @click="hit(i - 1)">
-        <text v-if="target === i - 1 && playing">🍺</text>
+    <view class="wall">
+      <view v-for="(g, i) in games" :key="g.id" class="sign tube" :class="{ wide: i === 0 }" :style="hueStyle(g.hue)" hover-class="mg-btn-hover" @click="open(g.id)">
+        <text class="sign-en">{{ g.en }}</text>
+        <text class="sign-name neon">{{ g.name }}</text>
+        <text class="sign-blurb">{{ g.blurb }}</text>
+        <view class="chips"><text class="chip">{{ g.tag }}</text><text class="chip">{{ g.players }}</text></view>
       </view>
     </view>
-    <button class="btn start" :disabled="playing" @click="start">{{ playing ? '进行中…' : '开始' }}</button>
 
-    <view class="card">
-      <view class="row"><text>排行榜</text><text class="muted">Top 50</text></view>
-      <view v-for="(r, i) in board" :key="r.userId" class="row rank">
-        <text>{{ i + 1 }}. {{ r.nickname || '酒友' }}</text>
-        <text class="price">{{ r.best }}</text>
-      </view>
-      <view v-if="!board.length" class="muted">还没有人上榜</view>
-    </view>
+    <text class="foot">理性饮酒 · 未成年人请勿饮酒 · 喝酒不开车</text>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { onHide, onShow } from '@dcloudio/uni-app';
-import { api } from '@/api';
-import { userStore } from '@/store/user';
+// 游戏厅首页：一面霓虹灯牌墙。具体游戏在 minigames 分包里，不占主包体积。
+import { GAMES, RANKED_GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 
-const GAME_KEY = 'cheers-tap';
-const score = ref(0);
-const left = ref(20);
-const target = ref(-1);
-const playing = ref(false);
-const board = ref<Array<{ userId: number; best: number; nickname: string }>>([]);
-let timer: ReturnType<typeof setInterval> | undefined;
-
-const loadBoard = async () => (board.value = await api.leaderboard(GAME_KEY));
-const next = () => {
-  let n = target.value;
-  while (n === target.value) n = Math.floor(Math.random() * 9);
-  target.value = n;
-};
-
-function start() {
-  score.value = 0;
-  left.value = 20;
-  playing.value = true;
-  next();
-  timer = setInterval(() => {
-    left.value -= 1;
-    if (left.value <= 0) end();
-  }, 1000);
-}
-function hit(i: number) {
-  if (!playing.value || i !== target.value) return;
-  score.value += 1;
-  next();
-}
-async function end() {
-  clearInterval(timer);
-  playing.value = false;
-  target.value = -1;
-  uni.showToast({ title: `得分 ${score.value}`, icon: 'none' });
-  if (userStore.loggedIn) {
-    await api.submitScore(GAME_KEY, score.value).catch(() => undefined);
-    loadBoard();
-  }
-}
-
-onShow(loadBoard);
-onHide(() => playing.value && end());
+const games = [...GAMES, ...RANKED_GAMES];
+const open = (id: string) => uni.navigateTo({ url: `/minigames/${id}` });
 </script>
 
-<style lang="scss" scoped>
-.title { font-size: 34rpx; font-weight: 800; margin-bottom: 8rpx; }
-.hud { padding: 0 32rpx; font-size: 32rpx; }
-.grid { display: flex; flex-wrap: wrap; padding: 16rpx; }
-.cell { width: calc(33.33% - 24rpx); height: 200rpx; margin: 12rpx; border-radius: 20rpx; background: $card; display: flex; align-items: center; justify-content: center; font-size: 80rpx; &.hot { background: rgba(245, 184, 65, .2); } }
-.start { margin: 0 32rpx; }
-.rank { margin-top: 16rpx; }
+<style lang="scss">
+@import '@/minigames/neon.scss';
+
+.hall { padding: 40rpx 28rpx; }
+.head { display: flex; flex-direction: column; padding: 0 8rpx 36rpx; }
+.kicker { font-size: 22rpx; letter-spacing: 10rpx; color: $mg-mute; }
+.title { font-size: 76rpx; font-weight: 900; letter-spacing: 4rpx; line-height: 1.25; }
+.sub { font-size: 26rpx; color: $mg-mute; }
+.wall { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.sign {
+  width: 334rpx; min-height: 300rpx; box-sizing: border-box; margin-bottom: 26rpx; padding: 30rpx;
+  display: flex; flex-direction: column; background: $mg-panel;
+  &.wide { width: 100%; min-height: 260rpx; }
+}
+.sign-en { font-size: 24rpx; letter-spacing: 8rpx; color: var(--hue); }
+.sign-name { font-size: 40rpx; font-weight: 900; margin: 10rpx 0 6rpx; }
+.wide .sign-name { font-size: 64rpx; }
+.sign-blurb { font-size: 24rpx; color: $mg-mute; flex: 1; }
+.chips { display: flex; flex-wrap: wrap; margin-top: 16rpx; }
+.chip { font-size: 20rpx; padding: 4rpx 18rpx; margin-right: 12rpx; border-radius: 999rpx; border: 1px solid var(--hue); color: var(--hue); }
+.foot { margin-top: auto; padding: 24rpx 0; text-align: center; font-size: 22rpx; color: $mg-mute; letter-spacing: 3rpx; }
 </style>

@@ -1,0 +1,226 @@
+/* 酒局游戏厅 · 视觉方向：深夜里的霓虹灯牌。
+   布局思路：首页是一面"灯牌墙"，每个游戏一块自带颜色的发光招牌；进游戏后整屏只做一件事。
+   单一深色主题（夜店场景），不跟随系统浅色模式。字体只用系统字体，不依赖任何外部 CDN。 */
+:root {
+  color-scheme: dark;
+  --ink: #150a22;        /* 夜色底 */
+  --panel: #21123a;      /* 面板 */
+  --panel-2: #2c1a4a;    /* 抬起的面板 */
+  --line: #47306b;       /* 描边（细、带紫） */
+  --text: #f7f0ff;
+  --mute: #b19fcb;
+  --pink: #ff4fa8;
+  --cyan: #45e3ff;
+  --amber: #ffbe3d;
+  --coral: #ff7a55;
+  --violet: #b08cff;
+  --lime: #b9ff5c;
+  --danger: #ff3b5c;
+  --hue: var(--pink);    /* 当前游戏的主色，由 [data-hue] 覆盖 */
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-num: "DIN Alternate", "DIN Condensed", "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", var(--font-body);
+  --r: 22px;
+  --tap: 56px;
+}
+[data-hue="pink"] { --hue: var(--pink); }
+[data-hue="cyan"] { --hue: var(--cyan); }
+[data-hue="amber"] { --hue: var(--amber); }
+[data-hue="coral"] { --hue: var(--coral); }
+[data-hue="violet"] { --hue: var(--violet); }
+[data-hue="lime"] { --hue: var(--lime); }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+h1, h2, p { margin: 0; }
+
+#app {
+  position: relative;
+  max-width: 480px; min-height: 100%; margin: 0 auto;
+  display: flex; flex-direction: column;
+  /* 远处的两团灯光 */
+  background:
+    radial-gradient(60% 34% at 12% 0%, color-mix(in srgb, var(--pink) 20%, transparent), transparent 70%),
+    radial-gradient(55% 30% at 100% 22%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 70%),
+    var(--ink);
+}
+
+/* ---------- 霓虹元素 ---------- */
+.neon-text {
+  color: color-mix(in srgb, var(--hue) 22%, white);
+  text-shadow: 0 0 6px var(--hue), 0 0 22px color-mix(in srgb, var(--hue) 70%, transparent);
+}
+.tube { /* 灯管描边的盒子 */
+  border: 2px solid color-mix(in srgb, var(--hue) 75%, white);
+  border-radius: var(--r);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--hue) 65%, transparent),
+              inset 0 0 14px color-mix(in srgb, var(--hue) 28%, transparent);
+}
+
+/* ---------- 首页 ---------- */
+.home { padding: 28px 18px 24px; display: flex; flex-direction: column; gap: 22px; flex: 1; }
+.home-head { display: flex; flex-direction: column; gap: 6px; }
+.home-kicker { font-family: var(--font-num); letter-spacing: .32em; font-size: 12px; color: var(--mute); }
+.home-title { font-size: 40px; font-weight: 900; letter-spacing: .04em; line-height: 1.1; --hue: var(--pink); }
+.home-sub { color: var(--mute); font-size: 14px; }
+
+.wall { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sign {
+  position: relative; text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  min-height: 168px; padding: 16px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--hue) 16%, var(--panel)), var(--panel) 62%);
+  transition: transform .12s ease;
+}
+.sign:active { transform: scale(.97); }
+.sign:first-child { grid-column: 1 / -1; min-height: 150px; flex-direction: row; align-items: flex-end; }
+.sign-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sign-en { font-family: var(--font-num); font-size: 13px; letter-spacing: .22em; color: var(--hue); }
+.sign-icon { width: 46px; height: 46px; flex: none; color: color-mix(in srgb, var(--hue) 40%, white); filter: drop-shadow(0 0 6px var(--hue)); }
+.sign:first-child .sign-icon { width: 84px; height: 84px; align-self: center; }
+.sign-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sign-name { font-size: 20px; font-weight: 900; letter-spacing: .03em; line-height: 1.2; }
+.sign:first-child .sign-name { font-size: 34px; }
+.sign-blurb { font-size: 13px; color: var(--mute); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  font-size: 11px; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--hue) 55%, transparent);
+  color: color-mix(in srgb, var(--hue) 55%, white);
+}
+.home-foot { margin-top: auto; padding-top: 8px; font-size: 12px; color: var(--mute); text-align: center; letter-spacing: .08em; }
+
+/* ---------- 游戏通用框架 ---------- */
+.game { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; }
+.bar { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px; }
+.bar-title { flex: 1; font-size: 18px; font-weight: 800; letter-spacing: .06em; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--panel); border: 1px solid var(--line); font-size: 15px; font-weight: 700;
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.pill-btn { height: 44px; padding: 0 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; }
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 12px 20px 20px; text-align: center; }
+.dock { display: flex; gap: 12px; padding: 8px 18px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.btn {
+  flex: 1; min-height: var(--tap); padding: 0 18px; border-radius: 18px;
+  font-size: 18px; font-weight: 800; letter-spacing: .1em;
+  background: var(--panel-2); border: 1px solid var(--line);
+  transition: transform .1s ease, filter .1s ease;
+}
+.btn:active { transform: translateY(2px) scale(.98); filter: brightness(1.15); }
+.dock .btn { white-space: nowrap; padding: 0 10px; font-size: 17px; }
+.btn[disabled] { opacity: .4; pointer-events: none; }
+.btn-main {
+  background: var(--hue); color: #170b24; border-color: transparent;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--hue) 60%, transparent);
+}
+.hint { color: var(--mute); font-size: 14px; max-width: 30ch; }
+.label { font-family: var(--font-num); font-size: 12px; letter-spacing: .28em; color: var(--mute); }
+.big { font-size: clamp(56px, 22vw, 104px); font-weight: 900; line-height: 1.05; letter-spacing: .04em; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.seg button { min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; color: var(--mute); }
+.seg button[aria-pressed="true"] { background: var(--hue); color: #170b24; font-weight: 800; }
+
+.stepper { display: inline-flex; align-items: center; gap: 16px; }
+.stepper .icon-btn { font-size: 22px; }
+.stepper-val { min-width: 2ch; font-size: 34px; font-weight: 800; }
+
+.card {
+  width: 100%; max-width: 360px; padding: 26px 22px; background: var(--panel);
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+}
+.card-text { font-size: 24px; font-weight: 800; line-height: 1.4; text-wrap: balance; }
+
+/* 规则弹层 */
+.sheet-mask { position: fixed; inset: 0; background: rgba(8, 3, 16, .72); display: flex; align-items: flex-end; justify-content: center; z-index: 20; animation: fade .18s ease; }
+.sheet { width: 100%; max-width: 480px; background: var(--panel); border-radius: 26px 26px 0 0; border-top: 2px solid var(--hue); padding: 22px 22px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; animation: rise .22s ease; }
+.sheet h2 { font-size: 20px; }
+.sheet ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--text); font-size: 15px; text-align: left; }
+.sheet ol li::marker { color: var(--hue); font-family: var(--font-num); font-weight: 700; }
+
+/* 全屏闪爆 */
+.flash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; background: var(--hue); color: #170b24; animation: pop .28s cubic-bezier(.2, 1.6, .4, 1); }
+.flash .big { font-size: clamp(72px, 30vw, 150px); }
+.flash p { font-size: 18px; font-weight: 700; }
+.flash small { font-size: 14px; opacity: .7; }
+
+/* ---------- 抓手指 ---------- */
+.grab-word { min-height: 1.2em; }
+.grab-word.in { animation: word-in .16s ease-out; }
+.grab-target { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.grab-target b { font-size: 22px; letter-spacing: .12em; }
+
+/* ---------- 骰盅 ---------- */
+.tray { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; justify-content: center; min-height: 166px; align-content: center; }
+.die {
+  width: 76px; height: 76px; border-radius: 18px; padding: 11px;
+  background: #fbf6ff; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 3px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--hue) 55%, transparent), inset 0 -5px 0 #d9cdec;
+}
+.pip { border-radius: 50%; background: #1b0f2c; visibility: hidden; }
+.pip.on { visibility: visible; }
+.die[data-v="1"] .pip.on, .die[data-v="4"] .pip.on { background: var(--danger); }
+.die.hidden { background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--line); }
+.die.hidden .pip { visibility: hidden; }
+.tray.shaking .die { animation: shake .09s linear infinite alternate; }
+.tray.shaking .die:nth-child(2n) { animation-direction: alternate-reverse; }
+.dice-result { min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dice-sum { font-size: 40px; font-weight: 800; line-height: 1; }
+
+/* ---------- 数字炸弹 ---------- */
+.range { display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+.range .num { font-size: clamp(48px, 17vw, 80px); font-weight: 800; line-height: 1; }
+.range-sep { color: var(--mute); font-size: 22px; }
+.entry { min-height: 52px; font-size: 44px; font-weight: 800; letter-spacing: .08em; }
+.entry.bad { color: var(--danger); animation: nudge .25s; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 340px; }
+.pad button { min-height: 58px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); font-family: var(--font-num); font-size: 26px; font-weight: 700; }
+.pad button:active { background: var(--panel-2); }
+.pad .ok { background: var(--hue); color: #170b24; border-color: transparent; font-family: var(--font-body); font-size: 18px; font-weight: 800; }
+
+/* ---------- 定时炸弹 ---------- */
+.bomb { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); }
+.bomb svg { width: 92px; height: 92px; color: color-mix(in srgb, var(--hue) 40%, white); filter: drop-shadow(0 0 8px var(--hue)); }
+.bomb.tick { animation: tick .14s ease-out; }
+.topic { font-size: 26px; font-weight: 900; line-height: 1.35; text-wrap: balance; max-width: 14em; }
+
+/* ---------- 真心话大冒险 ---------- */
+.td-card { min-height: 250px; justify-content: center; }
+.td-card.flip { animation: flip .32s ease; }
+.td-kind { font-family: var(--font-num); letter-spacing: .3em; font-size: 13px; color: var(--hue); }
+
+/* ---------- 谁是卧底 ---------- */
+.seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 360px; }
+.seat { aspect-ratio: 1; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; color: var(--mute); }
+.seat b { font-family: var(--font-num); font-size: 24px; color: var(--text); }
+.seat.out { opacity: .38; pointer-events: none; }
+.seat.out b { text-decoration: line-through; }
+.seat[data-role="undercover"].out, .seat[data-role="blank"].out { border-color: var(--danger); color: var(--danger); opacity: .7; }
+.secret { font-size: clamp(40px, 15vw, 64px); font-weight: 900; letter-spacing: .08em; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+@keyframes word-in { from { transform: scale(.6); opacity: 0; } }
+@keyframes shake { from { transform: translate(-4px, 3px) rotate(-14deg); } to { transform: translate(4px, -3px) rotate(14deg); } }
+@keyframes nudge { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes tick { from { transform: scale(1.08); } }
+@keyframes flip { from { transform: rotateY(90deg); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
