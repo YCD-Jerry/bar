@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { onLaunch } from '@dcloudio/uni-app';
+import { onHide, onLaunch } from '@dcloudio/uni-app';
 import { userStore } from '@/store/user';
+import { flush, track } from '@/utils/track';
 
 onLaunch(() => {
   userStore.load();
+  track('app_launch');
 });
+// 切到后台时立即上报，避免丢数据
+onHide(flush);
 </script>
 
 <style lang="scss">

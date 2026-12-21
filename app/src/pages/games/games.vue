@@ -33,6 +33,7 @@ import { ref } from 'vue';
 import { onHide, onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import { userStore } from '@/store/user';
+import { track } from '@/utils/track';
 
 const GAME_KEY = 'cheers-tap';
 const score = ref(0);
@@ -69,6 +70,7 @@ async function end() {
   playing.value = false;
   target.value = -1;
   uni.showToast({ title: `得分 ${score.value}`, icon: 'none' });
+  track('game_play', { game: GAME_KEY, score: score.value });
   if (userStore.loggedIn) {
     await api.submitScore(GAME_KEY, score.value).catch(() => undefined);
     loadBoard();
