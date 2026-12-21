@@ -41,3 +41,6 @@
 - [ ] `app/.env.production` 的 `VITE_API_BASE` 改成备案域名
 - [ ] 隐私政策、用户协议、未成年人禁止饮酒提示
 - [ ] 数据库每日自动备份（TencentDB 自带）
+- [ ] 管理后台：`cd admin && npm run build`，把 `admin/dist` 放到 Nginx，例如 `https://admin.你的域名`，`/api` 反向代理到后端
+- [ ] 管理后台建议只对公司 IP 开放，或在 Nginx 加一层访问限制
+- [ ] seed 的管理员手机号换成你们自己的
