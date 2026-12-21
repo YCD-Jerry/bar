@@ -1,6 +1,7 @@
 import { Column, Entity, Index } from 'typeorm';
 import { Base } from './base';
 import { UserRole } from '../common/enums';
+import { AdminRole } from '../common/permissions';
 
 @Entity('users')
 export class User extends Base {
@@ -34,4 +35,16 @@ export class User extends Base {
   /** 酒类消费需年满 18 岁，正式上线前接入实名核验 */
   @Column({ type: 'boolean', default: false })
   realNameVerified!: boolean;
+
+  /** 管理员角色（仅 role=admin 时有值），见 common/permissions.ts */
+  @Column({ type: 'varchar', length: 16, nullable: true })
+  adminRole!: AdminRole | null;
+
+  /** 封禁后无法登录和下单 */
+  @Column({ type: 'boolean', default: false })
+  banned!: boolean;
+
+  /** 最近活跃时间（登录 / 上报埋点时更新） */
+  @Column({ type: 'datetime', nullable: true })
+  lastActiveAt!: Date | null;
 }

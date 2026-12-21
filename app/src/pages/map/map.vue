@@ -32,6 +32,7 @@ import { onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Bar } from '@/api/types';
 import { yuan } from '@/utils/format';
+import { track } from '@/utils/track';
 
 // 默认中心：人民广场（GCJ-02）
 const center = ref({ lat: 31.2304, lng: 121.4737 });
@@ -63,6 +64,7 @@ function pickTag(t: string) {
 }
 function onMarker(e: any) {
   selected.value = bars.value.find((b) => b.id === e.detail.markerId) ?? null;
+  track('map_marker_tap', { barId: e.detail.markerId });
 }
 function onRegion() {
   // TODO: 点位多了以后，按视野范围（minLat/maxLat/minLng/maxLng）分批加载

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, LessThan, Repository } from 'typeorm';
-import { Order, Party } from '../../entities';
+import { Order, Party, User } from '../../entities';
 import { OrderStatus, PartyStatus } from '../../common/enums';
 import { BizException, ErrorCode } from '../../common/biz.exception';
 import { genOrderNo } from '../../common/util';
@@ -34,6 +34,8 @@ export class OrdersService {
   /** 报名：占座 + 创建待支付订单 */
   async create(userId: number, partyId: number) {
     return this.ds.transaction(async (em) => {
+      const me = await em.findOneBy(User, { id: userId });
+      if (!me || me.banned) throw new BizException(ErrorCode.FORBIDDEN, '账号不可用，请联系客服', 403);
       const party = await em.findOneBy(Party, { id: partyId });
       if (!party) throw new BizException(ErrorCode.PARTY_NOT_FOUND, '局不存在', 404);
       if (!JOINABLE.includes(party.status) || party.deadlineAt.getTime() < Date.now()) {

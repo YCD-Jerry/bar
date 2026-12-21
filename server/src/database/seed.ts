@@ -8,6 +8,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../app.module';
 import { Bar, Organizer, Party, User } from '../entities';
 import { OrganizerStatus, PartyStatus, UserRole } from '../common/enums';
+import { AdminRole } from '../common/permissions';
 
 const BARS: Partial<Bar>[] = [
   { name: '示例·巨鹿路清吧', district: '静安', address: '巨鹿路 xx 号', lat: 31.2196, lng: 121.4502, tags: ['清吧', '精酿'], avgPrice: 15000, openHours: '19:00-02:00', partnered: true },
@@ -25,7 +26,7 @@ async function main() {
     return app.close();
   }
   const bars = await ds.getRepository(Bar).save(BARS);
-  await ds.getRepository(User).save({ phone: '13800000000', nickname: '平台管理员', role: UserRole.ADMIN });
+  await ds.getRepository(User).save({ phone: '13800000000', nickname: '平台管理员', role: UserRole.ADMIN, adminRole: AdminRole.SUPER });
   const orgUser = await ds.getRepository(User).save({ phone: '13900000000', nickname: '示例营销', role: UserRole.ORGANIZER });
   const org = await ds.getRepository(Organizer).save({ userId: orgUser.id, barId: bars[1].id, realName: '王营销', wechatId: 'demo', status: OrganizerStatus.APPROVED });
 

@@ -37,6 +37,7 @@ import type { Party } from '@/api/types';
 import { PARTY_STATUS, time, yuan } from '@/utils/format';
 import { payOrder } from '@/utils/pay';
 import { requireLogin } from '@/store/user';
+import { track } from '@/utils/track';
 
 const p = ref<Party>();
 const busy = ref(false);
@@ -53,6 +54,7 @@ const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${p.value!.barId
 async function join() {
   if (!requireLogin()) return;
   busy.value = true;
+  track('join_click', { partyId: id });
   try {
     const order = await api.createOrder(id);
     try {
