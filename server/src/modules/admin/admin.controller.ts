@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Put, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
@@ -39,7 +39,7 @@ export class AdminController {
     return this.bars.create(dto);
   }
 
-  @Patch('bars/:id')
+  @Put('bars/:id')
   updateBar(@Param('id', ParseIntPipe) id: number, @Body() dto: CreateBarDto) {
     return this.bars.update(id, dto);
   }
@@ -49,7 +49,7 @@ export class AdminController {
     return this.organizers.find({ where: status ? { status } : {}, relations: { user: true, bar: true }, order: { id: 'DESC' } });
   }
 
-  @Patch('organizers/:id')
+  @Put('organizers/:id')
   async review(@Param('id', ParseIntPipe) id: number, @Body() dto: ReviewOrganizerDto) {
     const org = await this.organizers.findOneByOrFail({ id });
     org.status = dto.approve ? OrganizerStatus.APPROVED : OrganizerStatus.REJECTED;
@@ -63,7 +63,7 @@ export class AdminController {
     return this.afterSales.find({ where: status ? { status } : {}, order: { id: 'DESC' } });
   }
 
-  @Patch('after-sales/:id')
+  @Put('after-sales/:id')
   async resolve(@Param('id', ParseIntPipe) id: number, @Body() dto: ResolveAfterSaleDto) {
     const t = await this.afterSales.findOneByOrFail({ id });
     if (dto.refund) {

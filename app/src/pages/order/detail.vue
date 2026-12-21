@@ -62,7 +62,7 @@ function afterSale() {
     title: '申请售后',
     editable: true,
     placeholderText: '请描述问题，如到场无座、酒水不符',
-    success: async (r) => {
+    success: async (r: { confirm: boolean; content?: string }) => {
       if (!r.confirm || !r.content) return;
       await api.afterSale({ orderNo: no, category: 'other', content: r.content });
       uni.showToast({ title: '已提交，客服将尽快处理', icon: 'none' });

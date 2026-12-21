@@ -17,7 +17,7 @@ export class ApiError extends Error {
   }
 }
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export function request<T = any>(method: Method, url: string, data?: Record<string, any>, opts: { silent?: boolean } = {}): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -50,5 +50,5 @@ export function request<T = any>(method: Method, url: string, data?: Record<stri
 export const http = {
   get: <T = any>(url: string, data?: Record<string, any>) => request<T>('GET', url, data),
   post: <T = any>(url: string, data?: Record<string, any>) => request<T>('POST', url, data),
-  patch: <T = any>(url: string, data?: Record<string, any>) => request<T>('PATCH', url, data),
+  put: <T = any>(url: string, data?: Record<string, any>) => request<T>('PUT', url, data),
 };

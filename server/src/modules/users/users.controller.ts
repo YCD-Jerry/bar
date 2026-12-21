@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
@@ -27,7 +27,7 @@ export class UsersController {
     return { ...user, organizer };
   }
 
-  @Patch('me')
+  @Put('me')
   async update(@CurrentUser() u: JwtUser, @Body() dto: UpdateProfileDto) {
     await this.users.update(u.sub, dto);
     return this.users.findOneByOrFail({ id: u.sub });

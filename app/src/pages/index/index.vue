@@ -4,7 +4,7 @@
       <view class="h1">透明价 · 有售后的酒吧拼座</view>
       <view class="muted">统一 ¥138/人，不经局头，不被乱加价</view>
     </view>
-    <scroll-view scroll-x class="filters">
+    <scroll-view scroll-x :show-scrollbar="false" class="filters">
       <text v-for="d in districts" :key="d" class="chip" :class="{ on: district === d }" @click="pick(d)">{{ d || '全部' }}</text>
     </scroll-view>
     <PartyCard v-for="p in list" :key="p.id" :party="p" />
