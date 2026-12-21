@@ -7,6 +7,8 @@ import { Payment } from './payment.entity';
 import { LedgerEntry } from './ledger.entity';
 import { AfterSale } from './after-sale.entity';
 import { GameScore } from './game-score.entity';
+import { AnalyticsEvent } from './analytics-event.entity';
+import { AdminAuditLog } from './audit-log.entity';
 
-export { User, Organizer, Bar, Party, Order, Payment, LedgerEntry, AfterSale, GameScore };
-export const ENTITIES = [User, Organizer, Bar, Party, Order, Payment, LedgerEntry, AfterSale, GameScore];
+export { User, Organizer, Bar, Party, Order, Payment, LedgerEntry, AfterSale, GameScore, AnalyticsEvent, AdminAuditLog };
+export const ENTITIES = [User, Organizer, Bar, Party, Order, Payment, LedgerEntry, AfterSale, GameScore, AnalyticsEvent, AdminAuditLog];

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -16,6 +16,9 @@ export class AuthService {
   ) {}
 
   private async issue(user: User) {
+    if (user.banned) throw new ForbiddenException('账号已被封禁，请联系客服');
+    user.lastActiveAt = new Date();
+    await this.users.update(user.id, { lastActiveAt: user.lastActiveAt });
     const token = await this.jwt.signAsync({ sub: user.id, role: user.role });
     return { token, user };
   }

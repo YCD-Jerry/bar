@@ -48,6 +48,11 @@ export class BarsService {
     return { ...bar, parties };
   }
 
+  /** 后台：全部酒吧（含未入驻） */
+  all() {
+    return this.bars.find({ order: { id: 'DESC' } });
+  }
+
   create(dto: CreateBarDto) {
     return this.bars.save(this.bars.create(dto));
   }

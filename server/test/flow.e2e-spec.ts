@@ -128,3 +128,80 @@ describe('组局主流程', () => {
     expect(earn.body.data.pending).toBe(0);
   });
 });
+
+describe('管理后台：埋点、统计、权限', () => {
+  let app: INestApplication;
+  let http: ReturnType<typeof request>;
+  let ds: DataSource;
+  const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+
+  const login = async (phone: string) => {
+    const sent = await http.post('/api/auth/sms/send').send({ phone }).expect(201);
+    return (await http.post('/api/auth/sms/login').send({ phone, code: sent.body.data.devCode }).expect(201)).body.data;
+  };
+
+  beforeAll(async () => {
+    const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = setupApp(mod.createNestApplication());
+    await app.init();
+    http = request(app.getHttpServer());
+    ds = app.get(DataSource);
+  });
+  afterAll(() => app.close());
+
+  it('埋点上报 + 统计 + 角色权限 + 操作日志 + 封禁', async () => {
+    const { User } = await import('../src/entities');
+    // 超级管理员
+    const sup = await login('13811110000');
+    await ds.getRepository(User).update(sup.user.id, { role: 'admin' as any, adminRole: 'super' as any });
+    // 普通用户上报埋点
+    const u = await login('13811110001');
+    await http.post('/api/track').set(auth(u.token)).send({
+      deviceId: 'device-abc-123', platform: 'mp-weixin',
+      events: [{ event: 'app_launch' }, { event: 'page_view', page: 'pages/index/index' }, { event: 'page_view', page: 'pages/party/detail' }, { event: 'game_play', props: { score: 12 } }],
+    }).expect(200);
+    // 匿名设备
+    await http.post('/api/track').send({ deviceId: 'device-anon-999', platform: 'h5', events: [{ event: 'page_view', page: 'pages/map/map' }] }).expect(200);
+
+    // 普通用户不能看后台
+    await http.get('/api/admin/stats/overview').set(auth(u.token)).expect(403);
+
+    const me = await http.get('/api/admin/me').set(auth(sup.token)).expect(200);
+    expect(me.body.data.perms).toContain('admins:manage');
+
+    const ov = await http.get('/api/admin/stats/overview').set(auth(sup.token)).expect(200);
+    expect(ov.body.data.activeDevices).toBe(2);
+    expect(ov.body.data.pageViews).toBe(3);
+    expect(ov.body.data.launches).toBe(1);
+    const daily = await http.get('/api/admin/stats/daily').set(auth(sup.token)).expect(200);
+    expect(daily.body.data.length).toBeGreaterThan(0);
+    const funnel = await http.get('/api/admin/stats/funnel').set(auth(sup.token)).expect(200);
+    expect(funnel.body.data[1].value).toBe(1);
+    const pages = await http.get('/api/admin/stats/pages').set(auth(sup.token)).expect(200);
+    expect(pages.body.data.length).toBe(3);
+    const detail = await http.get(`/api/admin/users/${u.user.id}`).set(auth(sup.token)).expect(200);
+    expect(detail.body.data.usageCount).toBe(4);
+
+    // 任命客服：客服能查用户，不能看数据看板，不能管理管理员
+    const cs = await login('13811110002');
+    await http.put(`/api/admin/admins/${cs.user.id}`).set(auth(sup.token)).send({ adminRole: 'support' }).expect(200);
+    await http.get('/api/admin/users').set(auth(cs.token)).expect(200);
+    await http.get('/api/admin/stats/overview').set(auth(cs.token)).expect(403);
+    await http.put(`/api/admin/admins/${u.user.id}`).set(auth(cs.token)).send({ adminRole: 'super' }).expect(403);
+
+    // 撤销后立即失效（无需重新登录）
+    await http.put(`/api/admin/admins/${cs.user.id}`).set(auth(sup.token)).send({ adminRole: null }).expect(200);
+    await http.get('/api/admin/users').set(auth(cs.token)).expect(403);
+
+    // 封禁用户：不能再换取登录凭证、不能下单
+    await http.put(`/api/admin/users/${u.user.id}/ban`).set(auth(sup.token)).send({ banned: true }).expect(200);
+    await http.post('/api/auth/refresh').set(auth(u.token)).expect(403);
+    await http.post('/api/orders').set(auth(u.token)).send({ partyId: 1 }).expect(403);
+
+    // 操作日志
+    await new Promise((r) => setTimeout(r, 50));
+    const logs = await http.get('/api/admin/audit-logs').set(auth(sup.token)).expect(200);
+    expect(logs.body.data.total).toBe(3); // 任命、撤销、封禁；被拒绝的操作不记录
+    expect(logs.body.data.list[0].action).toContain('/ban');
+  });
+});
