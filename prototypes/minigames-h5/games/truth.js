@@ -11,7 +11,7 @@ export function mount(game) {
 
   const kindEl = h('span', { class: 'td-kind' }, 'TRUTH OR DARE');
   const text = h('p', { class: 'card-text' }, '选一个，抽一张');
-  const card = h('div', { class: 'card td-card tube' }, kindEl, text);
+  const card = h('div', { class: 'card td-card block' }, kindEl, text);
   const levelHint = h('p', { class: 'hint' }, TD_LEVELS[0].hint);
 
   function draw(kind) {

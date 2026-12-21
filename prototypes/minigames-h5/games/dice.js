@@ -33,7 +33,7 @@ export function mount(game) {
     if (visible) {
       const s = summarize(dice);
       result.replaceChildren(
-        h('span', { class: 'dice-sum num neon-text' }, s.sum),
+        h('span', { class: 'dice-sum num pop' }, s.sum),
         h('span', { class: 'label' }, `${s.pattern} · 共 ${dice.length} 颗`));
     } else {
       result.replaceChildren(h('span', { class: 'label' }, '盅已盖好'));

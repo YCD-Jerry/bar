@@ -1,9 +1,9 @@
 <template>
   <GameShell id="grab" ref="shell">
     <text class="mg-label">本轮口令</text>
-    <text class="neon target">{{ set.trigger }}</text>
+    <text class="pop target">{{ set.trigger }}</text>
     <view class="mg-gap" />
-    <text :key="wordKey" class="mg-big neon word">{{ word }}</text>
+    <text :key="wordKey" class="mg-big pop word">{{ word }}</text>
     <view class="mg-gap" />
     <text class="mg-hint">{{ running ? '盯紧了，别被假口令骗到。' : '手机放桌子中间。口令出现，掌心抓、手指逃。' }}</text>
     <view class="mg-gap" />
@@ -80,10 +80,10 @@ onUnload(() => clearTimeout(timer));
 </script>
 
 <style lang="scss" scoped>
-.target { font-size: 44rpx; font-weight: 800; letter-spacing: 10rpx; margin-top: 12rpx; }
+.target { font-size: 48rpx; letter-spacing: 8rpx; margin-top: 12rpx; padding: 6rpx 36rpx; border-radius: 999rpx; background: #111114; color: #fff; }
 .word { min-height: 200rpx; animation: mg-in .16s ease-out; }
 </style>
 
 <style lang="scss">
-@import './neon.scss';
+@import './poster.scss';
 </style>

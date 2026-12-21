@@ -13,7 +13,7 @@ export function mount(game) {
   let total = 0;
   let burning = false;
 
-  const bomb = h('div', { class: 'bomb tube' }, icon('fuse'));
+  const bomb = h('div', { class: 'bomb block' }, icon('fuse'));
   const topic = h('p', { class: 'topic' }, topicText);
   const hint = h('p', { class: 'hint' });
   const picker = segmented(

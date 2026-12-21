@@ -1,0 +1,70 @@
+/* 小游戏模块样式：撞色色块 + 特粗字体的"海报"风格。只在小游戏页面里引入，不影响主站。
+   每个游戏整屏铺自己的颜色。颜色通过 --hue（底色）/ --on（底色上的文字色）注入，见 minigame-catalog.js。
+   UI 精修时整体替换本文件即可。 */
+$mg-ink: #111114;
+$mg-paper: #f4f5f7;
+$mg-white: #ffffff;
+
+.mg-page {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--hue);
+  color: var(--on);
+  font-weight: 600;
+}
+/* 背景里的大几何图形：一个圆、一道弧 */
+.mg-page::before, .mg-page::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.mg-page::before { width: 620rpx; height: 620rpx; right: -240rpx; top: -200rpx; background: rgba(255, 255, 255, .16); }
+.mg-page::after { width: 520rpx; height: 520rpx; left: -300rpx; bottom: 120rpx; border: 56rpx solid rgba(17, 17, 20, .07); }
+.mg-top, .mg-stage, .mg-dock { position: relative; z-index: 1; }
+
+.mg-top { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 32rpx 0; }
+.mg-en { font-size: 30rpx; font-weight: 900; letter-spacing: 6rpx; font-style: italic; }
+.mg-pill { padding: 12rpx 34rpx; border-radius: 999rpx; background: $mg-ink; color: $mg-white; font-size: 26rpx; font-weight: 800; }
+.mg-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24rpx 40rpx; text-align: center; }
+.mg-stage > .mg-gap { height: 40rpx; }
+.mg-dock { display: flex; padding: 16rpx 28rpx calc(40rpx + env(safe-area-inset-bottom)); }
+.mg-btn {
+  flex: 1; margin: 0 10rpx; height: 116rpx; border-radius: 999rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38rpx; font-weight: 900; letter-spacing: 4rpx; white-space: nowrap;
+  background: $mg-white; color: $mg-ink;
+  &.main { background: $mg-ink; color: $mg-white; }
+  &.off { opacity: .35; pointer-events: none; }
+}
+.mg-btn-hover { transform: scale(.96); }
+
+.pop { font-weight: 900; }
+.block { background: $mg-white; color: $mg-ink; border-radius: 48rpx; }
+.mg-label { font-size: 26rpx; font-weight: 800; letter-spacing: 8rpx; opacity: .7; }
+.mg-hint { font-size: 28rpx; max-width: 560rpx; line-height: 1.5; opacity: .8; }
+.mg-big { font-size: 200rpx; font-weight: 900; line-height: 1.1; letter-spacing: -4rpx; }
+.mg-mid { font-size: 60rpx; font-weight: 900; line-height: 1.3; }
+
+.mg-seg { display: inline-flex; padding: 8rpx; border-radius: 999rpx; background: rgba(17, 17, 20, .14); }
+.mg-seg-item { padding: 16rpx 32rpx; border-radius: 999rpx; font-size: 28rpx; font-weight: 800;
+  &.on { background: $mg-ink; color: $mg-white; }
+}
+.mg-stepper { display: flex; align-items: center; }
+.mg-round { width: 96rpx; height: 96rpx; border-radius: 50%; background: $mg-white; color: $mg-ink; display: flex; align-items: center; justify-content: center; font-size: 52rpx; font-weight: 900; }
+.mg-stepper-val { min-width: 160rpx; font-size: 96rpx; font-weight: 900; line-height: 1; }
+
+.mg-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; background: rgba(17, 17, 20, .6); display: flex; align-items: flex-end; }
+.mg-sheet { width: 100%; box-sizing: border-box; background: $mg-white; color: $mg-ink; border-radius: 56rpx 56rpx 0 0; padding: 48rpx 44rpx calc(44rpx + env(safe-area-inset-bottom)); text-align: left; }
+.mg-sheet-title { font-size: 48rpx; font-weight: 900; margin-bottom: 28rpx; }
+.mg-rule { display: flex; margin-bottom: 22rpx; font-size: 30rpx; line-height: 1.5; }
+.mg-rule-no { flex: none; width: 48rpx; height: 48rpx; margin-right: 20rpx; border-radius: 50%; background: var(--hue); color: var(--on); font-weight: 900; font-size: 26rpx; text-align: center; line-height: 48rpx; }
+
+/* 全屏结果：黑底，大字用游戏色 */
+.mg-flash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48rpx; text-align: center; background: $mg-ink; color: $mg-white; animation: mg-pop .28s cubic-bezier(.2, 1.6, .4, 1); }
+.mg-flash-title { font-size: 230rpx; font-weight: 900; line-height: 1.1; letter-spacing: -6rpx; color: var(--hue); }
+.mg-flash-line { font-size: 38rpx; font-weight: 800; margin-top: 16rpx; }
+.mg-flash-tip { font-size: 26rpx; opacity: .6; margin-top: 44rpx; }
+
+@keyframes mg-pop { from { transform: scale(.7); opacity: 0; } }
+@keyframes mg-in { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
+@keyframes mg-shake { from { transform: translate(-8rpx, 6rpx) rotate(-14deg); } to { transform: translate(8rpx, -6rpx) rotate(14deg); } }

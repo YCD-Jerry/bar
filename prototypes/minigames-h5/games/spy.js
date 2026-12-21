@@ -40,7 +40,7 @@ export function mount(game) {
   function passTo() {
     setView(
       [h('span', { class: 'label' }, '请把手机交给'),
-        h('div', { class: 'big num neon-text' }, `${viewing + 1} 号`),
+        h('div', { class: 'big num pop' }, `${viewing + 1} 号`),
         h('p', { class: 'hint' }, '确认周围没人偷看，再点下面的按钮。')],
       [h('button', { class: 'btn btn-main', onclick: reveal }, '看我的词')]);
   }
@@ -51,7 +51,7 @@ export function mount(game) {
     const last = viewing === state.players.length - 1;
     setView(
       [h('span', { class: 'label' }, `${viewing + 1} 号的词`),
-        h('div', { class: 'secret neon-text' }, p.role === 'blank' ? '（白板）' : p.word),
+        h('div', { class: 'secret pop' }, p.role === 'blank' ? '（白板）' : p.word),
         h('p', { class: 'hint' }, p.role === 'blank' ? '你没有词，听别人怎么说，混过去。' : '记住它，别念出来。')],
       [h('button', { class: 'btn btn-main', onclick: () => { viewing++; last ? vote() : passTo(); } }, last ? '记住了，开始' : '记住了，传给下一位')]);
   }

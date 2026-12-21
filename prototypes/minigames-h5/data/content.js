@@ -1,6 +1,6 @@
 // 游戏文案和题库。全部是纯数据，上线后可以改成从后端接口下发，方便运营随时换题。
 
-/** 游戏目录：首页卡片和路由都读这里。hue 对应 style.css 里的霓虹色变量。 */
+/** 游戏目录：首页卡片和路由都读这里。hue 对应 style.css 里的游戏色（键名是历史遗留，色值以 style.css 为准）。 */
 export const GAMES = [
   { id: 'grab', name: '抓手指', en: 'GRAB', tag: '反应', players: '3–8 人', hue: 'pink', blurb: '口令一亮，掌心抓、手指逃' },
   { id: 'dice', name: '骰盅', en: 'DICE', tag: '经典', players: '2 人起', hue: 'cyan', blurb: '摇一摇，吹牛比大小都能玩' },

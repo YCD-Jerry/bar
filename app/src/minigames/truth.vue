@@ -5,7 +5,7 @@
     </view>
     <text class="mg-hint" style="margin-top: 20rpx">{{ levelHint }}</text>
     <view class="mg-gap" />
-    <view :key="cardKey" class="card tube">
+    <view :key="cardKey" class="card block">
       <text class="kind">{{ kind }}</text>
       <text class="mg-mid">{{ text }}</text>
     </view>
@@ -49,11 +49,11 @@ function draw(k: Kind) {
 </script>
 
 <style lang="scss" scoped>
-.card { width: 620rpx; min-height: 480rpx; box-sizing: border-box; padding: 48rpx 40rpx; background: #21123a; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: flip .32s ease; }
-.kind { font-size: 26rpx; letter-spacing: 10rpx; color: var(--hue); margin-bottom: 28rpx; }
+.card { width: 620rpx; min-height: 480rpx; box-sizing: border-box; padding: 48rpx 40rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: flip .32s ease; }
+.kind { font-size: 26rpx; font-weight: 900; letter-spacing: 8rpx; opacity: .5; margin-bottom: 28rpx; }
 @keyframes flip { from { transform: rotateY(90deg); opacity: 0; } }
 </style>
 
 <style lang="scss">
-@import './neon.scss';
+@import './poster.scss';
 </style>

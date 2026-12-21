@@ -2,7 +2,7 @@
   "pages": [
     { "path": "pages/index/index", "style": { "navigationBarTitleText": "今晚组局" } },
     { "path": "pages/map/map", "style": { "navigationBarTitleText": "上海酒鬼地图" } },
-    { "path": "pages/games/games", "style": { "navigationBarTitleText": "游戏厅", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+    { "path": "pages/games/games", "style": { "navigationBarTitleText": "游戏厅", "navigationBarBackgroundColor": "#f4f5f7", "navigationBarTextStyle": "black", "backgroundColor": "#f4f5f7" } },
     { "path": "pages/mine/mine", "style": { "navigationBarTitleText": "我的" } },
     { "path": "pages/login/login", "style": { "navigationBarTitleText": "登录" } },
     { "path": "pages/party/detail", "style": { "navigationBarTitleText": "局详情" } },
@@ -23,12 +23,12 @@
     {
       "root": "minigames",
       "pages": [
-        { "path": "grab", "style": { "navigationBarTitleText": "抓手指", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
-        { "path": "dice", "style": { "navigationBarTitleText": "骰盅", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
-        { "path": "number", "style": { "navigationBarTitleText": "数字炸弹", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
-        { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
-        { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
-        { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationBarBackgroundColor": "#150a22", "backgroundColor": "#150a22" } },
+        { "path": "grab", "style": { "navigationBarTitleText": "抓手指", "navigationBarBackgroundColor": "#ff5fa2", "navigationBarTextStyle": "black", "backgroundColor": "#ff5fa2" } },
+        { "path": "dice", "style": { "navigationBarTitleText": "骰盅", "navigationBarBackgroundColor": "#2f5bff", "navigationBarTextStyle": "white", "backgroundColor": "#2f5bff" } },
+        { "path": "number", "style": { "navigationBarTitleText": "数字炸弹", "navigationBarBackgroundColor": "#ffd400", "navigationBarTextStyle": "black", "backgroundColor": "#ffd400" } },
+        { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationBarBackgroundColor": "#ff4b2b", "navigationBarTextStyle": "white", "backgroundColor": "#ff4b2b" } },
+        { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationBarBackgroundColor": "#7a4dff", "navigationBarTextStyle": "white", "backgroundColor": "#7a4dff" } },
+        { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationBarBackgroundColor": "#c6f432", "navigationBarTextStyle": "black", "backgroundColor": "#c6f432" } },
         { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯" } }
       ]
     }

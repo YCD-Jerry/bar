@@ -8,8 +8,8 @@ export function mount(game) {
   let state = createNumberBomb({ max });
   let entry = '';
 
-  const low = h('span', { class: 'num neon-text' });
-  const high = h('span', { class: 'num neon-text' });
+  const low = h('span', { class: 'num pop' });
+  const high = h('span', { class: 'num pop' });
   const status = h('p', { class: 'hint' });
   const entryEl = h('div', { class: 'entry num' });
   const sizePicker = segmented([50, 100, 200].map((v) => ({ value: v, label: `1–${v}` })), max, (v) => { max = v; reset(); });

@@ -14,14 +14,14 @@
     <!-- 2. 传手机 -->
     <template v-else-if="phase === 'pass'">
       <text class="mg-label">请把手机交给</text>
-      <text class="mg-big neon">{{ viewing + 1 }} 号</text>
+      <text class="mg-big pop">{{ viewing + 1 }} 号</text>
       <text class="mg-hint">确认周围没人偷看，再点下面的按钮。</text>
     </template>
 
     <!-- 3. 看词 -->
     <template v-else-if="phase === 'reveal' && current">
       <text class="mg-label">{{ viewing + 1 }} 号的词</text>
-      <text class="neon secret">{{ current.role === 'blank' ? '（白板）' : current.word }}</text>
+      <text class="pop secret">{{ current.role === 'blank' ? '（白板）' : current.word }}</text>
       <text class="mg-hint">{{ current.role === 'blank' ? '你没有词，听别人怎么说，混过去。' : '记住它，别念出来。' }}</text>
     </template>
 
@@ -117,15 +117,15 @@ function out(i: number) {
 </script>
 
 <style lang="scss" scoped>
-.secret { font-size: 120rpx; font-weight: 900; letter-spacing: 8rpx; margin: 24rpx 0; }
+.secret { font-size: 130rpx; line-height: 1.2; font-weight: 900; letter-spacing: 8rpx; margin: 24rpx 0; }
 .seats { display: flex; flex-wrap: wrap; width: 656rpx; }
-.seat { width: 144rpx; height: 144rpx; margin: 10rpx; box-sizing: border-box; border-radius: 34rpx; background: #21123a; border: 1px solid #47306b; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24rpx; color: #b19fcb;
-  &.out { opacity: .4; }
-  &.bad { opacity: .75; border-color: #ff3b5c; color: #ff3b5c; }
+.seat { width: 144rpx; height: 144rpx; margin: 10rpx; box-sizing: border-box; border-radius: 40rpx; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24rpx; font-weight: 800; color: #111114;
+  &.out { opacity: .35; }
+  &.bad { opacity: 1; background: #111114; color: #fff; }
 }
-.seat-no { font-size: 48rpx; font-weight: 800; color: #f7f0ff; }
+.seat-no { font-size: 56rpx; font-weight: 900; line-height: 1.1; }
 </style>
 
 <style lang="scss">
-@import './neon.scss';
+@import './poster.scss';
 </style>

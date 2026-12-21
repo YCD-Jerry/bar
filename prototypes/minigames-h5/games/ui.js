@@ -17,7 +17,7 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
-/** 霓虹灯管风格的线条图标（原创绘制）。 */
+/** 线条图标（原创绘制）。 */
 const ICON_PATHS = {
   grab: '<path d="M14 26V11a3 3 0 0 1 6 0v11m0-2v-4a3 3 0 0 1 6 0v6m0-3a3 3 0 0 1 6 0v5m0-2a3 3 0 0 1 6 0v8c0 7-5 11-12 11-6 0-9-3-12-8l-5-8a3 3 0 0 1 5-3l0 0 3 4"/>',
   dice: '<rect x="7" y="7" width="34" height="34" rx="8"/><circle cx="17" cy="17" r="1.6"/><circle cx="31" cy="17" r="1.6"/><circle cx="24" cy="24" r="1.6"/><circle cx="17" cy="31" r="1.6"/><circle cx="31" cy="31" r="1.6"/>',

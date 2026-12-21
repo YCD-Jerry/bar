@@ -1,6 +1,6 @@
 <template>
   <GameShell id="fuse" ref="shell">
-    <view :key="tickKey" class="bomb tube" :class="{ tick: burning }"><text class="bomb-text neon">{{ burning ? '!' : '?' }}</text></view>
+    <view :key="tickKey" class="bomb block" :class="{ tick: burning }"><text class="bomb-text pop">{{ burning ? '!' : '?' }}</text></view>
     <view class="mg-gap" />
     <text class="mg-label">本轮题目</text>
     <text class="mg-mid topic">{{ topic }}</text>
@@ -59,7 +59,7 @@ onUnload(() => clearTimeout(timer));
 </script>
 
 <style lang="scss" scoped>
-.bomb.tube { width: 360rpx; height: 360rpx; border-radius: 50%; background: #21123a; display: flex; align-items: center; justify-content: center;
+.bomb.block { width: 360rpx; height: 360rpx; border-radius: 50%; background: #fff; color: #111114; display: flex; align-items: center; justify-content: center;
   &.tick { animation: tick .14s ease-out; }
 }
 .bomb-text { font-size: 180rpx; font-weight: 900; }
@@ -68,5 +68,5 @@ onUnload(() => clearTimeout(timer));
 </style>
 
 <style lang="scss">
-@import './neon.scss';
+@import './poster.scss';
 </style>

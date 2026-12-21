@@ -30,6 +30,7 @@
 import { computed, ref } from 'vue';
 import { GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 import { RULES } from '../content.js';
+import { track } from '@/utils/track';
 
 interface FlashOptions { title: string; lines?: string[]; hue?: string; onClose?: () => void }
 
@@ -46,6 +47,7 @@ let shownAt = 0;
 function flash(options: FlashOptions) {
   shownAt = Date.now();
   flashState.value = options;
+  track('game_play', { game: props.id }); // 一局结束记一次，进数据看板
 }
 function closeFlash() {
   if (Date.now() - shownAt < 500) return; // 防止手快误触直接跳过
@@ -58,5 +60,5 @@ defineExpose({ flash });
 </script>
 
 <style lang="scss">
-@import '../neon.scss';
+@import '../poster.scss';
 </style>

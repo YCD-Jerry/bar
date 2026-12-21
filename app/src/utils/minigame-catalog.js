@@ -1,7 +1,7 @@
-// 小游戏目录和霓虹色。放在主包：游戏厅首页（主包）和 minigames 分包都要用，
+// 小游戏目录和游戏色。放在主包：游戏厅首页（主包）和 minigames 分包都要用，
 // 而小程序主包不能引用分包里的文件。
 
-/** 游戏目录：首页卡片和路由都读这里。hue 对应下面的 HUES。 */
+/** 游戏目录：首页卡片和路由都读这里。hue 对应下面的 HUES（键名是历史遗留，实际色值以 HUES 为准）。 */
 export const GAMES = [
   { id: 'grab', name: '抓手指', en: 'GRAB', tag: '反应', players: '3–8 人', hue: 'pink', blurb: '口令一亮，掌心抓、手指逃' },
   { id: 'dice', name: '骰盅', en: 'DICE', tag: '经典', players: '2 人起', hue: 'cyan', blurb: '摇一摇，吹牛比大小都能玩' },
@@ -11,15 +11,16 @@ export const GAMES = [
   { id: 'spy', name: '谁是卧底', en: 'SPY', tag: '推理', players: '4–12 人', hue: 'lime', blurb: '一桌人里藏着拿错词的人' },
 ];
 
-/** 霓虹色：[主色, 发光色]。小程序不支持 color-mix()，所以发光色预先算好。 */
+/** 游戏色：[底色, 底色上的文字色]。每个游戏整屏铺自己的颜色。 */
+export const INK = '#111114';
 export const HUES = {
-  pink: ['#ff4fa8', 'rgba(255, 79, 168, .5)'],
-  cyan: ['#45e3ff', 'rgba(69, 227, 255, .5)'],
-  amber: ['#ffbe3d', 'rgba(255, 190, 61, .5)'],
-  coral: ['#ff7a55', 'rgba(255, 122, 85, .5)'],
-  violet: ['#b08cff', 'rgba(176, 140, 255, .5)'],
-  lime: ['#b9ff5c', 'rgba(185, 255, 92, .5)'],
-  gold: ['#ffd96a', 'rgba(255, 217, 106, .5)'],
+  pink: ['#ff5fa2', INK],
+  cyan: ['#2f5bff', '#ffffff'],
+  amber: ['#ffd400', INK],
+  coral: ['#ff4b2b', '#ffffff'],
+  violet: ['#7a4dff', '#ffffff'],
+  lime: ['#c6f432', INK],
+  gold: ['#00c2a8', INK],
 };
 
 /** 带排行榜的竞速小游戏（成绩上传后端）。 */
@@ -28,6 +29,6 @@ export const RANKED_GAMES = [
 ];
 
 export function hueStyle(hue) {
-  const [c, g] = HUES[hue] || HUES.pink;
-  return `--hue:${c};--glow:${g};`;
+  const [c, on] = HUES[hue] || HUES.pink;
+  return `--hue:${c};--on:${on};`;
 }

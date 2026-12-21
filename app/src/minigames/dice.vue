@@ -14,7 +14,7 @@
     </view>
     <view class="mg-gap" />
     <view class="result">
-      <text v-if="visible" class="neon sum">{{ summary.sum }}</text>
+      <text v-if="visible" class="pop sum">{{ summary.sum }}</text>
       <text class="mg-label">{{ visible ? `${summary.pattern} · 共 ${dice.length} 颗` : '盅已盖好' }}</text>
     </view>
     <text class="mg-hint">{{ covered ? '吹牛时按住"偷看"，只给自己看。' : '已开盅，所有人可见。' }}</text>
@@ -75,19 +75,19 @@ onUnload(() => clearInterval(timer));
 .tray { display: flex; flex-wrap: wrap; justify-content: center; width: 540rpx; min-height: 340rpx; align-content: center; }
 .die {
   width: 150rpx; height: 150rpx; margin: 14rpx; padding: 22rpx; box-sizing: border-box; border-radius: 36rpx;
-  background: #fbf6ff; display: flex; flex-wrap: wrap;
-  box-shadow: 0 0 28rpx var(--glow), inset 0 -10rpx 0 #d9cdec;
-  &.hidden { background: #2c1a4a; box-shadow: inset 0 0 0 4rpx #47306b; }
+  background: #fff; display: flex; flex-wrap: wrap;
+  box-shadow: inset 0 -12rpx 0 rgba(17, 17, 20, .12);
+  &.hidden { background: rgba(17, 17, 20, .18); box-shadow: none; }
 }
 .pip { width: 26rpx; height: 26rpx; margin: 4.500rpx; border-radius: 50%; background: transparent;
-  &.on { background: #1b0f2c; }
+  &.on { background: #111114; }
 }
-.die.red .pip.on { background: #ff3b5c; }
+.die.red .pip.on { background: #ff4b2b; }
 .shaking .die { animation: mg-shake .09s linear infinite alternate; }
 .result { min-height: 130rpx; display: flex; flex-direction: column; align-items: center; }
-.sum { font-size: 80rpx; font-weight: 800; line-height: 1; margin-bottom: 8rpx; }
+.sum { font-size: 110rpx; font-weight: 900; line-height: 1; margin-bottom: 8rpx; }
 </style>
 
 <style lang="scss">
-@import './neon.scss';
+@import './poster.scss';
 </style>

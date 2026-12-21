@@ -9,8 +9,8 @@ export function mount(game) {
   let timer = null;
   let running = false;
 
-  const word = h('div', { class: 'big grab-word neon-text' }, '准备');
-  const target = h('b', { class: 'neon-text' }, set.trigger);
+  const word = h('div', { class: 'big grab-word pop' }, '准备');
+  const target = h('b', { class: 'pop' }, set.trigger);
   const hint = h('p', { class: 'hint' }, '手机放桌子中间。口令出现，掌心抓、手指逃。');
   const picker = segmented(GRAB_SETS.map((s) => ({ value: s.trigger, label: s.trigger })), set.trigger, (v) => {
     set = GRAB_SETS.find((s) => s.trigger === v);

@@ -2,9 +2,9 @@
   <GameShell id="number" ref="shell">
     <text class="mg-label">炸弹藏在</text>
     <view class="range">
-      <text class="neon num">{{ state.low + 1 }}</text>
+      <text class="pop num">{{ state.low + 1 }}</text>
       <text class="sep">到</text>
-      <text class="neon num">{{ state.high - 1 }}</text>
+      <text class="pop num">{{ state.high - 1 }}</text>
     </view>
     <text class="mg-hint">{{ status }}</text>
     <text class="entry" :class="{ bad }">{{ entry || '_' }}</text>
@@ -81,17 +81,17 @@ function setMax(m: number) {
 
 <style lang="scss" scoped>
 .range { display: flex; align-items: baseline; justify-content: center; margin: 16rpx 0 20rpx; }
-.num { font-size: 140rpx; font-weight: 800; line-height: 1; }
-.sep { color: #b19fcb; font-size: 40rpx; margin: 0 28rpx; }
-.entry { height: 110rpx; line-height: 110rpx; font-size: 84rpx; font-weight: 800; letter-spacing: 8rpx;
-  &.bad { color: #ff3b5c; }
+.num { font-size: 170rpx; font-weight: 900; line-height: 1; letter-spacing: -4rpx; }
+.sep { opacity: .6; font-size: 40rpx; font-weight: 800; margin: 0 28rpx; }
+.entry { height: 110rpx; line-height: 110rpx; font-size: 84rpx; font-weight: 900; letter-spacing: 8rpx;
+  &.bad { opacity: .35; }
 }
 .pad { display: flex; flex-wrap: wrap; width: 660rpx; }
-.key { width: 200rpx; height: 108rpx; margin: 10rpx; border-radius: 30rpx; background: #21123a; border: 1px solid #47306b; display: flex; align-items: center; justify-content: center; font-size: 48rpx; font-weight: 700; box-sizing: border-box;
-  &.ok { background: var(--hue); color: #170b24; border-color: transparent; font-size: 36rpx; font-weight: 800; }
+.key { width: 200rpx; height: 108rpx; margin: 10rpx; border-radius: 36rpx; background: #fff; color: #111114; display: flex; align-items: center; justify-content: center; font-size: 52rpx; font-weight: 900; box-sizing: border-box;
+  &.ok { background: #111114; color: #fff; font-size: 38rpx; }
 }
 </style>
 
 <style lang="scss">
-@import './neon.scss';
+@import './poster.scss';
 </style>
