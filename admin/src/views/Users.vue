@@ -1,16 +1,16 @@
 <template>
-  <div>
-    <div class="bar">
-      <el-input v-model="keyword" placeholder="手机号 / 昵称" clearable style="width: 240px" @change="load(1)" />
+  <div class="panel">
+    <div class="toolbar">
+      <el-input v-model="keyword" placeholder="搜索手机号 / 昵称" clearable style="width: 260px" :prefix-icon="Search" @change="load(1)" />
     </div>
     <el-table :data="list" stripe>
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="nickname" label="昵称" />
       <el-table-column prop="phone" label="手机号" />
-      <el-table-column label="角色" width="110"><template #default="{ row }">{{ ROLE[row.role] }}</template></el-table-column>
+      <el-table-column label="角色" width="110"><template #default="{ row }"><span class="badge" :data-hue="ROLE[row.role][1]">{{ ROLE[row.role][0] }}</span></template></el-table-column>
       <el-table-column label="注册时间" width="170"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
       <el-table-column label="最近活跃" width="170"><template #default="{ row }">{{ dt(row.lastActiveAt) }}</template></el-table-column>
-      <el-table-column label="状态" width="80"><template #default="{ row }"><el-tag :type="row.banned ? 'danger' : 'success'">{{ row.banned ? '封禁' : '正常' }}</el-tag></template></el-table-column>
+      <el-table-column label="状态" width="80"><template #default="{ row }"><span class="badge" :data-hue="row.banned ? 'red' : 'green'">{{ row.banned ? '封禁' : '正常' }}</span></template></el-table-column>
       <el-table-column label="操作" width="160">
         <template #default="{ row }">
           <el-button link type="primary" @click="open(row.id)">详情</el-button>
@@ -35,7 +35,7 @@
           <el-table-column prop="orderNo" label="订单号" width="210" />
           <el-table-column label="局"><template #default="{ row }">{{ row.party?.title }}</template></el-table-column>
           <el-table-column label="金额" width="90"><template #default="{ row }">{{ yuan(row.amount) }}</template></el-table-column>
-          <el-table-column prop="status" label="状态" width="90" />
+          <el-table-column label="状态" width="100"><template #default="{ row }"><span class="badge" :data-hue="ORDER_STATUS[row.status][1]">{{ ORDER_STATUS[row.status][0] }}</span></template></el-table-column>
         </el-table>
         <h4>最近使用记录</h4>
         <el-table :data="d.recentEvents" size="small">
@@ -52,9 +52,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { ElMessageBox } from 'element-plus';
+import { Search } from '@element-plus/icons-vue';
 import { dt, get, put, session, yuan } from '@/api/http';
+import { ORDER_STATUS } from '@/utils';
 
-const ROLE: Record<string, string> = { user: '用户', organizer: '组局人', admin: '管理员' };
+const ROLE: Record<string, [string, string]> = { user: ['用户', 'purple'], organizer: ['组局人', 'blue'], admin: ['管理员', 'pink'] };
 const list = ref<any[]>([]);
 const total = ref(0);
 const keyword = ref('');
@@ -79,6 +81,5 @@ onMounted(load);
 </script>
 
 <style scoped>
-.bar { margin-bottom: 12px; }
 h4 { margin: 20px 0 8px; }
 </style>

@@ -1,13 +1,13 @@
 <template>
-  <div>
-    <el-radio-group v-model="status" @change="load" style="margin-bottom: 12px">
+  <div class="panel">
+    <div class="toolbar"><el-radio-group v-model="status" @change="load">
       <el-radio-button value="open">待处理</el-radio-button>
       <el-radio-button value="resolved">已解决</el-radio-button>
       <el-radio-button value="rejected">已驳回</el-radio-button>
-    </el-radio-group>
+    </el-radio-group></div>
     <el-table :data="list" stripe>
       <el-table-column prop="id" label="ID" width="70" />
-      <el-table-column label="类型" width="110"><template #default="{ row }">{{ CAT[row.category] ?? row.category }}</template></el-table-column>
+      <el-table-column label="类型" width="110"><template #default="{ row }"><span class="badge" data-hue="red">{{ CAT[row.category] ?? row.category }}</span></template></el-table-column>
       <el-table-column prop="content" label="描述" />
       <el-table-column prop="orderId" label="订单ID" width="80" />
       <el-table-column label="提交时间" width="170"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
@@ -54,5 +54,5 @@ onMounted(load);
 </script>
 
 <style scoped>
-.tip { color: #999; font-size: 12px; margin-left: 8px; }
+.tip { color: var(--mute); font-size: 12px; margin-left: 8px; }
 </style>

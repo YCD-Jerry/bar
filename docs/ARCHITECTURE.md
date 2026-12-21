@@ -152,3 +152,9 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 - 所有后台写操作自动写入 `admin_audit_logs`（谁、何时、哪个接口、参数、IP），失败的操作不记录。
 - 管理员不能修改自己的角色，防止误把自己降级。
 - 第一个超级管理员由 `npm run seed` 创建（手机号 13800000000），上线前改成你们自己的手机号。
+
+### 9.4 后台视觉
+
+主题叫「Matchday」：白底、黑色粗字、高饱和平涂色块（蓝 / 红 / 绿 / 黄 / 粉 / 紫），数字用 Anton 高窄粗体。
+刻意避开夜店风，走年轻、运动赛事感的方向。所有颜色和字体变量在 `admin/src/styles/theme.css`，图表配色在 `admin/src/charts.ts`。
+英文字体通过 npm 包 `@fontsource/*` 打包进项目，不依赖境外 CDN。中文标题字体见 `admin/public/fonts/README.md`。

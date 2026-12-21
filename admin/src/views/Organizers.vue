@@ -1,10 +1,10 @@
 <template>
-  <div>
-    <el-radio-group v-model="status" @change="load" style="margin-bottom: 12px">
+  <div class="panel">
+    <div class="toolbar"><el-radio-group v-model="status" @change="load">
       <el-radio-button value="pending">待审核</el-radio-button>
       <el-radio-button value="approved">已通过</el-radio-button>
       <el-radio-button value="rejected">已拒绝</el-radio-button>
-    </el-radio-group>
+    </el-radio-group></div>
     <el-table :data="list" stripe>
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="realName" label="姓名" />

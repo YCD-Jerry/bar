@@ -1,10 +1,10 @@
 <template>
-  <div>
+  <div class="panel">
     <el-table :data="list" stripe>
       <el-table-column label="时间" width="170"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
       <el-table-column prop="adminName" label="管理员" width="140" />
-      <el-table-column prop="action" label="操作" width="320" />
-      <el-table-column label="内容"><template #default="{ row }"><code>{{ JSON.stringify(row.detail?.body ?? {}) }}</code></template></el-table-column>
+      <el-table-column label="操作" width="340"><template #default="{ row }"><span class="badge" :data-hue="row.action.startsWith('POST') ? 'yellow' : 'blue'">{{ row.action.split(' ')[0] }}</span> <span class="path">{{ row.action.split(' ')[1] }}</span></template></el-table-column>
+      <el-table-column label="内容"><template #default="{ row }"><code class="code">{{ JSON.stringify(row.detail?.body ?? {}) }}</code></template></el-table-column>
       <el-table-column prop="ip" label="IP" width="140" />
     </el-table>
     <el-pagination layout="total, prev, pager, next" :total="total" :page-size="20" @current-change="load" />
@@ -24,3 +24,8 @@ async function load(page = 1) {
 }
 onMounted(load);
 </script>
+
+<style scoped>
+.code { color: var(--purple); font-size: 12px; }
+.path { font-family: var(--font-num); color: var(--text-2); }
+</style>
