@@ -1,0 +1,29 @@
+import { Type } from 'class-transformer';
+import { IsDate, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+
+export class CreatePartyDto {
+  @IsString() @MaxLength(64) title!: string;
+  @IsOptional() @IsString() tableType?: string;
+  /** 卡座买断成本（分） */
+  @IsOptional() @IsInt() @Min(0) tableCost?: number;
+  @IsInt() @Min(1) @Max(50) minPeople!: number;
+  @IsInt() @Min(1) @Max(50) maxPeople!: number;
+  @Type(() => Date) @IsDate() startAt!: Date;
+  /** 不传默认开场前 2 小时截止 */
+  @IsOptional() @Type(() => Date) @IsDate() deadlineAt?: Date;
+  @IsOptional() @IsString() description?: string;
+}
+
+export class ListPartiesDto {
+  @IsOptional() @Type(() => Number) @IsInt() barId?: number;
+  @IsOptional() @IsString() district?: string;
+  /** YYYY-MM-DD */
+  @IsOptional() @IsString() date?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
+}
+
+export class ApplyOrganizerDto {
+  @IsInt() barId!: number;
+  @IsString() @MaxLength(32) realName!: string;
+  @IsOptional() @IsString() wechatId?: string;
+}

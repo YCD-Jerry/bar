@@ -1,0 +1,41 @@
+/**
+ * 统一读取环境变量。所有金额单位均为「分」，避免浮点误差。
+ */
+export default () => ({
+  env: process.env.NODE_ENV ?? 'development',
+  port: parseInt(process.env.PORT ?? '3000', 10),
+  jwt: {
+    secret: process.env.JWT_SECRET ?? 'dev-secret',
+    expiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
+  },
+  db: {
+    type: (process.env.DB_TYPE ?? 'mysql') as 'mysql' | 'better-sqlite3',
+    host: process.env.DB_HOST ?? '127.0.0.1',
+    port: parseInt(process.env.DB_PORT ?? '3306', 10),
+    user: process.env.DB_USER ?? 'zuju',
+    password: process.env.DB_PASSWORD ?? '',
+    name: process.env.DB_NAME ?? 'zuju',
+    sync: (process.env.DB_SYNC ?? 'true') === 'true',
+  },
+  redisUrl: process.env.REDIS_URL ?? '',
+  pricing: {
+    userDefault: parseInt(process.env.PRICE_USER_DEFAULT ?? '13800', 10),
+    organizerDefault: parseInt(process.env.PRICE_ORGANIZER_DEFAULT ?? '10000', 10),
+    organizerFeePerHead: parseInt(process.env.ORGANIZER_FEE_PER_HEAD ?? '0', 10),
+    payTimeoutMin: parseInt(process.env.ORDER_PAY_TIMEOUT_MIN ?? '15', 10),
+  },
+  autoApproveOrganizer: (process.env.AUTO_APPROVE_ORGANIZER ?? 'true') === 'true',
+  wx: {
+    mpAppId: process.env.WX_MP_APPID ?? '',
+    mpSecret: process.env.WX_MP_SECRET ?? '',
+  },
+  pay: {
+    provider: (process.env.PAY_PROVIDER ?? 'mock') as 'mock' | 'wechat',
+    mchId: process.env.WXPAY_MCHID ?? '',
+    serialNo: process.env.WXPAY_SERIAL_NO ?? '',
+    apiV3Key: process.env.WXPAY_API_V3_KEY ?? '',
+    privateKeyPath: process.env.WXPAY_PRIVATE_KEY_PATH ?? '',
+    notifyUrl: process.env.WXPAY_NOTIFY_URL ?? '',
+    publicKeyPath: process.env.WXPAY_PUBLIC_KEY_PATH ?? '',
+  },
+});

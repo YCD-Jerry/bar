@@ -1,0 +1,9 @@
+node_modules
+dist
+unpackage
+.env
+!.env.example
+certs/
+*.sqlite
+coverage
+.DS_Store
