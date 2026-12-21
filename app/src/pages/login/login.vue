@@ -54,9 +54,9 @@ async function smsLogin() {
 <style lang="scss" scoped>
 .wrap { padding: 80rpx 48rpx; }
 .logo { font-size: 100rpx; text-align: center; }
-.h1 { font-size: 44rpx; font-weight: 800; text-align: center; margin: 20rpx 0 60rpx; }
+.h1 { font-size: 56rpx; font-weight: 900; text-align: center; margin: 20rpx 0 60rpx; }
 .or { text-align: center; margin: 40rpx 0 20rpx; }
-.input { background: $card; border-radius: 16rpx; height: 96rpx; padding: 0 28rpx; margin-bottom: 24rpx; color: $text; }
+.input { background: $card; border-radius: 999rpx; height: 100rpx; padding-left: 36rpx; padding: 0 28rpx; margin-bottom: 24rpx; color: $text; }
 .code-row { display: flex; align-items: center; }
 .code { flex: 1; margin-right: 20rpx; }
 .send { margin-bottom: 24rpx; }

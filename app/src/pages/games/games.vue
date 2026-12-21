@@ -82,10 +82,10 @@ onHide(() => playing.value && end());
 </script>
 
 <style lang="scss" scoped>
-.title { font-size: 34rpx; font-weight: 800; margin-bottom: 8rpx; }
-.hud { padding: 0 32rpx; font-size: 32rpx; }
+.title { font-size: 40rpx; font-weight: 900; margin-bottom: 8rpx; }
+.hud { padding: 0 32rpx; font-size: 36rpx; font-weight: 900; }
 .grid { display: flex; flex-wrap: wrap; padding: 16rpx; }
-.cell { width: calc(33.33% - 24rpx); height: 200rpx; margin: 12rpx; border-radius: 20rpx; background: $card; display: flex; align-items: center; justify-content: center; font-size: 80rpx; &.hot { background: rgba(245, 184, 65, .2); } }
+.cell { width: calc(33.33% - 24rpx); height: 200rpx; margin: 12rpx; border-radius: 20rpx; background: $card; display: flex; align-items: center; justify-content: center; font-size: 80rpx; &.hot { background: $yellow; transform: scale(1.04); } transition: transform .08s; }
 .start { margin: 0 32rpx; }
 .rank { margin-top: 16rpx; }
 </style>

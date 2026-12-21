@@ -34,7 +34,8 @@ const create = () => uni.navigateTo({ url: '/organizer/create' });
 </script>
 
 <style lang="scss" scoped>
-.big { font-size: 60rpx; margin: 12rpx 0; display: block; }
+.earn { background: $yellow; .muted { color: rgba(17, 17, 20, .6); } }
+.big { font-size: 80rpx; margin: 12rpx 0; display: block; color: $ink; }
 .create { margin: 0 24rpx; }
-.sec { padding: 30rpx 32rpx 0; font-weight: 700; }
+.sec { padding: 30rpx 32rpx 0; font-weight: 900; font-size: 34rpx; }
 </style>

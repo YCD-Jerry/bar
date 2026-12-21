@@ -22,16 +22,16 @@
     }
   ],
   "globalStyle": {
-    "navigationBarTextStyle": "white",
+    "navigationBarTextStyle": "black",
     "navigationBarTitleText": "组局",
-    "navigationBarBackgroundColor": "#0E0E14",
-    "backgroundColor": "#0E0E14"
+    "navigationBarBackgroundColor": "#f4f5f7",
+    "backgroundColor": "#f4f5f7"
   },
   "tabBar": {
-    "color": "#8A8A99",
-    "selectedColor": "#F5B841",
-    "backgroundColor": "#15151E",
-    "borderStyle": "black",
+    "color": "#8a8a96",
+    "selectedColor": "#111114",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
     "list": [
       { "pagePath": "pages/index/index", "text": "组局" },
       { "pagePath": "pages/map/map", "text": "地图" },

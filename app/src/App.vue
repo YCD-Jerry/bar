@@ -12,44 +12,53 @@ onHide(flush);
 </script>
 
 <style lang="scss">
-/* 全局样式：深色夜生活风格。UI 精修时可整体替换 */
+/* 全局样式：明亮、粗字体、大色块。UI 精修时可整体替换 */
 page {
   background: $bg;
   color: $text;
   font-size: 28rpx;
-  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  font-family: -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Helvetica Neue', sans-serif;
 }
 .card {
   background: $card;
-  border-radius: 20rpx;
-  padding: 28rpx;
+  border-radius: 32rpx;
+  padding: 32rpx;
   margin: 24rpx;
 }
 .muted { color: $muted; font-size: 24rpx; }
-.price { color: $accent; font-weight: 700; }
+.price { color: $price; font-weight: 900; }
+.num { font-family: 'DIN Alternate', 'DIN Condensed', 'Bahnschrift', -apple-system, sans-serif; font-weight: 700; }
+.h-title { font-size: 40rpx; font-weight: 900; letter-spacing: -1rpx; }
+/* 主按钮：黑色胶囊 */
 .btn {
-  background: $accent;
-  color: #1a1206;
+  background: $ink;
+  color: $white;
   border-radius: 999rpx;
-  font-weight: 700;
-  font-size: 30rpx;
-  &[disabled] { opacity: .4; }
+  font-weight: 900;
+  font-size: 32rpx;
+  border: none;
+  &::after { border: none; }
+  &[disabled] { background: #c9cad1 !important; color: $white !important; }
 }
 .btn-ghost {
-  background: transparent;
-  color: $text;
-  border: 1px solid $line;
+  background: $white;
+  color: $ink;
   border-radius: 999rpx;
+  font-weight: 800;
+  border: none;
+  &::after { border: 4rpx solid $ink; border-radius: 999rpx * 2; }
 }
+/* 实心标签 */
 .tag {
   display: inline-block;
-  font-size: 20rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 8rpx;
-  background: rgba(245, 184, 65, .12);
-  color: $accent;
+  font-size: 22rpx;
+  font-weight: 800;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: $yellow;
+  color: $ink;
   margin-right: 10rpx;
 }
 .row { display: flex; align-items: center; justify-content: space-between; }
-.empty { text-align: center; color: $muted; padding: 120rpx 0; }
+.empty { text-align: center; color: $muted; padding: 120rpx 0; font-weight: 700; }
 </style>

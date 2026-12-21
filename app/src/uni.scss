@@ -1,9 +1,23 @@
-/* 主题变量（所有页面可直接用） */
-$bg: #0E0E14;
-$card: #1A1A24;
-$line: #2A2A38;
-$text: #F2F2F5;
-$muted: #8A8A99;
-$accent: #F5B841;
-$danger: #FF5A5F;
-$ok: #3DD68C;
+/* 主题变量（所有页面可直接用）。与管理后台、小游戏共用同一套色板：
+   纸白底 + 墨黑粗字 + 高饱和平涂色块。不走夜店风。 */
+$paper: #f4f5f7;
+$white: #ffffff;
+$ink: #111114;
+$pink: #ff5fa2;
+$blue: #2f5bff;
+$yellow: #ffd400;
+$red: #ff4b2b;
+$purple: #7a4dff;
+$lime: #c6f432;
+$teal: #00c2a8;
+
+/* 语义变量（页面里优先用这些） */
+$bg: $paper;
+$card: $white;
+$line: #e7e8ec;
+$text: $ink;
+$muted: #8a8a96;
+$accent: $yellow;   /* 选中、高亮 */
+$price: $red;       /* 价格 */
+$danger: $red;
+$ok: $teal;

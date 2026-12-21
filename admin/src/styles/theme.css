@@ -11,19 +11,20 @@
 @font-face { font-family: 'ZJ Display'; src: url('/fonts/SmileySans-Oblique.woff2') format('woff2'); font-display: swap; }
 
 :root {
-  --paper: #f5f4ef;    /* 页面底 */
+  --paper: #f4f5f7;    /* 纸白底（与小程序、小游戏同一套色板） */
   --card: #ffffff;
-  --ink: #0d0d12;      /* 主文字 / 黑色块 */
+  --ink: #111114;      /* 主文字 / 黑色块 */
   --ink-2: #3a3a44;
   --mute: #8a8a96;
-  --line: #e6e4dc;
+  --line: #e7e8ec;
 
   --blue: #2f5bff;
-  --red: #ff4b33;
-  --green: #00b86b;
-  --yellow: #ffd23f;
+  --red: #ff4b2b;
+  --green: #00c2a8;  /* 青 */
+  --lime: #c6f432;
+  --yellow: #ffd400;
   --pink: #ff5fa2;
-  --purple: #7b5cff;
+  --purple: #7a4dff;
 
   --font-body: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, sans-serif;
   --font-display: "ZJ Display", "Alibaba PuHuiTi 3.0", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -38,6 +39,7 @@
 [data-hue="green"] { --hue: var(--green); --on: #fff; }
 [data-hue="purple"] { --hue: var(--purple); --on: #fff; }
 [data-hue="red"] { --hue: var(--red); --on: #fff; }
+[data-hue="lime"] { --hue: var(--lime); --on: var(--ink); }
 [data-hue="ink"] { --hue: var(--ink); --on: #fff; }
 
 /* ---------- Element Plus 变量 ---------- */

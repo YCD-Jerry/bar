@@ -81,7 +81,8 @@ onShow(() => {
 .wrap { position: relative; height: 100vh; }
 .map { width: 100%; height: 100%; }
 .filters { position: absolute; top: 20rpx; left: 20rpx; right: 20rpx; white-space: nowrap; overflow-x: auto; }
-.chip { display: inline-block; padding: 10rpx 24rpx; margin-right: 12rpx; border-radius: 999rpx; background: rgba(21, 21, 30, .9); color: $text; &.on { background: $accent; color: #1a1206; } }
+.chip { display: inline-block; padding: 10rpx 24rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; color: $ink; font-weight: 800; box-shadow: 0 6rpx 20rpx rgba(17, 17, 20, .12); &.on { background: $ink; color: $white; } }
 .sheet { position: absolute; left: 0; right: 0; bottom: 20rpx; }
-.name { font-size: 32rpx; font-weight: 700; }
+.name { font-size: 34rpx; font-weight: 900; }
+.sheet { box-shadow: 0 12rpx 40rpx rgba(17, 17, 20, .15); }
 </style>
