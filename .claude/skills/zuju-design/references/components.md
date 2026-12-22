@@ -12,6 +12,10 @@
 | 组局人看自己的局 | 加 `:invite="false"`，不出现“你” |
 | 局卡片 | `<PartyCard :party="p" />`，组局人端加 `organizer` |
 | 页面顶部 | `<TopBar title="我的订单" back />`，右侧内容放默认插槽 |
+| 刘海或灵动岛下吊一只酒搭子 | `<TopBar peek="olive" />` |
+| 轻提示 | `say('已复制')`，来自 `@/utils/screen`，从灵动岛或刘海里长出来，不用 `uni.showToast` |
+| 屏幕尺寸、状态栏、安全区 | `screen`，来自 `@/utils/screen` |
+| 可拖可捏的大图 | `<PanZoom>`，用法看 `pages/map/map.vue` |
 | 写死的大字 | `class="disp"` |
 | 局名、昵称等动态大字 | `class="disp-dyn"` |
 | 主按钮 / 次按钮 | `class="btn"` / `class="btn-ghost"` |
@@ -65,5 +69,6 @@ import TopBar from '@/components/TopBar.vue';
 - 小程序不支持 PATCH，接口只用 GET / POST / PUT / DELETE。
 - 金额单位是分，显示时用 `yuan()`；时间用 `when()`，会写成“今晚 22:00”。
 - 接口写在 `src/api/index.ts`，页面里不写网址。新页面要能在演示版里走通，就在 `src/api/demo.ts` 补假数据；酒吧只写“示例酒吧”，不放真实店名。
+- 首屏不写固定高度。灵动岛手机的状态栏有 59px，SE 只有 20px，写死会压字。矮屏的游戏页用 `.short`。
 - 贴底的元素要加 `env(safe-area-inset-bottom)`。
 - 微信右上角有胶囊按钮，`TopBar` 已经让开了，不要自己另写导航栏。

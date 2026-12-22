@@ -1,5 +1,5 @@
 <template>
-  <view class="mg-page" :style="style">
+  <view class="mg-page" :class="{ short: isShort }" :style="style">
     <TopBar back :title="game.name"><view class="mg-rules pop" @click="rulesOpen = true">?</view></TopBar>
     <view class="mg-stage"><slot /></view>
     <view class="mg-dock"><slot name="dock" /></view>
@@ -30,10 +30,14 @@
 // 小游戏通用外壳：导航栏、玩法弹层、全屏结果、舞台和底部按钮插槽。
 import { computed, ref } from 'vue';
 import TopBar from '@/components/TopBar.vue';
+import { screen } from '@/utils/screen';
 import { GAMES, RANKED_GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 import { track } from '@/utils/track';
 import { RULES } from '../content.js';
 import type { FlashOptions } from '../fx';
+
+// iPhone SE 这类矮屏放不下整套间距，压一压，保证按钮不用滚就能按到
+const isShort = (screen.h - screen.top - screen.bottom) / screen.w < 1.75;
 
 const props = defineProps<{ id: string }>();
 const all = [...GAMES, ...RANKED_GAMES];

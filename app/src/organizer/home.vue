@@ -49,7 +49,7 @@ const create = () => uni.navigateTo({ url: '/organizer/create' });
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding-bottom: 40rpx; box-sizing: border-box; background: $paper; color: $ink; }
+.page { min-height: 100vh; padding-bottom: calc(40rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: $paper; color: $ink; }
 .top { position: relative; overflow: hidden; padding-bottom: 104rpx; border-radius: 0 0 60rpx 60rpx; background: $lime; }
 .money { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 30rpx 40rpx 0; }
 .lab { font-size: 30rpx; font-weight: 700; }

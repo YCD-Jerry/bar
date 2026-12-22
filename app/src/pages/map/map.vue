@@ -1,99 +1,118 @@
 <template>
   <view class="page">
-    <view class="head">
-      <TopBar />
-      <text class="disp h">酒鬼地图</text>
-      <text class="p">黄浦江里流的是啤酒，拖着地图逛一圈。</text>
-    </view>
-    <movable-area class="stage">
-      <movable-view class="canvas" direction="all" :x="pos.x" :y="pos.y" :style="{ width: size.w + 'px', height: size.h + 'px' }" @change="onMove">
-        <image class="paper" src="/static/art/map.svg" />
-        <text v-for="[t, x, y, r] in MAP_LABELS" :key="t" class="disp place" :style="at(x, y) + (r ? `;transform:translate(-50%, -50%) rotate(${r}deg)` : '')">{{ t }}</text>
+    <!-- 地图铺满整个屏幕，状态栏、刘海、灵动岛都压在地图上 -->
+    <PanZoom ref="pan" :w="size.w" :h="size.h" :vw="stage.w" :vh="stage.h" :min="min" :max="2" :eye="eye" @rest="onRest">
+      <image class="paper" src="/static/art/map.svg" />
         <view
-          v-for="b in MAP_BARS" :key="b.key" class="shop" :class="{ on: picked === b }"
-          :style="`${at(b.x, b.y)};width:${b.w * k}px`" @click="pick(b)"
+          v-for="(b, i) in MAP_BARS" :key="b.key" class="shop" :class="{ on: at === i }"
+          :style="{ left: b.x * k + 'px', top: b.y * k + 'px', width: b.w * k + 'px' }" @click="tap(i)"
         >
-          <image class="shop-i" :src="`/static/art/${b.art}.svg`" :style="{ height: b.w * k * (380 / 350) + 'px' }" />
+          <image class="shop-i" :src="`/static/art/${b.art}.svg`" :style="{ height: b.w * k * 1.1 + 'px', animationDelay: `-${i * 0.4}s` }" />
           <text class="disp shop-n">{{ b.name }}</text>
         </view>
-      </movable-view>
-    </movable-area>
+    </PanZoom>
+
+    <view class="top"><view class="lid" :style="{ height: screen.top + 'px' }" /><TopBar /><text class="disp h">酒鬼地图</text></view>
 
     <view class="dock">
-      <view v-if="picked" class="pop">
-        <view class="row">
-          <text class="disp name">{{ picked.name }}</text>
-          <view class="x" @click="picked = null"><image class="x-i" src="/static/art/i-x.svg" mode="aspectFit" /></view>
-        </view>
-        <text class="blurb">{{ picked.blurb }}</text>
-        <text class="soft">{{ picked.district }}，{{ picked.address }}</text>
-        <text v-if="picked.openHours" class="soft">营业 {{ picked.openHours }}</text>
-        <view class="acts">
-          <button class="btn act" @click="navigate(picked)">带我过去</button>
-          <button v-if="live" class="btn-ghost act" @click="goBar">{{ live.openParties ? `${live.openParties} 桌在等人` : '看看这家' }}</button>
-        </view>
+      <view class="tools">
+        <text class="osm">© OpenStreetMap contributors</text>
+        <view class="tool" @click="pan?.step(1.35)"><view class="bar-h" /><view class="bar-v" /></view>
+        <view class="tool" @click="pan?.step(1 / 1.35)"><view class="bar-h" /></view>
       </view>
-      <template v-else>
-        <view v-for="b in MAP_BARS" :key="b.key" class="chip" hover-class="pressed" @click="pick(b)"><text class="disp chip-n">{{ b.name }}</text><text class="chip-d">{{ b.district }}</text></view>
-      </template>
+      <swiper class="deck" :current="at" previous-margin="14px" next-margin="28px" :duration="320" @change="at = $event.detail.current">
+        <swiper-item v-for="(b, i) in MAP_BARS" :key="b.key">
+          <view class="venue" @click="at = i">
+            <view class="info">
+              <image class="pic" :src="`/static/art/${b.art}.svg`" mode="aspectFit" />
+              <view class="col">
+                <text class="disp name">{{ b.name }}</text>
+                <text class="blurb">{{ b.blurb }}</text>
+                <text class="soft">{{ b.district }}，{{ b.address }}</text>
+                <text v-if="b.openHours" class="soft">{{ b.openHours }}</text>
+              </view>
+            </view>
+            <view class="acts">
+              <button class="btn act" @click.stop="navigate(b)">带我过去</button>
+              <button v-if="live(b)" class="btn-ghost act" @click.stop="goBar(b)">{{ live(b)!.openParties ? `${live(b)!.openParties} 桌在等人` : '看看这家' }}</button>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { onReady, onShow } from '@dcloudio/uni-app';
+import PanZoom from '@/components/PanZoom.vue';
 import TopBar from '@/components/TopBar.vue';
 import { api } from '@/api';
 import type { Bar } from '@/api/types';
-import { MAP_BARS, MAP_H, MAP_LABELS, MAP_W, type MapBar } from '@/utils/drunk-map';
+import { MAP_BARS, MAP_STOPS, type MapBar } from '@/utils/drunk-map';
+import { MAP_H, MAP_W } from '@/utils/map-projection';
+import { say, screen } from '@/utils/screen';
 import { track } from '@/utils/track';
 
-// 画布按 rpx 铺；屏幕特别高时等比放大，保证盖满
-const k = Math.max(uni.upx2px(1000) / 1000, uni.getSystemInfoSync().windowHeight / MAP_H);
+// 一屏横着看 620 个画面单位，最小缩到刚好盖满屏幕
+const k = Math.max(screen.w / 620, screen.h / MAP_H);
 const size = { w: MAP_W * k, h: MAP_H * k };
-const at = (x: number, y: number) => `left:${(x / MAP_W) * 100}%;top:${(y / MAP_H) * 100}%`;
+const stage = ref({ w: screen.w, h: screen.h });
+const min = computed(() => Math.max(stage.value.w / size.w, stage.value.h / size.h, 0.4));
+/** 能看清的那块地图的中心：上面让出标题，下面让出卡片 */
+const eye = computed(() => ({ x: stage.value.w / 2, y: (screen.top + 60 + stage.value.h - 250) / 2 }));
+const pan = ref<InstanceType<typeof PanZoom>>();
+const look = (b: MapBar, time?: number) => pan.value?.fly(b.x * k, (b.y - b.w * 0.5) * k, undefined, time);
 
 const bars = ref<Bar[]>([]);
-const picked = ref<MapBar | null>(null);
-const live = computed(() => bars.value.find((b) => b.name === picked.value?.name));
-
-// movable-view 的 x、y 只在值变化时生效，所以拖动后先对齐到当前位置，再移过去
-const pos = ref({ x: 0, y: 0 });
-let now = { x: 0, y: 0 };
-let stage = { w: 0, h: 0 };
-const onMove = (e: any) => (now = { x: e.detail.x, y: e.detail.y });
-/** 把画面坐标 (x, y) 移到舞台的 (50%, up) 处 */
-async function look(x: number, y: number, up: number) {
-  const clamp = (v: number, min: number) => Math.min(0, Math.max(min, v));
-  pos.value = { ...now };
-  await nextTick();
-  pos.value = { x: clamp(stage.w / 2 - x * k, stage.w - size.w), y: clamp(stage.h * up - y * k, stage.h - size.h) };
+const live = (b: MapBar) => bars.value.find((x) => x.name === b.name);
+const at = ref(0);
+function tap(i: number) {
+  if (pan.value?.dragged()) return;
+  if (at.value === i) look(MAP_BARS[i]);
+  at.value = i;
 }
+
+// 拖到哪一带，就从岛里报一声站
+let stop = '复兴公园';
+let rest: ReturnType<typeof setTimeout> | undefined;
+function onRest() {
+  clearTimeout(rest);
+  rest = setTimeout(() => {
+    const c = { x: pan.value!.center().x / k, y: pan.value!.center().y / k };
+    const far = (p: { x: number; y: number }) => Math.hypot(p.x - c.x, p.y - c.y);
+    const near = MAP_STOPS.reduce((a, b) => (far(a) < far(b) ? a : b));
+    if (near.name === stop || far(near) > 260) return;
+    stop = near.name;
+    const shops = MAP_BARS.filter((b) => far(b) < 330).length;
+    say(`${near.name}到了`, { note: shops ? `附近有 ${shops} 家能去` : '附近还没标店', art: 'mate-beer', ms: 1800 });
+  }, 500);
+}
+
+watch(at, (i) => {
+  look(MAP_BARS[i]);
+  track('map_marker_tap', { bar: MAP_BARS[i].key });
+});
 onReady(() => {
-  uni.createSelectorQuery().select('.stage').boundingClientRect((r: any) => {
-    stage = { w: r.width, h: r.height };
-    look(570, 930, 0.52);
+  uni.createSelectorQuery().select('.page').boundingClientRect((r: any) => {
+    stage.value = { w: r.width, h: r.height };
+    nextTick(() => pan.value?.fly((MAP_BARS[0].x + 70) * k, (MAP_BARS[0].y - 170) * k, 1, 0));
   }).exec();
 });
 
-function pick(b: MapBar) {
-  picked.value = b;
-  look(b.x, b.y - b.w / 2, 0.36);
-  track('map_marker_tap', { bar: b.key });
-}
-const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${live.value!.id}` });
-
+const goBar = (b: MapBar) => uni.navigateTo({ url: `/pages/bar/detail?id=${live(b)!.id}` });
 const copyAddress = (b: MapBar) =>
-  uni.setClipboardData({ data: `上海市${b.district}区${b.address}`, success: () => uni.showToast({ title: '地址复制好了', icon: 'none' }) });
+  uni.setClipboardData({ data: `上海市${b.district}区${b.address}`, showToast: false, success: () => say('地址复制好了', { note: '贴到地图或者打车软件里', art: b.art }) });
 function navigate(b: MapBar) {
   // #ifdef H5
   // 有的内嵌页面不许弹新窗口，打不开就复制地址
   if (!window.open(`https://uri.amap.com/search?keyword=${encodeURIComponent(b.name)}&city=310000`)) copyAddress(b);
   // #endif
   // #ifndef H5
-  // 后台录过坐标就直接导航；没录过时不猜坐标，复制地址
-  if (live.value) uni.openLocation({ latitude: Number(live.value.lat), longitude: Number(live.value.lng), name: b.name, address: b.address });
+  // 后台录过坐标就直接导航；没录过时复制地址，不拿公开数据里的坐标去导航
+  const known = live(b);
+  if (known) uni.openLocation({ latitude: Number(known.lat), longitude: Number(known.lng), name: b.name, address: b.address });
   else copyAddress(b);
   // #endif
 }
@@ -104,34 +123,33 @@ onShow(async () => {
 </script>
 
 <style lang="scss" scoped>
-.page { height: calc(100vh - var(--window-bottom, 0px)); display: flex; flex-direction: column; background: $paper; color: $ink; position: relative; }
-.head { flex: none; padding-bottom: 30rpx; }
-.h { display: block; padding: 0 40rpx; font-size: 100rpx; line-height: 1.05; letter-spacing: -3rpx; }
-.p { display: block; padding: 10rpx 40rpx 0; font-size: 28rpx; font-weight: 700; }
-.stage { flex: 1; width: 100%; height: auto; min-height: 0; overflow: hidden; border-radius: 52rpx 52rpx 0 0; background: #3fd9c4; }
-.canvas { position: absolute; }
+.page { position: relative; height: calc(100vh - var(--window-bottom, 0px)); overflow: hidden; background: #3fd9c4; color: $ink; }
 .paper { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.place { position: absolute; transform: translate(-50%, -50%); font-size: 30rpx; line-height: 1; white-space: nowrap; }
 .shop { position: absolute; transform: translate(-50%, -100%); }
 .shop-i { display: block; width: 100%; transform-origin: 50% 94%; animation: tipsy 2.600s ease-in-out infinite alternate; }
-.shop:nth-last-child(1) .shop-i { animation-delay: -1.300s; }
-.on .shop-i { animation: hop .5s cubic-bezier(.2, 1.7, .4, 1); }
-.shop-n { position: absolute; left: 50%; top: 97%; transform: translateX(-50%); padding: 12rpx 26rpx; border-radius: 999rpx; background: $ink; color: $white; font-size: 36rpx; line-height: 1; white-space: nowrap; }
-.dock { position: absolute; left: 24rpx; right: 24rpx; bottom: 24rpx; display: flex; justify-content: space-between; }
-.chip { box-sizing: border-box; width: calc(50% - 8rpx); display: flex; align-items: center; justify-content: space-between; padding: 30rpx 34rpx; border-radius: 44rpx; background: $white; transition: transform .15s; }
-.pressed { transform: scale(.96); }
-.chip-n { font-size: 38rpx; line-height: 1; white-space: nowrap; }
-.chip-d { font-size: 26rpx; font-weight: 700; opacity: .65; }
-.pop { flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 36rpx; border-radius: 52rpx; background: $white; animation: up .4s cubic-bezier(.2, 1.4, .4, 1); }
-.row { display: flex; align-items: center; justify-content: space-between; }
-.name { font-size: 64rpx; line-height: 1.1; }
-.x { flex: none; width: 72rpx; height: 72rpx; border-radius: 50%; background: $paper; display: flex; align-items: center; justify-content: center; }
-.x-i { width: 30rpx; height: 30rpx; }
-.blurb { margin-top: 10rpx; font-size: 30rpx; font-weight: 700; }
-.soft { margin-top: 8rpx; font-size: 26rpx; font-weight: 600; opacity: .7; }
-.acts { display: flex; margin-top: 26rpx; }
-.act { flex: 1; margin: 0; & + & { margin-left: 16rpx; } }
+.shop-n { position: absolute; left: 50%; top: 98%; transform: translateX(-50%); padding: 5px 11px; border-radius: 999px; background: $ink; color: $white; font-size: 14px; line-height: 1; white-space: nowrap; }
+.on { z-index: 2; .shop-i { animation: hop .5s cubic-bezier(.2, 1.7, .4, 1); } .shop-n { background: $yellow; color: $ink; } }
+.top { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
+/* 状态栏后面垫一层底色，时间和电量压在路网上也看得清 */
+.lid { position: absolute; left: 0; right: 0; top: 0; background: #3fd9c4; opacity: .82; }
+.h { display: inline-block; margin-left: 28rpx; padding: 16rpx 30rpx; border-radius: 999rpx; background: $white; font-size: 46rpx; line-height: 1; }
+
+.dock { position: absolute; left: 0; right: 0; bottom: 14px; }
+.tools { display: flex; align-items: flex-end; padding: 0 16px 10px; pointer-events: none; }
+.osm { flex: none; margin-right: auto; padding: 3px 8px; border-radius: 99px; background: $white; font-size: 10px; font-weight: 600; line-height: 1.2; }
+.tool { position: relative; width: 44px; height: 44px; margin-left: 8px; border-radius: 50%; background: $white; pointer-events: auto; transition: transform .15s; &:active { transform: scale(.9); } }
+.bar-h, .bar-v { position: absolute; left: 13px; top: 20px; width: 18px; height: 4px; border-radius: 2px; background: $ink; }
+.bar-v { transform: rotate(90deg); }
+.deck { height: 176px; }
+.venue { box-sizing: border-box; height: 176px; margin-right: 10px; padding: 14px 16px 14px 12px; border-radius: 28px; background: $white; display: flex; flex-direction: column; justify-content: space-between; }
+.info { display: flex; align-items: center; min-height: 0; }
+.pic { flex: none; width: 76px; height: 84px; margin-right: 12px; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.name { font-size: 25px; line-height: 1.1; white-space: nowrap; }
+.blurb { margin-top: 3px; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.soft { margin-top: 2px; font-size: 12px; font-weight: 600; line-height: 1.35; opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts { display: flex; }
+.act { flex: 1; margin: 0; height: 42px; line-height: 42px; padding: 0; font-size: 17px; & + & { margin-left: 8px; } }
 @keyframes tipsy { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 @keyframes hop { 0% { transform: scale(1.12, .84); } 50% { transform: translateY(-8%) scale(.95, 1.08); } 100% { transform: none; } }
-@keyframes up { from { transform: translateY(60rpx); opacity: 0; } }
 </style>

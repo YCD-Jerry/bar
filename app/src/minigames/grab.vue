@@ -85,6 +85,9 @@ onUnload(() => clearTimeout(timer));
 .word { line-height: 1.2; animation: mg-in .16s ease-out; margin-bottom: 14rpx; &.long { font-size: 180rpx; } }
 .fingers { display: flex; justify-content: center; height: 300rpx; margin-bottom: -24rpx; overflow: hidden; }
 .finger { flex: none; width: 330rpx; height: 330rpx; margin: 0 -62rpx; &.nervous { animation: jitter .34s ease-in-out infinite alternate; } }
+.short .hand { height: 270rpx; }
+.short .hand-i { width: 320rpx; height: 370rpx; }
+.short .fingers { height: 230rpx; }
 @keyframes jitter { from { transform: translateY(0); } to { transform: translateY(16rpx); } }
 </style>
 

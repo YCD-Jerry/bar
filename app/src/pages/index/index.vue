@@ -1,7 +1,7 @@
 <template>
   <view class="page">
     <view class="hero">
-      <TopBar />
+      <TopBar peek="olive" />
       <view class="words">
         <text class="disp h">今晚这桌</text>
         <text class="disp h">就缺你</text>
@@ -64,14 +64,14 @@ onPullDownRefresh(load);
 
 <style lang="scss" scoped>
 .page { min-height: 100vh; background: $paper; }
-.hero { position: relative; overflow: hidden; height: 700rpx; background: $blue; color: $white; }
+.hero { position: relative; overflow: hidden; background: $blue; color: $white; }
 .words { padding: 8rpx 40rpx 0; display: flex; flex-direction: column; }
 .h { font-size: 148rpx; line-height: 1.04; letter-spacing: -4rpx; }
 .sub { margin-top: 18rpx; font-size: 30rpx; font-weight: 700; }
-.crew { position: absolute; left: -26rpx; right: -26rpx; bottom: 0; display: flex; justify-content: space-between; }
+.crew { position: relative; margin: 26rpx -26rpx 0; padding-bottom: 22rpx; display: flex; justify-content: space-between; }
 .peek { width: 224rpx; height: 224rpx; margin: 0 -14rpx; animation: up .5s cubic-bezier(.2, 1.6, .4, 1) backwards, bob 2.600s ease-in-out infinite; }
 .peek-i { width: 100%; height: 100%; }
-.you { position: absolute; left: 50%; bottom: 80rpx; width: 156rpx; height: 156rpx; margin-left: -78rpx; border-radius: 50%; background: $yellow; color: $ink; display: flex; align-items: center; justify-content: center; font-size: 84rpx; line-height: 1; animation: call 1.600s ease-in-out infinite; }
+.you { position: absolute; left: 50%; bottom: 92rpx; width: 156rpx; height: 156rpx; margin-left: -78rpx; border-radius: 50%; background: $yellow; color: $ink; display: flex; align-items: center; justify-content: center; font-size: 84rpx; line-height: 1; animation: call 1.600s ease-in-out infinite; }
 .sheet { position: relative; margin-top: -48rpx; padding-top: 34rpx; border-radius: 52rpx 52rpx 0 0; background: $paper; }
 .filters { white-space: nowrap; padding: 0 0 28rpx 24rpx; box-sizing: border-box; }
 .chip { display: inline-block; padding: 16rpx 32rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; font-size: 28rpx; font-weight: 700; &.on { background: $ink; color: $white; } }

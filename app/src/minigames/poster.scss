@@ -27,6 +27,8 @@ $mg-white: #ffffff;
   &.main { background: $mg-ink; color: $mg-white; }
   &.off { opacity: .35; pointer-events: none; }
 }
+.short .mg-stage { padding-top: 0; padding-bottom: 8rpx; }
+.short .mg-dock { padding-top: 8rpx; padding-bottom: calc(24rpx + env(safe-area-inset-bottom)); }
 .mg-btn-hover { transform: scale(.96); }
 
 /* 大字统一用标题字体 */

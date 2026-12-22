@@ -47,7 +47,7 @@ const navigate = () =>
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding-bottom: 40rpx; box-sizing: border-box; background: $paper; color: $ink; }
+.page { min-height: 100vh; padding-bottom: calc(40rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: $paper; color: $ink; }
 .top { padding-bottom: 96rpx; border-radius: 0 0 60rpx 60rpx; background: $pink; }
 .name { display: block; padding: 20rpx 40rpx 0; font-size: 100rpx; line-height: 1.08; letter-spacing: -2rpx; }
 .desc { display: block; padding: 16rpx 40rpx 0; font-size: 30rpx; font-weight: 600; line-height: 1.5; }

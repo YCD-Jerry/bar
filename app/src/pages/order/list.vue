@@ -44,7 +44,7 @@ const toHome = () => uni.switchTab({ url: '/pages/index/index' });
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding-bottom: 40rpx; box-sizing: border-box; background: $paper; color: $ink; }
+.page { min-height: 100vh; padding-bottom: calc(40rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: $paper; color: $ink; }
 .ticket { display: flex; margin: 20rpx 24rpx 0; transition: transform .15s; }
 .pressed { transform: scale(.975); }
 .main { flex: 1; min-width: 0; padding: 34rpx 34rpx 32rpx; border-radius: 44rpx 30rpx 30rpx 44rpx; display: flex; flex-direction: column; }

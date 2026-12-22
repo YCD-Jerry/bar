@@ -10,9 +10,16 @@ const WEST = 121.4175, EAST = 121.5145, SOUTH = 31.1845, NORTH = 31.2505;
 const KX = 95.2, KY = 110.574; // 每度多少公里
 const FOCUS = { lng: 121.4655, lat: 31.2225, gain: 0.75, spanX: 1.9, spanY: 1.35 };
 
-const fx = (lng: number) => (lng - WEST) * KX + FOCUS.gain * FOCUS.spanX * Math.tanh(((lng - FOCUS.lng) * KX) / FOCUS.spanX);
-const fy = (lat: number) => (NORTH - lat) * KY + FOCUS.gain * FOCUS.spanY * Math.tanh(((FOCUS.lat - lat) * KY) / FOCUS.spanY);
+/** @param {number} lng */
+const fx = (lng) => (lng - WEST) * KX + FOCUS.gain * FOCUS.spanX * Math.tanh(((lng - FOCUS.lng) * KX) / FOCUS.spanX);
+/** @param {number} lat */
+const fy = (lat) => (NORTH - lat) * KY + FOCUS.gain * FOCUS.spanY * Math.tanh(((FOCUS.lat - lat) * KY) / FOCUS.spanY);
 const unit = MAP_W / (fx(EAST) - fx(WEST));
 
 export const MAP_H = Math.round((fy(SOUTH) - fy(NORTH)) * unit);
-export const project = (lng: number, lat: number): [number, number] => [(fx(lng) - fx(WEST)) * unit, (fy(lat) - fy(NORTH)) * unit];
+/**
+ * @param {number} lng
+ * @param {number} lat
+ * @returns {[number, number]}
+ */
+export const project = (lng, lat) => [(fx(lng) - fx(WEST)) * unit, (fy(lat) - fy(NORTH)) * unit];
