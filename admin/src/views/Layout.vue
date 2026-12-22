@@ -1,7 +1,7 @@
 <template>
   <div class="shell">
     <aside class="aside">
-      <div class="logo">组局后台</div>
+      <div class="logo">局序后台</div>
       <nav class="nav">
         <router-link v-for="r in menus" :key="r.path" :to="`/${r.path}`" class="item" active-class="on">
           <el-icon :size="18"><component :is="Icons[r.meta!.icon as keyof typeof Icons]" /></el-icon>

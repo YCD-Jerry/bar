@@ -33,11 +33,11 @@ export class Party extends Base {
   @Column({ type: 'int', default: 0 })
   tableCost!: number;
 
-  /** 用户每人支付价（分），默认 13800 */
+  /** 用户每人支付价（分）= 组局人报价 + 平台服务费 */
   @Column({ type: 'int' })
   userPrice!: number;
 
-  /** 营销每人到手价（分），默认 10000。平台差价 = userPrice - organizerPrice */
+  /** 组局人每人报价（分）。平台服务费 = userPrice - organizerPrice */
   @Column({ type: 'int' })
   organizerPrice!: number;
 

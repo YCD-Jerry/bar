@@ -21,8 +21,9 @@ export default () => ({
   },
   redisUrl: process.env.REDIS_URL ?? '',
   pricing: {
-    userDefault: parseInt(process.env.PRICE_USER_DEFAULT ?? '13800', 10),
-    organizerDefault: parseInt(process.env.PRICE_ORGANIZER_DEFAULT ?? '10000', 10),
+    quoteDefault: parseInt(process.env.PRICE_QUOTE_DEFAULT ?? '10000', 10),
+    quoteMax: parseInt(process.env.PRICE_QUOTE_MAX ?? '200000', 10),
+    serviceFee: parseInt(process.env.PRICE_SERVICE_FEE ?? '3800', 10),
     organizerFeePerHead: parseInt(process.env.ORGANIZER_FEE_PER_HEAD ?? '0', 10),
     payTimeoutMin: parseInt(process.env.ORDER_PAY_TIMEOUT_MIN ?? '15', 10),
   },

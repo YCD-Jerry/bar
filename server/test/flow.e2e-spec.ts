@@ -10,7 +10,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/bootstrap';
 import { resetStores } from './env';
-import { Bar, Party } from '../src/entities';
+import { Bar, Order, Party } from '../src/entities';
 import { PartiesService } from '../src/modules/parties/parties.service';
 
 describe('组局主流程', () => {
@@ -47,7 +47,20 @@ describe('组局主流程', () => {
     const created = await http.post('/api/organizer/parties').set(auth(org))
       .send({ title: '测试局', minPeople: 2, maxPeople: 3, tableCost: 30000, startAt }).expect(201);
     const partyId = created.body.data.id;
-    expect(created.body.data.userPrice).toBe(13800);
+    expect(created.body.data.userPrice).toBe(13800); // 没填报价：默认 100 + 38
+
+    // 组局人自己报价，平台加服务费；乱填的拒绝，也不能直接改总价
+    const post = (body: object) => http.post('/api/organizer/parties').set(auth(org)).send({ title: '自己定价', minPeople: 1, maxPeople: 2, startAt, ...body });
+    expect((await http.get('/api/organizer/pricing').set(auth(org)).expect(200)).body.data).toEqual({ quote: 10000, quoteMax: 200000, serviceFee: 3800 });
+    for (const quote of [0, -100, 12345, 200100]) await post({ quote }).expect(400);
+    const ownId = (await post({ quote: 16800, userPrice: 1 }).expect(201)).body.data.id; // 总价由服务器算，传了也不认
+    const shown = (await http.get(`/api/parties/${ownId}`).expect(200)).body.data;
+    expect(shown).toMatchObject({ userPrice: 20600, quote: 16800, serviceFee: 3800 });
+    const buyer = await login();
+    const bought = (await http.post('/api/orders').set(auth(buyer)).send({ partyId: ownId }).expect(201)).body.data;
+    expect(bought.amount).toBe(20600);
+    expect(await app.get(DataSource).getRepository(Order).findOneByOrFail({ orderNo: bought.orderNo })).toMatchObject({ organizerAmount: 16800, platformAmount: 3800 });
+    await http.post(`/api/organizer/parties/${ownId}/cancel`).set(auth(org)).expect(201);
 
     // C 端列表看不到成本价
     const list = await http.get('/api/parties').expect(200);

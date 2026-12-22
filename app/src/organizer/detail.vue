@@ -50,7 +50,7 @@ const tone = computed(() => (['cancelled', 'finished'].includes(p.value!.status)
 const evenText = computed(() => {
   const x = p.value!;
   if (x.breakEven == null) return t('没填成本');
-  const left = Math.ceil((x.tableCost! - x.earned!) / (x.organizerPrice || 10000));
+  const left = Math.ceil((x.tableCost! - x.earned!) / x.organizerPrice!);
   return left > 0 ? t('再来 {n} 位回本', { n: left }) : t('已经回本了');
 });
 let id = 0;

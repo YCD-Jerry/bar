@@ -19,6 +19,10 @@
       </view>
       <view class="bill">
         <view class="row"><text>{{ t(o.paidAt ? '实付' : '应付') }}</text><text class="disp amt">¥{{ yuan(o.amount) }}</text></view>
+        <template v-if="o.party?.quote">
+          <view class="row small"><text>{{ t('组局人报价') }}</text><text>¥{{ yuan(o.party.quote) }}</text></view>
+          <view class="row small"><text>{{ t('平台服务费') }}</text><text>¥{{ yuan(o.party.serviceFee) }}</text></view>
+        </template>
         <view class="row small"><text>{{ t('订单号') }}</text><text>{{ o.orderNo }}</text></view>
         <view v-if="o.refundReason" class="row small"><text>{{ t('原因') }}</text><text class="reason">{{ tServer(o.refundReason) }}</text></view>
       </view>

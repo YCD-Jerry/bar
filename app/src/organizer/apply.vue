@@ -4,7 +4,7 @@
       <TopBar back />
       <text class="disp h">{{ t('你来开局') }}</text>
       <text class="disp h">{{ t('我们凑人') }}</text>
-      <text class="p">{{ t('坐一位，你到手 100 元。') }}</text>
+      <text class="p">{{ t('价格你来定，平台另加服务费。') }}</text>
       <image class="art" src="/static/art/mate-shaker.svg" mode="aspectFit" />
     </view>
     <view class="form">

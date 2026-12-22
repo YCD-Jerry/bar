@@ -31,7 +31,7 @@
     </view>
 
     <view class="footer">
-      <view class="pay"><text class="disp yen">¥</text><text class="disp amt">{{ yuan(p.userPrice) }}</text><text class="per">{{ t('一位') }}</text></view>
+      <view class="pay"><text class="disp yen">¥</text><text class="disp amt">{{ yuan(p.userPrice) }}</text><text class="per">{{ t('一位') }}</text><text v-if="p.quote" class="split">{{ t('报价 ¥{q}，服务费 ¥{f}', { q: yuan(p.quote), f: yuan(p.serviceFee) }) }}</text></view>
       <button class="btn join" :disabled="p.status !== 'open' || busy" @click="join">{{ t(p.status === 'open' ? '立即报名' : PARTY_STATUS[p.status]) }}</button>
     </view>
   </view>
@@ -105,5 +105,6 @@ async function join() {
 .yen { font-size: 38rpx; }
 .amt { font-size: 84rpx; letter-spacing: -2rpx; }
 .per { font-size: 26rpx; font-weight: 700; opacity: .6; margin-left: 8rpx; }
+.split { display: block; margin-top: 12rpx; font-size: 24rpx; font-weight: 600; opacity: .6; }
 .join { margin: 0; height: 108rpx; line-height: 108rpx; padding: 0 76rpx; font-size: 42rpx; }
 </style>

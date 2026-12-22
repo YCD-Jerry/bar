@@ -1,11 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsDate, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsDate, IsDivisibleBy, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class CreatePartyDto {
   @IsString() @MaxLength(64) title!: string;
   @IsOptional() @IsString() tableType?: string;
   /** 卡座买断成本（分） */
   @IsOptional() @IsInt() @Min(0) tableCost?: number;
+  /** 组局人每人报价（分），整元，不传用默认值。平台服务费另加 */
+  @IsOptional() @IsInt() @Min(100) @IsDivisibleBy(100) quote?: number;
   @IsInt() @Min(1) @Max(50) minPeople!: number;
   @IsInt() @Min(1) @Max(50) maxPeople!: number;
   @Type(() => Date) @IsDate() startAt!: Date;

@@ -54,7 +54,7 @@ export class PartiesService {
     };
   }
 
-  /** C 端不暴露营销成本与到手价 */
+  /** C 端能看到报价和服务费，看不到卡座成本 */
   private toPublic(p: Party) {
     return { ...publicParty(p), seatsLeft: p.maxPeople - p.joinedCount };
   }
@@ -76,23 +76,36 @@ export class PartiesService {
     return org;
   }
 
+  /** 发局页用：默认报价、报价上限、平台每人加收的服务费（分） */
+  pricing() {
+    return {
+      quote: this.config.get<number>('pricing.quoteDefault')!,
+      quoteMax: this.config.get<number>('pricing.quoteMax')!,
+      serviceFee: this.config.get<number>('pricing.serviceFee')!,
+    };
+  }
+
   async create(userId: number, dto: CreatePartyDto) {
     const org = await this.approvedOrganizer(userId);
     if (dto.minPeople > dto.maxPeople) throw new BadRequestException('最低人数不能大于最多人数');
     if (dto.startAt.getTime() < Date.now()) throw new BadRequestException('开场时间必须在未来');
     const deadlineAt = dto.deadlineAt ?? new Date(dto.startAt.getTime() - 2 * 3600_000);
     if (deadlineAt > dto.startAt) throw new BadRequestException('截止时间不能晚于开场');
-    // 价格由平台统一定价（138 / 100），营销不能自己改，保证价格透明
+    // 组局人定报价，平台加服务费。两项都存在局上，以后调服务费不影响已发的局
+    const { quote: asked, ...rest } = dto;
+    const { quote: standard, serviceFee, quoteMax } = this.pricing();
+    const quote = asked ?? standard;
+    if (quote > quoteMax) throw new BadRequestException('报价太高了，检查一下是不是多打了一个 0');
     return this.parties.save(
       this.parties.create({
-        ...dto,
+        ...rest,
         deadlineAt,
         organizerId: org.id,
         barId: org.barId,
         tableType: dto.tableType ?? '卡座',
         tableCost: dto.tableCost ?? 0,
-        userPrice: this.config.get<number>('pricing.userDefault')!,
-        organizerPrice: this.config.get<number>('pricing.organizerDefault')!,
+        userPrice: quote + serviceFee,
+        organizerPrice: quote,
         status: PartyStatus.OPEN,
       }),
     );

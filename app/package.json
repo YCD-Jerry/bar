@@ -35,5 +35,5 @@
     "vite": "5.2.8",
     "vue-tsc": "^1.0.24"
   },
-  "description": "酒吧组局平台前端（uni-app：微信小程序 / iOS & Android APP / H5 一套代码）"
+  "description": "局序前端（uni-app：微信小程序 / iOS & Android APP / H5 一套代码）"
 }

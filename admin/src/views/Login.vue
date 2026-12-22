@@ -6,7 +6,7 @@
     </div>
     <div class="side">
       <div class="box">
-        <h1 class="logo">组局后台</h1>
+        <h1 class="logo">局序后台</h1>
         <p class="hello">用管理员手机号登录</p>
         <el-form class="form" @submit.prevent="login">
           <el-input v-model="phone" size="large" placeholder="管理员手机号" maxlength="11" :prefix-icon="Iphone" />

@@ -33,7 +33,7 @@ export const EN: Record<string, Entry> = {
 
   // 首页
   今晚这桌: 'We saved', 就缺你: 'you a seat',
-  '138 元一位，人没凑齐全额退。': '¥138 a seat. Not enough people? Full refund.',
+  '价格写明白，人没凑齐全额退。': 'Clear prices. Not enough people? Full refund.',
   你: 'You',
   这儿还没人开局: 'No tables here yet', '换个区看看，或者先去玩两把游戏。': 'Try another district, or warm up with a game.', 去玩游戏: 'Play a game',
 
@@ -116,14 +116,18 @@ export const EN: Record<string, Entry> = {
   '答完快传，炸在谁手里谁喝': "Answer, pass, don't be holding it", '三档尺度，从破冰到上头': 'Three levels, from polite to wild', '一桌人里藏着拿错词的人': "Someone here has a different word", '20 秒点酒杯，冲全服榜单': '20 seconds, tap every beer, climb the board',
 
   // 组局人
-  你来开局: 'You host', 我们凑人: 'We fill it', '坐一位，你到手 100 元。': 'You keep ¥100 for every guest.', 你在哪家酒吧: 'Which bar are you with?', 选一家: 'Pick a bar',
+  你来开局: 'You host', 我们凑人: 'We fill it', '价格你来定，平台另加服务费。': 'You set the price. We add a service fee on top.', 你在哪家酒吧: 'Which bar are you with?', 选一家: 'Pick a bar',
   '没找到你的店，在「我的」里联系客服入驻。': "Can't find it? Message us from the Me tab and we'll add it.", 真实姓名: 'Legal name', 结算打款用: 'So we can pay you', 微信号: 'WeChat ID', '选填，方便我们联系你': 'Optional, so we can reach you',
   提交申请: 'Apply', 已提交: 'Application sent', '平台审核通过后即可发局。': "We'll review it. Once you're approved, you can post tables.",
   发新局: 'New table', '坐满 ¥{n}': '¥{n} if full', '坐 {n} 位就回本': (v) => `${many(v.n, 'guest')} to break even`, 坐满时你能到手这么多: 'What you take home from a full table',
   几人成局: 'Min guests', 最多几人: 'Max guests', 给这桌起个名字: 'Name your table', '比如：周六电音卡座': 'e.g. Saturday techno booth', 什么时候开场: 'When does it start?', 选日期: 'Pick a date',
   '开场前 2 小时停止报名。到时付款人数不够，自动全额退款。': "Sign-ups close 2 hours before. If too few people have paid by then, everyone's refunded in full.",
   坐哪儿: 'Seating', 卡座成本: 'What the booth costs you', '多少元，选填': 'In yuan, optional', '只有你自己看得到，用来算回本。': "Only you see this. It's for working out your break-even.",
-  还有什么要说的: 'Anything else?', '酒水套餐、着装要求': 'Drinks included, dress code', 发出去: 'Post it', '客人统一付 138 元一位，你每位到手 100 元。': 'Guests pay ¥138 each. You keep ¥100 of it.',
+  还有什么要说的: 'Anything else?', '酒水套餐、着装要求': 'Drinks included, dress code', 发出去: 'Post it',
+  每人收多少: 'Your price per guest', 多少元: 'In yuan', '填 1 到 {n} 的整数。': 'Enter a whole number from 1 to {n}.',
+  '平台加 {f} 元服务费，客人一共付 {n} 元。你到手的是报价这部分。': 'We add a ¥{f} service fee, so guests pay ¥{n}. You keep your full price.',
+  '报价 ¥{q}，服务费 ¥{f}': '¥{q} + ¥{f} service fee', 组局人报价: "Host's price", 平台服务费: 'Service fee',
+  '报价太高了，检查一下是不是多打了一个 0': 'That price looks too high. Extra zero?',
   局发出去了: 'Your table is live', 等人来坐满这一桌: "Now let's fill it",
   '{t} 开场，{s}': (v) => `${v.t}, ${String(v.s).toLowerCase()}`,
   '{n} 人付了款，到手 ¥{m}': '{n} paid. You make ¥{m}.', '{n} 人付了款，到手 ¥{m}，成本 ¥{c}': '{n} paid. You make ¥{m}, booth costs ¥{c}.',

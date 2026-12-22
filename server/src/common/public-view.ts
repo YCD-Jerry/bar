@@ -1,10 +1,10 @@
 import { Order } from '../entities/order.entity';
 import { Party } from '../entities/party.entity';
 
-/** 返回给 C 端的数据：去掉卡座成本、营销到手价、平台分成和退款内部信息 */
+/** 返回给 C 端的数据：报价和服务费公开，去掉卡座成本、结算分账和退款内部信息 */
 export function publicParty(p: Party) {
-  const { tableCost: _c, organizerPrice: _o, version: _v, ...rest } = p;
-  return rest;
+  const { tableCost: _c, organizerPrice: quote, version: _v, ...rest } = p;
+  return { ...rest, quote, serviceFee: p.userPrice - quote };
 }
 
 export function publicOrder(o: Order) {

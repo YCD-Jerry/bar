@@ -15,7 +15,7 @@ const bar = (id: number, name: string, district: string): Bar => ({
   openHours: '20:00–02:00', description: null, partnered: true,
 });
 const party = (id: number, b: Bar, title: string, joined: number, min: number, max: number, days: number, description: string): Party => ({
-  id, barId: b.id, bar: b, title, tableType: '卡座', userPrice: 13800, minPeople: min, maxPeople: max, joinedCount: joined, paidCount: joined,
+  id, barId: b.id, bar: b, title, tableType: '卡座', userPrice: 13800, quote: 10000, serviceFee: 3800, minPeople: min, maxPeople: max, joinedCount: joined, paidCount: joined,
   seatsLeft: max - joined, startAt: at(days, 22), deadlineAt: at(days, 20), status: joined >= max ? 'full' : 'open', description,
   members: Array.from({ length: joined }, () => ({})),
 });
@@ -45,10 +45,11 @@ const wait = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(localize(v)),
 
 /** 组局人端：名单按座位数编出来，成本固定 800 元 */
 const asOrganizer = (p: Party): Party => {
-  const earned = p.paidCount * 10000;
+  const organizerPrice = p.quote!;
+  const earned = p.paidCount * organizerPrice;
   const tableCost = p.tableCost ?? 80000;
   return {
-    ...p, organizerPrice: 10000, tableCost, earned, breakEven: tableCost ? earned / tableCost : null,
+    ...p, organizerPrice, tableCost, earned, breakEven: tableCost ? earned / tableCost : null,
     members: Array.from({ length: p.joinedCount }, (_, i) => ({ nickname: `示例酒友 ${i + 1}`, phone: `138****000${i}`, orderNo: `D${i}`, status: i < p.paidCount ? 'paid' : 'pending' } as const)),
   };
 };
@@ -57,6 +58,7 @@ function demoOrganizer(what: string, id?: string, act?: string, data?: Record<st
     user.organizer = { id: 1, status: 'approved', barId: Number(data?.barId) };
     return { status: 'approved' };
   }
+  if (what === 'pricing') return { quote: 10000, quoteMax: 200000, serviceFee: 3800 };
   if (what === 'earnings') return { pending: 220000, available: 90000, withdrawn: 460000 };
   if (id) {
     const p = parties.find((x) => x.id === Number(id))!;
@@ -64,7 +66,7 @@ function demoOrganizer(what: string, id?: string, act?: string, data?: Record<st
     return asOrganizer(p);
   }
   if (!data?.title) return parties.map(asOrganizer);
-  const p = { ...party(parties.length + 5, parties[0].bar!, data.title, 0, data.minPeople, data.maxPeople, 0, data.description), ...data } as Party;
+  const p = { ...party(parties.length + 5, parties[0].bar!, data.title, 0, data.minPeople, data.maxPeople, 0, data.description), ...data, userPrice: data.quote + 3800 } as Party;
   parties.unshift(p);
   return p;
 }

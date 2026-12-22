@@ -2,7 +2,7 @@
   "name": "zuju-server",
   "version": "0.1.0",
   "private": true,
-  "description": "酒吧组局平台后端 (NestJS + TypeORM + MySQL + Redis)",
+  "description": "局序后端 (NestJS + TypeORM + MySQL + Redis)",
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",
