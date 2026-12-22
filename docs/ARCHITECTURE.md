@@ -86,7 +86,8 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 |---|---|
 | pages/index | 首页：局列表、按区筛选 |
 | pages/map | 上海酒鬼地图（原生 map 组件，坐标 GCJ-02） |
-| pages/games | 小游戏「手速干杯」+ 排行榜 |
+| pages/games | 游戏厅首页（色块墙），目录在 `src/utils/minigame-catalog.js` |
+| minigames/*（分包） | 七个小游戏：抓手指、骰盅、数字炸弹、定时炸弹、真心话大冒险、谁是卧底、手速干杯（带排行榜）。详见 [MINIGAMES.md](MINIGAMES.md) |
 | pages/mine | 我的：订单、进入组局人端、客服 |
 | pages/party/detail | 局详情 + 报名支付 |
 | pages/order/* | 订单列表 / 详情（支付、取消、售后） |
@@ -95,6 +96,7 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 
 - 接口全部集中在 `src/api/index.ts`，页面不直接写 URL。
 - 支付统一走 `src/utils/pay.ts`，自动区分 mock / 小程序 / APP。
+- 设计语言、组件和插画用法见 [DESIGN.md](DESIGN.md)。
 - 主题色在 `src/uni.scss`，UI 精修从这里和各页面 `<style>` 开始。
 - 用户端和组局人端在同一个应用里，组局人页面放在分包里，不影响小程序主包体积。以后要拆成两个小程序，把 `organizer/` 拿出去即可。
 

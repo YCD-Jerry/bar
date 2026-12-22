@@ -69,7 +69,7 @@
     },
     "h5" : {
         "title" : "组局",
-        "router" : { "mode" : "hash" },
+        "router" : { "mode" : "hash", "base" : "./" },
         /* H5 使用腾讯地图，需在 https://lbs.qq.com 申请 Key */
         "sdkConfigs" : { "maps" : { "qqmap" : { "key" : "" } } }
     },

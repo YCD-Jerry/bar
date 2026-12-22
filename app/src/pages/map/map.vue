@@ -1,5 +1,7 @@
 <template>
-  <view class="wrap">
+  <!-- 演示版没有地图 Key，先放占位 -->
+  <view v-if="demo" class="soon"><Mate :index="7" :size="300" /><text class="disp soon-h">酒鬼地图画着呢</text><text class="soon-p">手绘上海地图素材到位后上线。</text></view>
+  <view v-else class="wrap">
     <!-- 微信小程序 / APP 原生地图；H5 需在 manifest.json h5.sdkConfigs.maps.qqmap.key 配置腾讯地图 Key -->
     <map
       class="map"
@@ -29,11 +31,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
+import Mate from '@/components/Mate.vue';
 import { api } from '@/api';
 import type { Bar } from '@/api/types';
 import { yuan } from '@/utils/format';
 import { track } from '@/utils/track';
 
+const demo = !!import.meta.env.VITE_DEMO;
 // 默认中心：人民广场（GCJ-02）
 const center = ref({ lat: 31.2304, lng: 121.4737 });
 const bars = ref<Bar[]>([]);
@@ -72,12 +76,16 @@ function onRegion() {
 const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${selected.value!.id}` });
 
 onShow(() => {
+  if (demo) return;
   load();
   uni.getLocation({ type: 'gcj02', success: (r) => (center.value = { lat: r.latitude, lng: r.longitude }) });
 });
 </script>
 
 <style lang="scss" scoped>
+.soon { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.soon-h { font-size: 64rpx; margin-top: 24rpx; }
+.soon-p { margin-top: 10rpx; font-weight: 600; opacity: .65; }
 .wrap { position: relative; height: 100vh; }
 .map { width: 100%; height: 100%; }
 .filters { position: absolute; top: 20rpx; left: 20rpx; right: 20rpx; white-space: nowrap; overflow-x: auto; }

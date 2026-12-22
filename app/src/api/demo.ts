@@ -1,0 +1,52 @@
+// 演示版的假数据。只在 VITE_DEMO=1 的构建里生效，正式构建会被摇树去掉
+// （靠 .env.production 里的空 VITE_DEMO 和下面的 PURE 标记，改动后请确认产物里搜不到“示例酒吧”）。
+// 酒吧都写成"示例酒吧"，不要在这里放真实店名。
+import type { Bar, Order, Party, User } from './types';
+
+const at = (days: number, h: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(h, 0, 0, 0);
+  return d.toISOString();
+};
+const bar = (id: number, name: string, district: string): Bar => ({
+  id, name, district, address: '示例路 88 号', lat: 31.23, lng: 121.47, coverUrl: '', tags: null, avgPrice: 20000,
+  openHours: '20:00–02:00', description: null, partnered: true,
+});
+const party = (id: number, b: Bar, title: string, joined: number, min: number, max: number, days: number, description: string): Party => ({
+  id, barId: b.id, bar: b, title, tableType: '卡座', userPrice: 13800, minPeople: min, maxPeople: max, joinedCount: joined, paidCount: joined,
+  seatsLeft: max - joined, startAt: at(days, 22), deadlineAt: at(days, 20), status: joined >= max ? 'full' : 'open', description,
+  members: Array.from({ length: joined }, () => ({})),
+});
+const parties: Party[] = /*#__PURE__*/ (() => [
+  party(5, bar(1, '示例酒吧 A', '黄浦'), '周末电音局', 4, 6, 10, 0, '含 1 瓶洋酒和果盘，男女不限。'),
+  party(6, bar(2, '示例酒吧 B', '静安'), '下班先喝一杯', 7, 6, 8, 0, '精酿畅饮两小时，不劝酒。'),
+  party(7, bar(3, '示例酒吧 C', '徐汇'), '生日局求捧场', 3, 8, 12, 1, '寿星请蛋糕，来的都是朋友。'),
+  party(8, bar(4, '示例酒吧 D', '长宁'), '骰子高手桌', 8, 6, 8, 2, '会玩吹牛的来，输了不许赖。'),
+])();
+const user: User = { id: 3, nickname: '演示用户', phone: '138****0000', role: 'user', organizer: null } as User;
+const orders: Order[] = [];
+const wait = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120));
+
+export function demoRequest(method: string, url: string, data?: Record<string, any>): Promise<unknown> {
+  const [, a, b, c] = url.split('/');
+  if (a === 'auth') return wait(b === 'sms' && c === 'send' ? { sent: true, devCode: '000000' } : { token: 'demo', user });
+  if (a === 'users') return wait(user);
+  if (a === 'parties') return wait(b ? parties.find((p) => p.id === Number(b)) : parties.filter((p) => !data?.district || p.bar?.district === data.district));
+  if (a === 'orders' && method === 'POST' && !b) {
+    const p = parties.find((x) => x.id === data?.partyId)!;
+    p.joinedCount++; p.paidCount++; p.seatsLeft = p.maxPeople - p.joinedCount;
+    if (!p.seatsLeft) p.status = 'full';
+    const o: Order = { id: orders.length + 1, orderNo: `DEMO${1000 + orders.length}`, partyId: p.id, party: p, amount: p.userPrice, status: 'pending', payExpireAt: at(0, 23), paidAt: null, refundReason: null };
+    orders.unshift(o);
+    return wait(o);
+  }
+  if (a === 'orders' && !b) return wait(orders);
+  const order = orders.find((o) => url.includes(o.orderNo));
+  if (order && c === 'pay') return wait({ provider: 'mock', params: {} });
+  if (order && a === 'payments') { order.status = 'paid'; order.paidAt = new Date().toISOString(); }
+  if (order && c === 'cancel') order.status = 'refunded';
+  if (order) return wait(order);
+  if (a === 'games' && c === 'leaderboard') return wait([[0, '示例玩家 1', 31], [2, '示例玩家 2', 28], [5, '示例玩家 3', 24]].map(([userId, nickname, best]) => ({ userId, nickname, best })));
+  return wait([]);
+}

@@ -1,91 +1,55 @@
 <template>
-  <view>
-    <view class="card">
-      <view class="title">🍺 手速干杯</view>
-      <view class="muted">20 秒内点中尽可能多的酒杯。成绩进入全服排行榜。</view>
-      <view class="muted">（引流小游戏示例：后续可在 games/ 下按同样方式添加更多游戏）</view>
+  <view class="hall">
+    <TopBar />
+    <view class="head">
+      <text class="disp title">玩一把</text>
+      <image class="d1" src="/static/art/mate-ice.svg" mode="aspectFit" />
+      <image class="d2" src="/static/art/mate-olive.svg" mode="aspectFit" />
     </view>
+    <text class="sub">一台手机放桌上，七个游戏随便开。</text>
 
-    <view class="hud row">
-      <text>得分 {{ score }}</text>
-      <text>剩余 {{ left }}s</text>
-    </view>
-    <view class="grid">
-      <view v-for="i in 9" :key="i" class="cell" :class="{ hot: target === i - 1 && playing }" @click="hit(i - 1)">
-        <text v-if="target === i - 1 && playing">🍺</text>
+    <view class="wall">
+      <view v-for="(g, i) in games" :key="g.id" class="tile" :class="{ wide: i === 0 }" :style="hueStyle(g.hue) + `animation-delay:${i * 50}ms`" hover-class="pressed" @click="open(g.id)">
+        <text class="disp name">{{ g.name }}</text>
+        <text v-if="i === 0" class="blurb">{{ g.blurb }}</text>
+        <text class="people">{{ g.players }}</text>
+        <image class="art" :src="`/static/art/game-${g.id}.svg`" mode="aspectFit" />
       </view>
     </view>
-    <button class="btn start" :disabled="playing" @click="start">{{ playing ? '进行中…' : '开始' }}</button>
 
-    <view class="card">
-      <view class="row"><text>排行榜</text><text class="muted">Top 50</text></view>
-      <view v-for="(r, i) in board" :key="r.userId" class="row rank">
-        <text>{{ i + 1 }}. {{ r.nickname || '酒友' }}</text>
-        <text class="price">{{ r.best }}</text>
-      </view>
-      <view v-if="!board.length" class="muted">还没有人上榜</view>
-    </view>
+    <text class="foot">理性饮酒，未成年人请勿饮酒，喝酒不开车。</text>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { onHide, onShow } from '@dcloudio/uni-app';
-import { api } from '@/api';
-import { userStore } from '@/store/user';
-import { track } from '@/utils/track';
+// 游戏厅首页。具体游戏在 minigames 分包里，不占主包体积。
+import TopBar from '@/components/TopBar.vue';
+import { GAMES, RANKED_GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 
-const GAME_KEY = 'cheers-tap';
-const score = ref(0);
-const left = ref(20);
-const target = ref(-1);
-const playing = ref(false);
-const board = ref<Array<{ userId: number; best: number; nickname: string }>>([]);
-let timer: ReturnType<typeof setInterval> | undefined;
-
-const loadBoard = async () => (board.value = await api.leaderboard(GAME_KEY));
-const next = () => {
-  let n = target.value;
-  while (n === target.value) n = Math.floor(Math.random() * 9);
-  target.value = n;
-};
-
-function start() {
-  score.value = 0;
-  left.value = 20;
-  playing.value = true;
-  next();
-  timer = setInterval(() => {
-    left.value -= 1;
-    if (left.value <= 0) end();
-  }, 1000);
-}
-function hit(i: number) {
-  if (!playing.value || i !== target.value) return;
-  score.value += 1;
-  next();
-}
-async function end() {
-  clearInterval(timer);
-  playing.value = false;
-  target.value = -1;
-  uni.showToast({ title: `得分 ${score.value}`, icon: 'none' });
-  track('game_play', { game: GAME_KEY, score: score.value });
-  if (userStore.loggedIn) {
-    await api.submitScore(GAME_KEY, score.value).catch(() => undefined);
-    loadBoard();
-  }
-}
-
-onShow(loadBoard);
-onHide(() => playing.value && end());
+const games = [...GAMES, ...RANKED_GAMES];
+const open = (id: string) => uni.navigateTo({ url: `/minigames/${id}` });
 </script>
 
 <style lang="scss" scoped>
-.title { font-size: 40rpx; font-weight: 900; margin-bottom: 8rpx; }
-.hud { padding: 0 32rpx; font-size: 36rpx; font-weight: 900; }
-.grid { display: flex; flex-wrap: wrap; padding: 16rpx; }
-.cell { width: calc(33.33% - 24rpx); height: 200rpx; margin: 12rpx; border-radius: 20rpx; background: $card; display: flex; align-items: center; justify-content: center; font-size: 80rpx; &.hot { background: $yellow; transform: scale(1.04); } transition: transform .08s; }
-.start { margin: 0 32rpx; }
-.rank { margin-top: 16rpx; }
+.hall { min-height: calc(100vh - var(--window-bottom, 0px)); box-sizing: border-box; padding-bottom: 30rpx; background: $paper; color: $ink; }
+.head { position: relative; padding: 0 40rpx; }
+.title { font-size: 190rpx; line-height: 1; letter-spacing: -8rpx; }
+.d1, .d2 { position: absolute; width: 130rpx; height: 130rpx; animation: hop 2.400s ease-in-out infinite; }
+.d1 { right: 30rpx; bottom: -56rpx; }
+.d2 { right: 16rpx; bottom: 84rpx; width: 112rpx; height: 112rpx; animation-delay: -1s; }
+.sub { display: block; padding: 14rpx 40rpx 34rpx; font-size: 30rpx; font-weight: 600; }
+.wall { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 24rpx; }
+.tile { position: relative; overflow: hidden; box-sizing: border-box; width: calc(50% - 11rpx); height: 410rpx; margin-bottom: 22rpx; padding: 30rpx; border-radius: 52rpx; background: var(--hue); color: var(--on); display: flex; flex-direction: column; animation: rise .45s cubic-bezier(.2, 1.3, .4, 1) backwards; transition: transform .15s; }
+.pressed { transform: scale(.96); }
+.name { font-size: 48rpx; line-height: 1.1; white-space: nowrap; }
+.people { margin-top: 8rpx; font-size: 26rpx; font-weight: 700; opacity: .85; }
+.art { position: absolute; right: 26rpx; bottom: 0; width: 290rpx; height: 290rpx; }
+.wide { width: 100%; height: 400rpx; padding: 40rpx; }
+.wide .name { font-size: 104rpx; letter-spacing: -4rpx; }
+.wide .blurb { width: 300rpx; margin-top: 14rpx; font-size: 28rpx; font-weight: 600; line-height: 1.45; }
+.wide .people { margin-top: 14rpx; }
+.wide .art { right: 6rpx; width: 372rpx; height: 400rpx; }
+.foot { display: block; text-align: center; padding: 20rpx 0; font-size: 24rpx; font-weight: 500; opacity: .55; }
+@keyframes hop { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-34rpx) rotate(-14deg); } 88% { transform: translateY(0) rotate(4deg); } }
+@keyframes rise { from { transform: translateY(80rpx) scale(.92); } }
 </style>

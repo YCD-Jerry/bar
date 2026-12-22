@@ -1,3 +1,5 @@
+import { demoRequest } from './demo';
+
 /**
  * 统一请求封装：基于 uni.request，小程序 / APP / H5 通用。
  * 后端统一返回 { code: 0, data, message }，code 非 0 视为失败并 toast。
@@ -20,6 +22,7 @@ export class ApiError extends Error {
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export function request<T = any>(method: Method, url: string, data?: Record<string, any>, opts: { silent?: boolean } = {}): Promise<T> {
+  if (import.meta.env.VITE_DEMO) return demoRequest(method, url, data) as Promise<T>; // 演示版：不连后端
   return new Promise((resolve, reject) => {
     const token = tokenStore.get();
     uni.request({
