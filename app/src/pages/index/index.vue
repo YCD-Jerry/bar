@@ -39,7 +39,7 @@ import PartyCard from '@/components/PartyCard.vue';
 import TopBar from '@/components/TopBar.vue';
 
 const crew = ['cherry', 'lemon', '', 'beer', 'berry'];
-const districts = ['', '静安', '黄浦', '徐汇', '长宁', '浦东'];
+const districts = ['', '黄浦', '静安', '徐汇', '长宁', '浦东'];
 const district = ref('');
 const list = ref<Party[]>([]);
 const loading = ref(true);

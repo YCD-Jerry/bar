@@ -40,7 +40,7 @@ import { onMounted, ref } from 'vue';
 import { get, post, put } from '@/api/http';
 import { Plus } from '@element-plus/icons-vue';
 
-const DISTRICTS = ['静安', '黄浦', '徐汇', '长宁', '浦东', '虹口', '杨浦', '普陀', '闵行'];
+const DISTRICTS = ['黄浦', '静安', '徐汇', '长宁', '浦东', '虹口', '杨浦', '普陀', '闵行'];
 const TAGS = ['清吧', '夜店', 'Livehouse', '精酿', '威士忌', '露天'];
 const list = ref<any[]>([]);
 const dlg = ref(false);

@@ -129,6 +129,112 @@ save('umbrella', 260, 260, `<path d="M130 60v150q0 26 24 26t24 -24" fill="none" 
 save('rays', 400, 400, Array.from({ length: 12 }, (_, i) => `<path d="M200 200L168 -90h64z" fill="#fff" opacity=".09" transform="rotate(${i * 30} 200 200)"/>`).join(''));
 save('confetti', 390, 300, [[30, 60, 0, 20], [96, 20, 1, -30], [160, 70, 2, 12], [230, 24, 3, 40], [300, 66, 4, -12], [362, 28, 5, 24], [60, 150, 4, 60], [340, 150, 1, 10], [24, 240, 2, -20], [366, 236, 0, 45], [120, 120, 5, 0], [276, 126, 2, 30]].map(([x, y, k, r]) => [`<rect x="-13" y="-7" width="26" height="14" rx="4" fill="${C.pink}"/>`, `<circle r="9" fill="${C.yellow}"/>`, `<path d="M-14 6q7 -16 14 -4t14 -6" fill="none" stroke="${C.lime}" stroke-width="7" stroke-linecap="round"/>`, `<path d="M0 -12l12 21h-24z" fill="${C.teal}"/>`, `<rect x="-8" y="-8" width="16" height="16" rx="3" fill="${C.blue}"/>`, `<path d="${cupPath(5, 6, 14, 0, 0)}" fill="${C.red}"/>`][k].replace(/^<(\w+)/, `<$1 transform="translate(${x} ${y}) rotate(${r})"`)).join(''));
 
+// ---------------------------------------------------------------- 酒鬼地图（1400×1620，方位按真实上海，距离按好看来）
+{
+  const W = 1400, H = 1620;
+  /** 沿贝塞尔折线取点，带法线，用来给河边撒酒沫。 */
+  const walk = (d, step) => {
+    const n = d.match(/-?[\d.]+/g).map(Number);
+    let p = n.slice(0, 2);
+    const raw = [];
+    for (let i = 2; i < n.length; i += 6) {
+      const [a, b, c, e, f, g] = n.slice(i, i + 6);
+      for (let k = 0; k < 60; k++) {
+        const t = k / 60, u = 1 - t;
+        raw.push([u ** 3 * p[0] + 3 * u * u * t * a + 3 * u * t * t * c + t ** 3 * f, u ** 3 * p[1] + 3 * u * u * t * b + 3 * u * t * t * e + t ** 3 * g]);
+      }
+      p = [f, g];
+    }
+    const out = [];
+    let acc = 0;
+    for (let i = 1; i < raw.length; i++) {
+      const dx = raw[i][0] - raw[i - 1][0], dy = raw[i][1] - raw[i - 1][1], l = Math.hypot(dx, dy) || 1;
+      acc += l;
+      if (acc >= step) { acc = 0; out.push([...raw[i], -dy / l, dx / l]); }
+    }
+    return out;
+  };
+  const r1 = (v) => +v.toFixed(1);
+  const line = (d, w, color, more = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+  /** 啤酒河：白沫、暗边、酒液、亮纹、气泡。 */
+  const beer = (d, w, step) => {
+    const pts = walk(d, step);
+    const foam = pts.map(([x, y, nx, ny], i) => [1, -1].map((s) => `<circle cx="${r1(x + s * nx * w * 0.52)}" cy="${r1(y + s * ny * w * 0.52)}" r="${r1(step * (0.44 + ((i * 7 + (s > 0 ? 3 : 0)) % 5) * 0.07))}"/>`).join('')).join('');
+    const bubbles = pts.map(([x, y, nx, ny], i) => { const o = (((i * 37) % 11) / 11 - 0.5) * w * 0.62; return `<circle cx="${r1(x + nx * o)}" cy="${r1(y + ny * o)}" r="${r1(w * (0.025 + (i % 4) * 0.014))}"/>`; }).join('');
+    return `<g fill="#fff">${foam}</g>${line(d, w, '#f59a00')}<g transform="translate(${r1(-w * 0.07)} ${r1(-w * 0.05)})">${line(d, w * 0.84, '#ffb81f')}</g><g fill="#ffe08a">${bubbles}</g>`;
+  };
+
+  const river = 'M880 1680C930 1520 1120 1420 1130 1240C1140 1060 940 940 930 760C920 600 990 430 1120 380C1220 340 1330 350 1460 290';
+  const creek = 'M950 520C880 400 790 450 700 420C610 390 600 300 500 310C400 320 390 420 290 400C190 380 200 250 100 240C40 234 0 270 -60 260';
+
+  const road = (d, w = 14) => line(d, w, '#fff');
+  const roads = [
+    road('M-20 742C300 760 600 738 900 752', 24), // 延安高架
+    road('M560 -20C570 300 566 800 590 1660', 24), // 南北高架
+    road('M-20 610C240 590 520 600 890 610', 16), // 南京路
+    road('M-20 990C300 970 560 948 960 930', 16), // 淮海中路
+    road('M-20 872C200 868 380 872 566 858'), // 巨鹿路
+    road('M330 750C336 900 330 1000 352 1300'), // 富民路、东湖路
+    road('M-20 1180C300 1170 620 1190 1090 1130'), // 复兴中路
+    road('M160 560C170 900 150 1300 190 1660'), road('M770 420C776 800 780 1100 760 1660'),
+    road('M-20 1400C400 1390 700 1400 1020 1440'), road('M400 -20C410 120 420 220 430 320'), road('M860 -20C850 160 830 300 830 420'),
+    road('M-20 100C400 110 900 130 1420 60', 16), road('M1040 700C1180 760 1300 740 1420 720', 24), road('M1180 420C1190 800 1230 1100 1260 1660', 16), road('M1130 1300C1230 1320 1330 1300 1420 1290'),
+  ].join('');
+
+  // 街区底色：同一个青色分深浅，不抢角色
+  const blocks = `<rect width="${W}" height="${H}" fill="#3fd9c4"/><path d="M-20 -20H1420V300L950 480L700 420L500 310L290 400L100 240L-20 260z" fill="#62e3d1"/><path d="M566 742H930L1130 1240L880 1640H590z" fill="#62e3d1"/><path d="M-20 990L570 950L590 1640H-20z" fill="#2accb6"/><path d="M930 760L1120 380L1460 290V1640H900L1130 1240z" fill="#2accb6"/>`;
+
+  const tree = (x, y, s = 1, c = 0) => { const [a, b] = [['#8fd12e', '#64a814'], ['#18b56b', '#0d8a4e'], ['#c6f432', '#93c41a']][c % 3]; return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-14" width="12" height="34" rx="6" fill="#a86c40"/>${solid(path('M0 -84c22 0 28 16 28 24c14 6 16 40 -6 44q-22 8 -44 0c-22 -4 -20 -38 -6 -44c0 -8 6 -24 28 -24z'), a, b, -8, -6)}</g>`; };
+  const roof = ['#ff8a5c', '#ff5fa2', '#ffd400', '#7f9aff', '#fff'];
+  const house = (x, y, i, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-24" y="-34" width="48" height="36" rx="5" fill="#fff"/><path d="M8 -34h16v31a5 5 0 0 1 -5 5h-11z" fill="#c9f3ec"/><path d="M-32 -30L-4 -58a6 6 0 0 1 8 0L32 -30z" fill="${roof[i % 5]}" stroke="${roof[i % 5]}" stroke-width="6" stroke-linejoin="round"/><rect x="-10" y="-20" width="14" height="22" rx="7" fill="${C.ink}"/></g>`;
+  const f = (x, y, o) => face(x, y, { blink: false, ...o });
+  const win = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 3}" fill="${c}"/>`;
+  const put = (x, y, s, body, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`;
+
+  // 地标：原点在底边中点，往上画
+  const pearl = `<g fill="#d93a80"><path d="M-14 -90L-62 6h22L4 -80zM14 -90L62 6H40L-4 -80z"/></g><rect x="-12" y="-300" width="24" height="306" rx="8" fill="#ffb3d3"/><rect x="2" y="-300" width="10" height="306" fill="#ff8fbf"/><rect x="-4" y="-420" width="8" height="90" rx="4" fill="#ff8fbf"/>${solid(el('circle', 'cx="0" cy="-326" r="18"'), C.pink, '#d93a80', -5, -4)}${solid(el('circle', 'cx="0" cy="-262" r="34"'), C.pink, '#d93a80', -8, -7)}${gloss(-14, -276, -35, 8, 4)}${solid(el('circle', 'cx="0" cy="-116" r="66"'), C.pink, '#d93a80', -12, -10)}${gloss(-32, -146)}${f(-2, -122, { mood: 'laugh', look: [-3, 1], s: 0.95 })}`;
+  const opener = `${solid(path('M-54 4L-44 -330q2 -16 18 -16h64q16 0 16 16L58 4q0 6 -6 6h-100q-6 0 -6 -6z'), C.blue, '#1c3fd0', -20, 0)}<path d="M-24 -322h48l-7 44h-34z" fill="#62e3d1"/>${f(-4, -196, { mood: 'smirk', look: [-3, 1] })}<g fill="#7f9aff"><rect x="-34" y="-110" width="60" height="9" rx="4"/><rect x="-36" y="-84" width="64" height="9" rx="4"/><rect x="-38" y="-58" width="68" height="9" rx="4"/></g>`;
+  const twist = `${solid(path('M-58 4C-66 -140 -44 -300 -26 -400q6 -26 34 -34q26 -4 28 24C46 -300 68 -140 60 4q0 6 -6 6h-106q-6 0 -6 -6z'), C.purple, '#5a30d8', -18, 0)}<path d="M20 -424C-10 -300 60 -200 34 8" fill="none" stroke="#b39bff" stroke-width="10" stroke-linecap="round"/>${f(-14, -262, { mood: 'wow', look: [-3, 2], s: 0.9 })}`;
+  const jinmao = `${solid(path('M-44 8v-130h10v-60h10v-46h10v-34h28v34h10v46h10v60h10V8z'), '#ffb14d', '#f08c00', -14, 0)}<rect x="-3" y="-318" width="6" height="50" rx="3" fill="#f08c00"/>${f(-2, -104, { mood: 'zen', s: 0.72 })}<g fill="#fff1d6"><rect x="-26" y="-52" width="50" height="8" rx="4"/><rect x="-26" y="-32" width="50" height="8" rx="4"/></g>`;
+  const customs = `${solid(path('M-96 8v-108a10 10 0 0 1 10 -10h172a10 10 0 0 1 10 10v108z'), '#fff1d6', '#ecc98f', -14, 0)}<g fill="#ecc98f">${[-76, -44, -12, 20, 52].map((x) => `<rect x="${x}" y="-80" width="16" height="88" rx="8"/>`).join('')}</g>${solid(path('M-46 -106v-130h92v130z'), '#fff1d6', '#ecc98f', -14, 0)}<path d="M-54 -232h108l-24 -30h-60z" fill="${C.red}"/><rect x="-4" y="-300" width="8" height="42" rx="4" fill="${C.ink}"/><circle cx="0" cy="-180" r="42" fill="${C.ink}"/><circle cx="0" cy="-180" r="35" fill="#fff"/>${f(0, -186, { mood: 'smile', s: 0.62, look: [3, -2] })}`;
+  const temple = `<path d="M-96 8h192v-20h-192z" fill="#fff1d6"/><rect x="-74" y="-66" width="148" height="56" fill="${C.red}"/><g fill="#c9280c"><rect x="-52" y="-66" width="10" height="56"/><rect x="42" y="-66" width="10" height="56"/></g><path d="M-20 -10v-32a20 20 0 0 1 40 0v32z" fill="${C.ink}"/>${solid(path('M-122 -66q34 -8 52 -44h140q18 36 52 44q-4 12 -20 12h-204q-16 0 -20 -12z'), C.yellow, '#f5a800', 0, -10)}<rect x="-46" y="-138" width="92" height="30" fill="${C.red}"/>${solid(path('M-88 -134q30 -8 44 -44h88q14 36 44 44q-4 12 -18 12h-140q-14 0 -18 -12z'), C.yellow, '#f5a800', 0, -10)}<path d="M-6 -176q-10 -14 6 -34q16 20 6 34z" fill="${C.yellow}"/>`;
+  const ding = `<path d="M-104 8l10 -50h188l10 50z" fill="#fff"/><path d="M62 8l-4 -50h36l10 50z" fill="#d6dcf5"/><path d="M-58 -146v-22a24 24 0 0 1 48 0v22M10 -146v-22a24 24 0 0 1 48 0v22" fill="none" stroke="#1c3fd0" stroke-width="15"/>${solid(path('M-82 -138h164l-12 100h-140z'), C.blue, '#1c3fd0', -14, 0)}<rect x="-94" y="-152" width="188" height="26" rx="13" fill="#7f9aff"/>${f(-4, -92, { mood: 'tongue', s: 0.86 })}`;
+  const gate = `${solid(path('M-86 8v-156h172v156z'), '#ff7a50', '#d9502a', -14, 0)}<path d="M-98 -140h196l-22 -26h-34q-42 -46 -84 0h-34z" fill="#fff1d6"/><path d="M-50 8v-106h100v106z" fill="#fff1d6"/><rect x="-38" y="-88" width="76" height="96" fill="${C.ink}"/><rect x="-1.500" y="-88" width="3" height="96" fill="#55555f"/><circle cx="-12" cy="-36" r="6" fill="${C.yellow}"/><circle cx="12" cy="-36" r="6" fill="${C.yellow}"/>`;
+  const wukang = `${solid(path('M-132 8L-116 -176q2 -14 16 -14h170q46 0 56 40L148 8z'), '#e8804f', '#bb5629', -12, 0)}<g fill="#fff1d6"><path d="M-114 -196h196q36 2 48 34h-244z"/><path d="M-134 -20h280l4 28h-286z"/></g><g fill="#fff1d6">${[-92, -56, -20].map((x) => [-142, -96, -56].map((y) => win(x, y, 20, 28, '#fff1d6')).join('')).join('')}</g>${f(78, -104, { mood: 'grin', look: [3, 1], s: 0.96 })}`;
+  const garden = `<path d="M-84 8h168v-14h-168z" fill="#fff"/><g fill="${C.red}"><rect x="-64" y="-66" width="14" height="62"/><rect x="50" y="-66" width="14" height="62"/><rect x="-22" y="-66" width="12" height="62"/><rect x="10" y="-66" width="12" height="62"/></g><path d="M-112 -86q8 18 28 10q22 -8 38 -34h92q16 26 38 34q20 8 28 -10q0 34 -34 34h-156q-34 0 -34 -34z" fill="${C.ink}"/><rect x="-38" y="-138" width="76" height="28" fill="${C.red}"/><path d="M-78 -146q22 2 40 -34q20 -8 38 -26q18 18 38 26q18 36 40 34q-4 20 -22 20h-112q-18 0 -22 -20z" fill="${C.ink}"/>`;
+  const bun = (mood) => `${solid(path('M0 -112c18 0 18 14 30 20c36 12 56 40 56 66c0 28 -30 36 -86 36s-86 -8 -86 -36c0 -26 20 -54 56 -66c12 -6 12 -20 30 -20z'), '#fff', '#d6eee9', -6, -8)}<path d="M-16 -88q-8 16 -28 26M16 -88q8 16 28 26M0 -88v20" fill="none" stroke="#c3e2dc" stroke-width="6" stroke-linecap="round"/>${f(0, -44, { mood, s: 0.86 })}`;
+  const arch = `<path d="M-150 10Q0 -190 150 10" fill="none" stroke="${C.red}" stroke-width="18" stroke-linecap="round"/><g stroke="${C.red}" stroke-width="5">${[-90, -60, -30, 0, 30, 60, 90].map((x) => `<path d="M${x} ${r1(-90 + (x / 150) ** 2 * 100 + 4)}V-6"/>`).join('')}</g><rect x="-190" y="-14" width="380" height="22" rx="11" fill="#fff"/>`;
+  const ferry = `<path d="M-70 -16h140q-8 38 -34 38h-72q-26 0 -34 -38z" fill="${C.red}"/><rect x="-48" y="-46" width="92" height="32" rx="8" fill="#fff"/><rect x="-26" y="-72" width="50" height="28" rx="8" fill="${C.blue}"/><g fill="${C.ink}"><circle cx="-28" cy="-30" r="6"/><circle cx="-4" cy="-30" r="6"/><circle cx="20" cy="-30" r="6"/></g>${line('M-96 28q14 -10 28 0t28 0t28 0t28 0t28 0', 7, '#fff')}`;
+  const swim = (body) => `${at(-60, -96, 0.6, body)}<ellipse cx="0" cy="0" rx="70" ry="24" fill="#fff"/><g fill="${C.red}"><path d="M-70 0a70 24 0 0 0 22 17l12 -14a44 12 0 0 1 -12 -6zM70 0a70 24 0 0 1 -22 17l-12 -14a44 12 0 0 0 12 -6z"/></g><ellipse cx="0" cy="-5" rx="42" ry="10" fill="#ffb81f"/>`;
+
+  const park = `<ellipse cx="690" cy="1092" rx="172" ry="80" fill="#b9ec4a"/><ellipse cx="690" cy="1084" rx="156" ry="68" fill="#d2f76a"/>`;
+  const scatter = [[60, 700, 0], [96, 714, 1], [240, 936, 3], [60, 936, 2], [440, 1090, 3], [486, 1086, 0], [650, 1340, 3], [700, 1336, 2], [880, 1360, 0], [930, 1366, 4], [60, 1500, 1], [110, 1506, 3], [260, 1500, 0], [310, 1506, 2], [480, 1500, 4], [712, 1520, 0], [90, 540, 4], [50, 536, 0], [690, 236, 0], [960, 250, 3], [1010, 246, 1], [240, 200, 2], [290, 196, 3], [1300, 1180, 0], [1350, 1186, 2], [1320, 1480, 1], [1370, 1486, 4], [640, 712, 2], [690, 716, 1], [110, 60, 0], [700, 60, 4], [980, 40, 2], [1300, 200, 4], [1350, 196, 1]]
+    .map(([x, y, i]) => house(x, y, i, 0.92)).join('');
+  const trees = [[120, 830, 0], [60, 846, 2], [372, 1090, 1], [90, 1330, 1], [300, 1260, 0], [500, 1240, 2], [400, 1500, 1], [560, 1500, 0], [830, 1500, 1], [820, 1240, 0], [900, 1270, 2], [980, 1330, 1], [340, 560, 2], [200, 90, 1], [352, 226, 0], [480, 220, 2], [760, 260, 1], [900, 220, 0], [1060, 190, 1], [1180, 200, 2], [1060, 860, 1], [1110, 910, 0], [1290, 1050, 2], [1340, 1060, 1], [1230, 1400, 0], [1190, 1530, 1], [1340, 1620, 2]]
+    .map(([x, y, c], i) => tree(x, y, 0.8 + (i % 3) * 0.1, c)).join('');
+  const parkTrees = [[552, 1040, 1], [590, 1000, 0], [540, 1120, 2]].map(([x, y, c]) => tree(x, y, 1, c)).join('');
+
+  save('map', W, H, [
+    blocks, roads, park, beer(creek, 46, 26), beer(river, 128, 40),
+    put(1000, 1490, 0.94, arch, 28),
+    scatter, trees, parkTrees,
+    put(240, 700, 0.94, temple), put(664, 580, 0.84, ding, -4), put(820, 600, 0.8, customs, 3),
+    put(1334, 700, 0.84, twist, 4), put(1236, 700, 0.84, opener, -3), put(1112, 720, 0.94, pearl, -5), put(1184, 822, 0.8, jinmao, 4),
+    put(880, 1100, 0.8, gate, 3), put(810, 868, 0.8, garden, -3), put(652, 838, 0.5, bun('laugh'), 6),
+    put(150, 1252, 0.86, wukang, -2),
+    // 在街上晃的酒搭子
+    at(392, 1330, 0.42, M.cherry({ mood: 'laugh', blink: false }), -10), at(640, 1470, 0.42, M.berry({ mood: 'smile', blink: false }), 8), at(1270, 820, 0.42, M.lemon({ mood: 'tongue', blink: false }), -6), at(200, 330, 0.4, M.mint({ mood: 'zen', blink: false }), 8), at(560, 150, 0.42, M.beer({ mood: 'grin', blink: false }), -8),
+    put(944, 730, 0.6, ferry, -6), put(1122, 1210, 0.86, swim(M.orange({ mood: 'zen', blink: false })), 8), put(1196, 346, 0.72, swim(M.ice({ mood: 'smile', blink: false })), -8),
+  ].join(''));
+
+  // 两家店单独成图，页面上会跳、能点。
+  const slabs = [[C.red, '#c9280c', 0], [C.yellow, '#f5a800', 10], [C.blue, '#1c3fd0', -8], [C.pink, '#d93a80', 8], [C.purple, '#5a30d8', -10], ['#fff', '#d6dcf5', 4]];
+  const ins = `<ellipse cx="170" cy="352" rx="150" ry="20" fill="#93c41a"/>${slabs.map(([a, b, o], i) => solid(el('rect', `x="${70 + o + i * 5}" y="${300 - i * 45}" width="${200 - i * 10}" height="48" rx="18"`), a, b, -12, -6)).join('')}<path d="M146 350v-26a24 24 0 0 1 48 0v26z" fill="${C.ink}"/>${face(168, 176, { s: 1.1, mood: 'laugh', look: [2, 1] })}<path d="M172 82V20" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/><path d="M174 18q26 -14 50 2v34q-24 -16 -50 -2z" fill="${C.red}"/><path d="M262 226c60 0 66 40 34 58s-26 60 26 66" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/><path d="M262 226c60 0 66 40 34 58s-26 60 26 66" fill="none" stroke="${C.lime}" stroke-width="14" stroke-linecap="round"/>${burst(46, 120, 9, 24, 6, C.yellow)}${burst(300, 130, 7, 18, 6, '#fff')}`;
+  save('bar-ins', 350, 380, ins);
+  const rong = `<ellipse cx="170" cy="352" rx="146" ry="18" fill="#17ab98"/>${solid(el('rect', 'x="50" y="206" width="240" height="146" rx="16"'), '#fff1d6', '#ecc98f', -16, 0)}<rect x="36" y="194" width="268" height="24" rx="12" fill="${C.ink}"/><path d="M146 352v-52a24 24 0 0 1 48 0v52z" fill="${C.ink}"/><circle cx="182" cy="322" r="5" fill="${C.yellow}"/>${win(76, 244, 46, 56, C.yellow)}${win(218, 244, 46, 56, C.yellow)}<path d="M99 244v56M241 244v56" stroke="#ecc98f" stroke-width="6"/><g><rect x="66" y="184" width="18" height="18" rx="6" fill="#c98639"/><rect x="256" y="184" width="18" height="18" rx="6" fill="#c98639"/>${solid(path('M74 118a40 40 0 0 1 40 -52h112a40 40 0 0 1 40 52v50h-192z'), C.red, '#c9280c', -8, -10)}${solid(path('M40 112a25 25 0 0 1 50 0v28h160v-28a25 25 0 0 1 50 0v58a20 20 0 0 1 -20 20h-220a20 20 0 0 1 -20 -20z'), '#ff6a4d', '#d93816', -6, -8)}${face(170, 96, { s: 1.12, mood: 'grin', look: [-2, 1] })}</g><g transform="rotate(28 300 70)"><rect x="291" y="66" width="18" height="70" rx="9" fill="${C.ink}"/><circle cx="300" cy="52" r="24" fill="#c9cfdc"/><rect x="274" y="60" width="52" height="11" rx="5" fill="${C.yellow}"/></g><path d="M34 52v-34l26 -8v34" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linejoin="round"/><circle cx="26" cy="54" r="10" fill="${C.ink}"/><circle cx="52" cy="46" r="10" fill="${C.ink}"/>`;
+  save('bar-rong', 350, 380, rong);
+}
+
 // ---------------------------------------------------------------- 功能图标（48×48，实心）
 const icon = (name, body, color = C.ink) => writeFileSync(`${OUT}i-${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="96" height="96" fill="${color}">${body}</svg>`);
 const I = {
@@ -136,23 +242,7 @@ const I = {
   clock: '<path fill-rule="evenodd" d="M24 3a21 21 0 1 1 0 42a21 21 0 0 1 0 -42zm-3 9v13.500l9 6.500l3.500 -4.800l-6.500 -4.700v-10.500z"/>',
   sofa: '<path d="M10 8h28a5 5 0 0 1 5 5v5a7 7 0 0 0 -7 7v3h-24v-3a7 7 0 0 0 -7 -7v-5a5 5 0 0 1 5 -5zM5 21a4 4 0 0 1 4 4v7h30v-7a4 4 0 0 1 8 0v10a5 5 0 0 1 -5 5v3h-6v-3h-24v3h-6v-3a5 5 0 0 1 -5 -5v-10a4 4 0 0 1 4 -4z"/>',
   back: '<path d="M30 8L14 24l16 16" fill="none" stroke="#111114" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+  x: '<path d="M10 10l28 28M38 10l-28 28" fill="none" stroke="#111114" stroke-width="8" stroke-linecap="round"/>',
   go: '<path d="M18 8l16 16l-16 16" fill="none" stroke="#111114" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 for (const [k, v] of Object.entries(I)) icon(k, v);
-// 地图点位：有局的店是扎啤，没局的是小白点。同样由 gen-tabs.sh 转成 static/map/*.png。
-const drop = (fill) => `<path d="M100 246c-22 -30 -90 -66 -90 -144a90 90 0 0 1 180 0c0 78 -68 114 -90 144z" fill="${fill}"/>`;
-writeFileSync(`${OUT}p-pin-on.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="96" height="120">${drop(C.ink)}<circle cx="100" cy="102" r="76" fill="${C.yellow}"/>${at(34, 34, 0.68, M.beer({ mood: 'laugh', blink: false }))}</svg>`);
-writeFileSync(`${OUT}p-pin.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="96" height="120">${drop(C.ink)}<circle cx="100" cy="102" r="38" fill="#fff"/></svg>`);
-
-// tabBar 图标：未选中灰、选中墨黑带一块颜色。小程序只收 PNG，由 gen-tabs.sh 转成 static/tab/*.png。
-const T = {
-  party: (a, b) => `<ellipse cx="24" cy="27" rx="15" ry="11" fill="${a}"/><circle cx="24" cy="8" r="6" fill="${b}"/><circle cx="7" cy="17" r="5.500" fill="${a}"/><circle cx="41" cy="17" r="5.500" fill="${a}"/><circle cx="12" cy="41" r="5.500" fill="${a}"/><circle cx="36" cy="41" r="5.500" fill="${a}"/>`,
-  map: (a, b) => `<path d="M24 2a18 18 0 0 1 18 18c0 12 -12 19 -18 26c-6 -7 -18 -14 -18 -26a18 18 0 0 1 18 -18z" fill="${a}"/><circle cx="24" cy="20" r="8" fill="${b}"/>`,
-  game: (a, b) => `<rect x="4" y="4" width="40" height="40" rx="12" fill="${a}"/><circle cx="16" cy="18" r="4.500" fill="${b}"/><circle cx="32" cy="18" r="4.500" fill="${b}"/><path d="M15 30q9 8 18 0" fill="none" stroke="${b}" stroke-width="4" stroke-linecap="round"/>`,
-  mine: (a, b) => `<circle cx="24" cy="14" r="11" fill="${b === '#fff' ? a : b}"/><path d="M4 46a20 18 0 0 1 40 0z" fill="${a}"/>`,
-};
-const on = { party: C.red, map: C.yellow, game: C.lime, mine: C.pink };
-for (const [k, f] of Object.entries(T)) {
-  writeFileSync(`${OUT}t-${k}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 60 60" width="81" height="81">${f('#b4b5bf', k === 'party' ? '#b4b5bf' : '#fff')}</svg>`);
-  writeFileSync(`${OUT}t-${k}-on.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 60 60" width="81" height="81">${f(C.ink, on[k])}</svg>`);
-}

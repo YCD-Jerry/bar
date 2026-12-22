@@ -29,10 +29,12 @@
 ### 生成
 
 ```bash
-cd app && npm run art      # 底部导航和地图点位要转成 PNG，需要 Chrome；不叫 google-chrome 时用 CHROME=路径 指定
+cd app && npm run art      # 底部导航要转成 PNG，需要 Chrome；不叫 google-chrome 时用 CHROME=路径 指定
 ```
 
 生成后看一眼 `git diff --stat`，没打算改的图不该变。在脚本中间插入新图会让后面的图重新编号，内容有差异但画面不变；新图尽量加在同类的末尾。
+
+酒鬼地图的底图和店铺插画也在同一个脚本里，规则见 `docs/DESIGN.md` 的“酒鬼地图”。
 
 ## 海报、分享图、小红书封面
 
