@@ -10,7 +10,8 @@
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
     "test": "jest",
     "test:e2e": "jest --config test/jest-e2e.json --runInBand",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:e2e:mysql": "E2E_DB=mysql jest --config test/jest-e2e.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",

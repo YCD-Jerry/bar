@@ -16,6 +16,8 @@ export default () => ({
     password: process.env.DB_PASSWORD ?? '',
     name: process.env.DB_NAME ?? 'zuju',
     sync: (process.env.DB_SYNC ?? 'true') === 'true',
+    ssl: process.env.DB_SSL === 'true',
+    allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
   },
   redisUrl: process.env.REDIS_URL ?? '',
   pricing: {

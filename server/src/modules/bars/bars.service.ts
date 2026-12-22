@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, In, MoreThan, Repository } from 'typeorm';
 import { Bar, Party } from '../../entities';
+import { publicParty } from '../../common/public-view';
 import { PartyStatus } from '../../common/enums';
 import { CreateBarDto, MapQueryDto } from './bars.dto';
 
@@ -45,7 +46,7 @@ export class BarsService {
       where: { barId: id, status: In([PartyStatus.OPEN, PartyStatus.FULL]), startAt: MoreThan(new Date()) },
       order: { startAt: 'ASC' },
     });
-    return { ...bar, parties };
+    return { ...bar, parties: parties.map(publicParty) };
   }
 
   /** 后台：全部酒吧（含未入驻） */

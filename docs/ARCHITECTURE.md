@@ -62,14 +62,17 @@ H5 ─┘                                     │                         └─
 ```
 pending（占座，15 分钟内付款） ──付款──▶ paid ──活动结束──▶ completed
    │                                    │
-   └─超时/取消─▶ cancelled               └─截止前取消/局取消/售后─▶ refunded
+   └─超时/取消─▶ cancelled               └─截止前取消/局取消/售后─▶ refunding ──渠道确认到账──▶ refunded
 ```
 
 关键实现：
 - **防超卖**：`UPDATE parties SET joinedCount = joinedCount + 1 WHERE id=? AND status='open' AND joinedCount < maxPeople`，一条 SQL 原子占座。
 - **支付回调幂等**：只有 `pending → paid` 成功的那一次才入账。
-- **已关闭订单又收到付款**：自动原路退款，不吞钱。
-- **C 端接口不返回** 卡座成本、营销到手价。
+- **已关闭订单又收到付款**：自动原路退款，不吞钱；重复的支付通知直接忽略。
+- **退款**：先置为 `refunding`（释放座位、冲回营销账本），再调支付渠道；渠道确认到账才变成 `refunded`。失败或处理中由定时任务按 2、4、8… 分钟（最长 6 小时）继续处理，错误原因在后台订单页可见，也可手动「重试」。渠道返回 CLOSED / ABNORMAL 时需要到微信商户平台人工处理。
+- **加锁顺序**：事务里固定为 局 → 用户 → 订单（`OrdersService.lockParty`）。新写涉及订单状态的事务要遵守，否则多人同时付款会在 MySQL 上死锁。
+- **时区**：每条 MySQL 连接固定为 `+08:00`（`database/data-source.ts`），不受数据库服务器时区影响。
+- **C 端接口不返回** 卡座成本、营销到手价、平台分成：由 `common/public-view.ts` 统一过滤，新增 C 端接口也要用它。
 
 ## 6. 数据表
 
@@ -101,7 +104,7 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 
 1. 先让工具读本文件和 `server/src/entities`，再改代码。
 2. 新增接口：在对应 `modules/xxx` 加 controller 方法 → 在 `app/src/api/index.ts` 加函数 → 页面调用。
-3. 改完后跑 `cd server && npm run test:e2e`，保证主流程不被改坏。
+3. 改完后跑 `cd server && npm run test:e2e`，保证主流程不被改坏；改到订单、支付、统计时再跑 `npm run test:e2e:mysql`。
 4. 小程序不支持 PATCH 请求，接口只用 GET / POST / PUT / DELETE。
 
 ## 9. 管理后台

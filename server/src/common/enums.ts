@@ -23,7 +23,8 @@ export enum OrderStatus {
   PENDING = 'pending', // 待支付（占座）
   PAID = 'paid',
   CANCELLED = 'cancelled', // 未付款取消/超时
-  REFUNDED = 'refunded',
+  REFUNDING = 'refunding', // 退款处理中：已受理，但钱还没确认退回
+  REFUNDED = 'refunded', // 支付渠道确认退款成功
   COMPLETED = 'completed',
 }
 

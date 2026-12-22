@@ -17,6 +17,9 @@
       <el-table-column label="操作" width="80">
         <template #default="{ row }">
           <el-button v-if="session.can('orders:refund') && ['paid', 'completed'].includes(row.status)" link type="danger" @click="refund(row)">退款</el-button>
+          <el-tooltip v-if="session.can('orders:refund') && row.status === 'refunding'" :content="row.refundError || '等待支付渠道确认到账，系统会自动查询'">
+            <el-button link type="primary" @click="retry(row)">重试</el-button>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>
@@ -43,6 +46,10 @@ async function load(page = 1) {
 async function refund(row: any) {
   const { value } = await ElMessageBox.prompt(`给订单 ${row.orderNo} 全额退款 ${yuan(row.amount)}，请填写原因`, '退款', { inputPattern: /\S+/, inputErrorMessage: '请填写原因' });
   await post(`/admin/orders/${row.orderNo}/refund`, { reason: value });
+  load();
+}
+async function retry(row: any) {
+  await post(`/admin/orders/${row.orderNo}/refund/retry`);
   load();
 }
 onMounted(load);

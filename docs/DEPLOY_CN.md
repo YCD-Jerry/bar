@@ -36,6 +36,7 @@
 ## 4. 上线检查清单
 
 - [ ] `server/.env`：`NODE_ENV=production`、随机 `JWT_SECRET`、`DB_SYNC=false`、`PAY_PROVIDER=wechat`
+- [ ] 数据库连接：`DB_ALLOW_PUBLIC_KEY_RETRIEVAL=false`，数据库开启 SSL 后设 `DB_SSL=true`
 - [ ] 微信支付证书放到 `server/certs/`（不要提交到 Git）
 - [ ] 小程序后台配置 request 合法域名、地图隐私接口（getLocation）
 - [ ] `app/.env.production` 的 `VITE_API_BASE` 改成备案域名

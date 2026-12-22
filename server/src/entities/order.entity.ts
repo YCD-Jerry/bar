@@ -49,4 +49,22 @@ export class Order extends Base {
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   refundReason!: string | null;
+
+  // ---- 退款处理（仅 status=refunding 时有意义） ----
+
+  /** 支付渠道是否已受理退款：受理后只查询结果，不重复发起 */
+  @Column({ type: 'boolean', default: false })
+  refundAccepted!: boolean;
+
+  @Column({ type: 'int', default: 0 })
+  refundAttempts!: number;
+
+  /** 到这个时间后，定时任务会再处理一次 */
+  @Index()
+  @Column({ type: 'datetime', nullable: true })
+  refundNextAt!: Date | null;
+
+  /** 最近一次失败原因，只给后台看 */
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  refundError!: string | null;
 }

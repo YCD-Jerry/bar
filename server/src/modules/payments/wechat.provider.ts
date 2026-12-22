@@ -1,6 +1,6 @@
 import { createDecipheriv, createSign, createVerify, randomBytes } from 'crypto';
 import { readFileSync } from 'fs';
-import { PayProvider, PrepayInput, RefundInput } from './pay-provider';
+import { PayProvider, PrepayInput, RefundInput, RefundResult } from './pay-provider';
 
 export interface WechatPayConfig {
   appId: string; // 小程序 AppID（APP 支付需换成开放平台移动应用 AppID）
@@ -11,6 +11,17 @@ export interface WechatPayConfig {
   publicKeyPath: string; // 微信支付公钥 pub_key.pem
   notifyUrl: string;
 }
+
+interface WechatRefund {
+  refund_id: string;
+  status: 'SUCCESS' | 'PROCESSING' | 'CLOSED' | 'ABNORMAL';
+}
+
+const toRefundResult = (r: WechatRefund): RefundResult => ({
+  refundId: r.refund_id,
+  status: r.status === 'SUCCESS' ? 'success' : r.status === 'PROCESSING' ? 'processing' : 'failed',
+  raw: JSON.stringify(r),
+});
 
 const BASE = 'https://api.mch.weixin.qq.com';
 
@@ -43,6 +54,7 @@ export class WechatPayProvider implements PayProvider {
       method,
       headers: { Authorization: auth, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: payload || undefined,
+      signal: AbortSignal.timeout(15_000),
     });
     const text = await res.text();
     if (!res.ok) throw new Error(`微信支付请求失败 ${res.status}: ${text}`);
@@ -100,13 +112,17 @@ export class WechatPayProvider implements PayProvider {
     return { orderNo: data.out_trade_no, tradeNo: data.transaction_id, success: data.trade_state === 'SUCCESS', raw: plain };
   }
 
-  async refund(input: RefundInput) {
-    const res = await this.request<{ refund_id: string }>('POST', '/v3/refund/domestic/refunds', {
+  async refund(input: RefundInput): Promise<RefundResult> {
+    const res = await this.request<WechatRefund>('POST', '/v3/refund/domestic/refunds', {
       out_trade_no: input.orderNo,
       out_refund_no: input.refundNo,
       reason: input.reason.slice(0, 80),
       amount: { refund: input.amount, total: input.total, currency: 'CNY' },
     });
-    return { refundId: res.refund_id, raw: JSON.stringify(res) };
+    return toRefundResult(res);
+  }
+
+  async queryRefund(refundNo: string): Promise<RefundResult> {
+    return toRefundResult(await this.request<WechatRefund>('GET', `/v3/refund/domestic/refunds/${refundNo}`));
   }
 }
