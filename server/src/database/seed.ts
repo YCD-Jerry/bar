@@ -33,9 +33,11 @@ async function main() {
   const tonight = new Date();
   tonight.setHours(22, 0, 0, 0);
   if (tonight.getTime() < Date.now() + 3 * 3600_000) tonight.setDate(tonight.getDate() + 1);
+  const nextWeek = new Date(tonight.getTime() + 6 * 86_400_000);
+  const around = (d: Date) => [0, 60, 120].map((m) => new Date(d.getTime() + m * 60_000).toISOString());
   await ds.getRepository(Party).save([
-    { organizerId: org.id, barId: bars[1].id, title: '周末电音卡座 · 6 缺 4', tableType: '卡座', tableCost: 100000, userPrice: 13800, organizerPrice: 10000, minPeople: 6, maxPeople: 10, startAt: tonight, deadlineAt: new Date(tonight.getTime() - 2 * 3600_000), status: PartyStatus.OPEN, description: '含 1 瓶洋酒 + 果盘，男女不限' },
-    { organizerId: org.id, barId: bars[1].id, title: '下周五生日局', tableType: '卡座', tableCost: 150000, userPrice: 13800, organizerPrice: 10000, minPeople: 8, maxPeople: 12, startAt: new Date(tonight.getTime() + 6 * 86_400_000), deadlineAt: new Date(tonight.getTime() + 6 * 86_400_000 - 2 * 3600_000), status: PartyStatus.OPEN, description: '寿星请客蛋糕～' },
+    { organizerId: org.id, barId: bars[1].id, title: '周末电音卡座 · 6 缺 4', tableType: '卡座', tableCost: 100000, userPrice: 13800, organizerPrice: 10000, minPeople: 6, maxPeople: 10, startAt: tonight, slots: around(tonight), meetPoint: '正门内服务台旁', contactWechat: 'demo', deadlineAt: new Date(tonight.getTime() - 2 * 3600_000), status: PartyStatus.OPEN, description: '含 1 瓶洋酒 + 果盘，男女不限' },
+    { organizerId: org.id, barId: bars[1].id, title: '下周五生日局', tableType: '卡座', tableCost: 150000, userPrice: 13800, organizerPrice: 10000, minPeople: 8, maxPeople: 12, startAt: nextWeek, slots: around(nextWeek), meetPoint: '正门内服务台旁', contactWechat: 'demo', deadlineAt: new Date(tonight.getTime() + 6 * 86_400_000 - 2 * 3600_000), status: PartyStatus.OPEN, description: '寿星请客蛋糕～' },
   ]);
   console.log('Seed 完成：管理员 13800000000，组局人 13900000000（开发环境短信验证码见接口返回 devCode）');
   await app.close();

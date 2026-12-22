@@ -9,6 +9,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/bootstrap';
+import { arrival } from './harness';
 import { resetStores } from './env';
 import { Bar, Order, Party } from '../src/entities';
 import { PartiesService } from '../src/modules/parties/parties.service';
@@ -45,12 +46,12 @@ describe('组局主流程', () => {
 
     const startAt = new Date(Date.now() + 5 * 3600_000).toISOString();
     const created = await http.post('/api/organizer/parties').set(auth(org))
-      .send({ title: '测试局', minPeople: 2, maxPeople: 3, tableCost: 30000, startAt }).expect(201);
+      .send({ title: '测试局', minPeople: 2, maxPeople: 3, tableCost: 30000, startAt, ...arrival(startAt) }).expect(201);
     const partyId = created.body.data.id;
     expect(created.body.data.userPrice).toBe(13800); // 没填报价：默认 100 + 38
 
     // 组局人自己报价，平台加服务费；乱填的拒绝，也不能直接改总价
-    const post = (body: object) => http.post('/api/organizer/parties').set(auth(org)).send({ title: '自己定价', minPeople: 1, maxPeople: 2, startAt, ...body });
+    const post = (body: object) => http.post('/api/organizer/parties').set(auth(org)).send({ title: '自己定价', minPeople: 1, maxPeople: 2, startAt, ...arrival(startAt), ...body });
     expect((await http.get('/api/organizer/pricing').set(auth(org)).expect(200)).body.data).toEqual({ quote: 10000, quoteMax: 200000, serviceFee: 3800 });
     for (const quote of [0, -100, 12345, 200100]) await post({ quote }).expect(400);
     const ownId = (await post({ quote: 16800, userPrice: 1 }).expect(201)).body.data.id; // 总价由服务器算，传了也不认
@@ -124,8 +125,9 @@ describe('组局主流程', () => {
     let org = await login();
     await http.post('/api/organizer/apply').set(auth(org)).send({ barId: bar.id, realName: '李四' });
     org = (await http.post('/api/auth/refresh').set(auth(org))).body.data.token;
+    const startAt = new Date(Date.now() + 5 * 3600_000).toISOString();
     const p = await http.post('/api/organizer/parties').set(auth(org))
-      .send({ title: '冷门局', minPeople: 5, maxPeople: 8, startAt: new Date(Date.now() + 5 * 3600_000).toISOString() }).expect(201);
+      .send({ title: '冷门局', minPeople: 5, maxPeople: 8, startAt, ...arrival(startAt) }).expect(201);
     const u = await login();
     const o = await http.post('/api/orders').set(auth(u)).send({ partyId: p.body.data.id }).expect(201);
     await http.post(`/api/payments/mock/confirm/${o.body.data.orderNo}`).set(auth(u)).expect(201);

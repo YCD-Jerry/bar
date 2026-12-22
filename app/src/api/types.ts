@@ -36,12 +36,15 @@ export interface Party {
   deadlineAt: string;
   status: PartyStatus;
   description: string | null;
+  /** 可选到店时间；早先发的局没有，按开场时间算 */
+  slots?: string[] | null;
+  meetPoint?: string;
   // 仅组局人端
   tableCost?: number;
   organizerPrice?: number;
   earned?: number;
   breakEven?: number | null;
-  members?: Array<{ nickname?: string; avatar?: string; gender?: number; orderNo?: string; status?: OrderStatus; phone?: string }>;
+  members?: Array<{ nickname?: string; avatar?: string; gender?: number; orderNo?: string; status?: OrderStatus; phone?: string; arriveAt?: string | null; arrivedAt?: string | null; verifiedAt?: string | null }>;
 }
 
 export interface Order {
@@ -54,6 +57,14 @@ export interface Order {
   payExpireAt: string;
   paidAt: string | null;
   refundReason: string | null;
+  arriveAt?: string | null;
+  /** 点「我到了」的时间 */
+  arrivedAt?: string | null;
+  /** 组局人确认接到的时间 */
+  verifiedAt?: string | null;
+  // 以下只有订单详情返回
+  contact?: { phone: string; wechat: string } | null;
+  arriveOpensAt?: string;
 }
 
 export interface User {

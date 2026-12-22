@@ -33,6 +33,14 @@ export function when(iso: string) {
   return `${soon ? `周${WEEK[d.getDay()]}` : `${d.getMonth() + 1}月${d.getDate()}日`} ${clock}`;
 }
 
+/** 写清几月几号的时间：12月23日 00:00 / Dec 23 at 12 AM。过了零点说“明天”容易弄错一天，到店时间都用这个 */
+export function dateTime(iso: string) {
+  const d = new Date(iso);
+  return lang.value === 'en'
+    ? `${MONTHS[d.getMonth()]} ${d.getDate()} at ${clock12(d.getHours(), d.getMinutes())}`
+    : `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 /** 营业时间，后台填的是 20:00–02:00 这种写法。英文换成 8 PM–2 AM。 */
 export const hours = (s: string) => (lang.value === 'zh' ? s : s.replace(/(\d{1,2}):(\d{2})/g, (_, h, m) => clock12(Number(h), Number(m))));
 

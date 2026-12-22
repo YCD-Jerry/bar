@@ -42,6 +42,20 @@ export class CacheService implements OnModuleDestroy {
     else this.mem.delete(key);
   }
 
+  /** 计数器：原子加减，第一次写入时开始计时 */
+  async incr(key: string, by: number, ttlSec: number): Promise<number> {
+    if (this.redis) {
+      const n = await this.redis.incrby(key, by);
+      if (n === by || (await this.redis.ttl(key)) < 0) await this.redis.expire(key, ttlSec);
+      return n;
+    }
+    const hit = this.mem.get(key);
+    const live = hit && hit.exp >= Date.now() ? hit : { v: '0', exp: Date.now() + ttlSec * 1000 };
+    const n = Number(live.v) + by;
+    this.mem.set(key, { v: String(n), exp: live.exp });
+    return n;
+  }
+
   /** 抢锁（SET NX），用于多实例下定时任务只跑一份 */
   async tryLock(key: string, ttlSec: number): Promise<boolean> {
     if (this.redis) return (await this.redis.set(key, '1', 'EX', ttlSec, 'NX')) === 'OK';

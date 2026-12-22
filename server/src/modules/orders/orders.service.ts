@@ -33,7 +33,7 @@ export class OrdersService {
   ) {}
 
   /** 报名：占座 + 创建待支付订单 */
-  async create(userId: number, partyId: number) {
+  async create(userId: number, partyId: number, slot?: Date) {
     return this.ds.transaction(async (em) => {
       await this.lockParty(em, partyId);
       // 再锁住用户这一行，让同一用户的并发报名（连点按钮）排队，否则会重复占座
@@ -42,11 +42,20 @@ export class OrdersService {
       if (!me || me.banned) throw new BizException(ErrorCode.FORBIDDEN, '账号不可用，请联系客服', 403);
       const party = await em.findOneBy(Party, { id: partyId });
       if (!party) throw new BizException(ErrorCode.PARTY_NOT_FOUND, '局不存在', 404);
+      const exist = await em.findOne(Order, { where: { userId, partyId, status: In(ACTIVE_ORDER) } });
+      if (exist?.status === OrderStatus.PAID) throw new BizException(ErrorCode.ALREADY_JOINED, '你已报名该局');
+      if (exist && exist.payExpireAt.getTime() > Date.now()) {
+        // 还没付款又点了一次报名：接着付同一笔，只更新到店时间
+        const arriveAt = this.pickSlot(party, slot);
+        await em.update(Order, { id: exist.id, status: OrderStatus.PENDING }, { arriveAt });
+        return em.findOneByOrFail(Order, { id: exist.id });
+      }
       if (!JOINABLE.includes(party.status) || party.deadlineAt.getTime() < Date.now()) {
         throw new BizException(ErrorCode.PARTY_NOT_JOINABLE, party.status === PartyStatus.FULL ? '已满员' : '该局已停止报名');
       }
-      const exist = await em.findOne(Order, { where: { userId, partyId, status: In(ACTIVE_ORDER) } });
-      if (exist) throw new BizException(ErrorCode.ALREADY_JOINED, '你已报名该局');
+      // 上一笔刚过付款时间，定时任务还没来得及释放
+      if (exist) throw new BizException(ErrorCode.ALREADY_JOINED, '上一笔订单正在关闭，过一分钟再报名');
+      const arriveAt = this.pickSlot(party, slot);
 
       const res = await em
         .createQueryBuilder()
@@ -69,6 +78,7 @@ export class OrdersService {
         orderNo: genOrderNo(),
         userId,
         partyId,
+        arriveAt,
         amount: party.userPrice,
         organizerAmount,
         platformAmount: party.userPrice - organizerAmount,
@@ -78,6 +88,14 @@ export class OrdersService {
         refundReason: null,
       });
     });
+  }
+
+  /** 到店时间必须是组局人给的其中一个；只有一个时可以不选 */
+  private pickSlot(party: Party, slot?: Date) {
+    const slots = party.slots?.length ? party.slots.map((s) => new Date(s)) : [party.startAt];
+    const hit = slot ? slots.find((s) => s.getTime() === slot.getTime()) : slots.length === 1 ? slots[0] : undefined;
+    if (!hit) throw new BizException(ErrorCode.PARTY_NOT_JOINABLE, slot ? '这个到店时间不能选了，换一个' : '先选几点到店');
+    return hit;
   }
 
   /** 获取调起支付的参数 */
@@ -220,7 +238,7 @@ export class OrdersService {
    * 改 orders.status 会触发外键检查，对局加共享锁；多人同时付款时各持共享锁又都要改局的人数，就会死锁。
    * 用一次不改变数据的 UPDATE 加锁，MySQL 和 SQLite 都适用。
    */
-  private lockParty(em: EntityManager, partyId: number) {
+  lockParty(em: EntityManager, partyId: number) {
     return em.createQueryBuilder().update(Party).set({ joinedCount: () => 'joinedCount' }).where('id = :id', { id: partyId }).execute();
   }
 

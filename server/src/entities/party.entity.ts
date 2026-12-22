@@ -65,6 +65,21 @@ export class Party extends Base {
   @Column({ type: 'varchar', length: 16, default: PartyStatus.OPEN })
   status!: PartyStatus;
 
+  /** 可选到店时间，ISO 字符串，已排序。改版前发的局为空，按开场时间算 */
+  @Column({ type: 'simple-json', nullable: true })
+  slots!: string[] | null;
+
+  /** 集合点，报名前就能看到 */
+  @Column({ type: 'varchar', length: 120, default: '' })
+  meetPoint!: string;
+
+  /** 联系方式至少填一项，只给付了款的客人看（见 public-view） */
+  @Column({ type: 'varchar', length: 20, default: '' })
+  contactPhone!: string;
+
+  @Column({ type: 'varchar', length: 64, default: '' })
+  contactWechat!: string;
+
   /** 包含酒水、男女比例、着装等说明 */
   @Column({ type: 'text', nullable: true })
   description!: string | null;

@@ -37,7 +37,8 @@ import { OrdersService } from '../src/modules/orders/orders.service';
     const p = await t.party(org, 1, 5);
     const u = await t.login();
     const res = await Promise.all([1, 2, 3, 4].map(() => t.http.post('/api/orders').set(auth(u.token)).send({ partyId: p.id })));
-    expect(res.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(res.map((r) => r.status)).toEqual([201, 201, 201, 201]);
+    expect(new Set(res.map((r) => r.body.data.orderNo)).size).toBe(1); // 都是同一笔待付订单
     expect((await party(p.id)).joinedCount).toBe(1);
   });
 

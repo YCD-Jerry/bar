@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser, JwtUser, Public, Roles } from '../../common/auth.decorators';
 import { UserRole } from '../../common/enums';
-import { ApplyOrganizerDto, CreatePartyDto, ListPartiesDto } from './parties.dto';
+import { ApplyOrganizerDto, CreatePartyDto, ListPartiesDto, PickupCodeDto, VerifyPickupDto } from './parties.dto';
 import { PartiesService } from './parties.service';
 
 @ApiTags('C端 · 局')
@@ -56,6 +56,22 @@ export class OrganizerController {
   @Get('parties/:id')
   detail(@CurrentUser() u: JwtUser, @Param('id', ParseIntPipe) id: number) {
     return this.parties.organizerDetail(u.sub, id);
+  }
+
+  /** 扫码或输码：看看是哪位，不改状态 */
+  @Roles(UserRole.ORGANIZER)
+  @HttpCode(200)
+  @Post('parties/:id/pickup/lookup')
+  lookup(@CurrentUser() u: JwtUser, @Param('id', ParseIntPipe) id: number, @Body() dto: PickupCodeDto) {
+    return this.parties.lookupPickup(u.sub, id, dto.code);
+  }
+
+  /** 确认接到 */
+  @Roles(UserRole.ORGANIZER)
+  @HttpCode(200)
+  @Post('parties/:id/pickup/verify')
+  verify(@CurrentUser() u: JwtUser, @Param('id', ParseIntPipe) id: number, @Body() dto: VerifyPickupDto) {
+    return this.parties.verifyPickup(u.sub, id, dto.orderNo, dto.code);
   }
 
   @Roles(UserRole.ORGANIZER)

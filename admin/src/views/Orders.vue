@@ -13,6 +13,13 @@
       <el-table-column label="实付" width="90"><template #default="{ row }"><span class="num">{{ yuan(row.amount) }}</span></template></el-table-column>
       <el-table-column label="平台收入" width="90"><template #default="{ row }"><span class="num earn">{{ yuan(row.platformAmount) }}</span></template></el-table-column>
       <el-table-column label="状态" width="100"><template #default="{ row }"><span class="badge" :data-hue="ORDER_STATUS[row.status][1]">{{ ORDER_STATUS[row.status][0] }}</span></template></el-table-column>
+      <el-table-column label="到店" width="190">
+        <template #default="{ row }">
+          <span v-if="row.verifiedAt">{{ dt(row.verifiedAt) }} 接到</span>
+          <span v-else-if="row.arrivedAt">{{ dt(row.arrivedAt) }} 到了，没接到</span>
+          <span v-else-if="row.arriveAt">约 {{ dt(row.arriveAt) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="支付时间" width="170"><template #default="{ row }">{{ dt(row.paidAt) }}</template></el-table-column>
       <el-table-column label="操作" width="80">
         <template #default="{ row }">
