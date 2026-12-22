@@ -18,7 +18,7 @@ for (const f of readdirSync(`${dir}assets`)) {
 
 // 2. 拆成两页：app.html 是 App 本身，index.html 是外壳
 const TITLE = '组局试玩版';
-const html = readFileSync(`${dir}index.html`, 'utf8').replace(/<title>.*?<\/title>/, `<title>${TITLE}</title>\n    <meta name="claude:search" content="酒吧组局 App 试玩版：首页、报名流程、上海酒鬼地图和七个酒桌小游戏，示例数据">`);
+const html = readFileSync(`${dir}index.html`, 'utf8').replace(/<title>.*?<\/title>/, `<title>${TITLE}</title>\n    <meta name="claude:search" content="酒吧组局 App 试玩版：首页、报名流程、上海酒鬼地图和16 个酒桌小游戏，示例数据">`);
 const boot = `<script>
       (function () { // 手机模型传进来的安全区和开孔
         var q = new URLSearchParams(location.search), r = document.documentElement.style;
