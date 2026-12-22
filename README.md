@@ -60,11 +60,15 @@ npm run dev             # http://localhost:5174 ，用管理员手机号 1380000
 ## 测试
 
 ```bash
-cd server && npm run test:e2e
+cd server && npm run test:e2e        # 内存 SQLite，不需要任何依赖
+# 真实 MySQL 8 + Redis（会清空数据库，库名必须以 _test 结尾，先建好 zuju_test 并授权）
+E2E_REDIS_URL=redis://127.0.0.1:6379/15 npm run test:e2e:mysql
 ```
-覆盖：组局人申请 → 发局 → 多人报名支付 → 满员拦截 → 截止前退款释放座位 → 截止自动成局 / 人数不足自动退款 → 活动结束营销收入解冻。
+覆盖：组局人申请 → 发局 → 多人报名支付 → 满员拦截 → 截止前退款释放座位 → 截止自动成局 / 人数不足自动退款 → 活动结束营销收入解冻；退款失败重试、重复支付通知、关单后到账；MySQL 下的并发抢座、同时付款、时区。
 
 ## 已做 / 待做
+
+需要准备哪些账号和材料，见 [docs/ACCOUNTS.md](docs/ACCOUNTS.md)。
 
 | 已完成 | 待接入（需营业执照或账号） |
 |---|---|
