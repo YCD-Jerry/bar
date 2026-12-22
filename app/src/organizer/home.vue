@@ -1,33 +1,34 @@
 <template>
   <view class="page">
     <view class="top">
-      <TopBar title="组局人工作台" back />
+      <TopBar :title="t('组局人工作台')" back />
       <view class="money">
-        <text class="lab">待结算</text>
+        <text class="lab">{{ t('待结算') }}</text>
         <text class="disp big">¥{{ yuan(earn.pending) }}</text>
-        <text class="lab">活动结束后就能提现</text>
+        <text class="lab">{{ t('活动结束后就能提现') }}</text>
       </view>
       <image class="art" src="/static/art/mate-shaker.svg" mode="aspectFit" />
     </view>
     <view class="facts">
-      <view class="fact"><text class="f-l">可提现</text><text class="disp f-v">¥{{ yuan(earn.available) }}</text></view>
-      <view class="fact"><text class="f-l">已提现</text><text class="disp f-v">¥{{ yuan(earn.withdrawn) }}</text></view>
+      <view class="fact"><text class="f-l">{{ t('可提现') }}</text><text class="disp f-v">¥{{ yuan(earn.available) }}</text></view>
+      <view class="fact"><text class="f-l">{{ t('已提现') }}</text><text class="disp f-v">¥{{ yuan(earn.withdrawn) }}</text></view>
     </view>
-    <button class="btn create" @click="create">发新局</button>
+    <button class="btn create" @click="create">{{ t('发新局') }}</button>
 
     <template v-if="list.length">
-      <text class="disp sec">我发的局</text>
+      <text class="disp sec">{{ t('我发的局') }}</text>
       <PartyCard v-for="p in list" :key="p.id" :party="p" organizer />
     </template>
     <view v-else-if="loaded" class="none">
       <Mate :index="9" :size="240" />
-      <text class="disp none-h">还没开过局</text>
-      <text class="none-p">发一桌试试，人没凑齐自动退款。</text>
+      <text class="disp none-h">{{ t('还没开过局') }}</text>
+      <text class="none-p">{{ t('发一桌试试，人没凑齐自动退款。') }}</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import { ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';

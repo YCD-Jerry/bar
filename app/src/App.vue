@@ -17,6 +17,13 @@ onHide(flush);
 @import '@/styles/font.scss';
 /* #ifdef H5 */
 @font-face { font-family: 'ZujuFull'; src: url('@/static/h5/zuju-full.woff2') format('woff2'); font-display: swap; }
+/* 底部标签默认是衬线字体，中文看不出来，英文会露馅 */
+uni-tabbar, uni-modal, uni-picker, .uni-picker-container { font-family: -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; }
+/* 网页版系统弹窗：圆角跟上设计；默认会把英文单词从中间断开 */
+uni-modal .uni-modal { border-radius: 24px; }
+uni-modal .uni-modal__bd { word-break: normal; overflow-wrap: break-word; color: $ink; }
+uni-modal .uni-modal__title { font-weight: 800; }
+uni-modal .uni-modal__btn { font-weight: 800; }
 /* #endif */
 /* 标题字体。disp 用于写死的界面文字；disp-dyn 用于局名、昵称等动态文字（字库更全，没加载到时整段用系统粗体，不会混排） */
 .disp { font-family: 'ZujuDisplay', 'ZujuFull', 'PingFang SC', sans-serif; font-weight: 700; }

@@ -85,6 +85,7 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 | 路径 | 页面 |
 |---|---|
 | pages/index | 首页：局列表、按区筛选 |
+| pages/settings | 设置：语言、昵称、游戏震动、退出登录 |
 | pages/map | 上海酒鬼地图（按真实路网生成的 SVG，可拖可捏；店铺列表在 utils/drunk-map.ts，路网数据在 scripts/map-data/） |
 | pages/games | 游戏厅首页（色块墙），目录在 `src/utils/minigame-catalog.js` |
 | minigames/*（分包） | 七个小游戏：抓手指、骰盅、数字炸弹、定时炸弹、真心话大冒险、谁是卧底、手速干杯（带排行榜）。详见 [MINIGAMES.md](MINIGAMES.md) |
@@ -118,6 +119,7 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 | app_launch | 启动应用 | 自动 |
 | page_view | 进入页面（page 字段为页面路径） | 自动（全局 mixin） |
 | game_play | 玩一局小游戏（props.score） | 游戏结束 |
+| lang_change | 设置里换语言，带 lang | 手动 |
 | map_marker_tap | 地图上点酒吧 | 手动 |
 | join_click | 点「立即报名」 | 手动 |
 

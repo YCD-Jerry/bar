@@ -1,9 +1,13 @@
 // 震动反馈。小程序 / APP / H5 三端统一走 uni API，不支持的端静默忽略。
 // TODO：提示音需要放本地短音频（static/sfx/*.mp3）后用 uni.createInnerAudioContext 播放。
+import { buzz } from '@/utils/prefs';
+
 export function tap() {
+  if (!buzz.value) return;
   uni.vibrateShort({ fail: () => undefined });
 }
 export function thud() {
+  if (!buzz.value) return;
   uni.vibrateLong({ fail: () => undefined });
 }
 

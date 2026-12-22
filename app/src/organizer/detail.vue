@@ -3,30 +3,30 @@
     <TopBar back />
     <view class="head">
       <text class="disp-dyn title">{{ p.title }}</text>
-      <text class="when">{{ when(p.startAt) }} 开场，{{ PARTY_STATUS[p.status] }}</text>
+      <text class="when">{{ t('{t} 开场，{s}', { t: when(p.startAt), s: t(PARTY_STATUS[p.status]) }) }}</text>
     </view>
-    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :invite="false" :label="recruiting ? '' : PARTY_STATUS[p.status]" />
+    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :invite="false" :label="recruiting ? '' : t(PARTY_STATUS[p.status])" />
 
     <view class="sheet">
       <view v-if="p.status !== 'cancelled'" class="even">
         <view class="fill" :style="{ width: Math.min(p.breakEven ?? 0, 1) * 100 + '%' }" />
         <view class="even-in">
           <text class="disp even-h">{{ evenText }}</text>
-          <text class="even-p">{{ p.paidCount }} 人付了款，到手 ¥{{ yuan(p.earned) }}{{ p.tableCost ? `，成本 ¥${yuan(p.tableCost)}` : '' }}</text>
+          <text class="even-p">{{ t(p.tableCost ? '{n} 人付了款，到手 ¥{m}，成本 ¥{c}' : '{n} 人付了款，到手 ¥{m}', { n: p.paidCount, m: yuan(p.earned), c: yuan(p.tableCost) }) }}</text>
         </view>
       </view>
 
-      <text class="disp sec">{{ p.members?.length ? `桌上有 ${p.members.length} 位` : p.status === 'cancelled' ? '这桌散了' : '还没人坐下' }}</text>
+      <text class="disp sec">{{ p.members?.length ? t('桌上有 {n} 位', { n: p.members.length }) : t(p.status === 'cancelled' ? '这桌散了' : '还没人坐下') }}</text>
       <view v-for="(m, i) in p.members" :key="m.orderNo" class="who">
         <Mate :index="p.id + i * 5" :size="92" ring />
-        <view class="col"><text class="strong">{{ m.nickname }}</text><text class="soft">{{ m.phone || '没留手机号' }}</text></view>
-        <text class="pill" :class="{ wait: m.status === 'pending' }">{{ m.status === 'pending' ? '还没付款' : ORDER_STATUS[m.status!] }}</text>
+        <view class="col"><text class="strong">{{ m.nickname }}</text><text class="soft">{{ m.phone || t('没留手机号') }}</text></view>
+        <text class="pill" :class="{ wait: m.status === 'pending' }">{{ t(m.status === 'pending' ? '还没付款' : ORDER_STATUS[m.status!]) }}</text>
       </view>
-      <text v-if="!p.members?.length" class="soft">{{ p.status === 'cancelled' ? '付过款的人都会收到全额退款。' : '有人报名会出现在这里。' }}</text>
+      <text v-if="!p.members?.length" class="soft">{{ t(p.status === 'cancelled' ? '付过款的人都会收到全额退款。' : '有人报名会出现在这里。') }}</text>
 
       <view v-if="recruiting" class="acts">
-        <button class="btn act" :disabled="p.paidCount < p.minPeople" @click="confirm">{{ p.paidCount < p.minPeople ? `再来 ${p.minPeople - p.paidCount} 人付款就能成局` : '就这些人，成局' }}</button>
-        <view class="quit" @click="cancel">取消这桌，给大家退款</view>
+        <button class="btn act" :disabled="p.paidCount < p.minPeople" @click="confirm">{{ p.paidCount < p.minPeople ? t('再来 {n} 人付款就能成局', { n: p.minPeople - p.paidCount }) : t('就这些人，成局') }}</button>
+        <view class="quit" @click="cancel">{{ t('取消这桌，给大家退款') }}</view>
       </view>
     </view>
     <!-- TODO: 分享卡片（小程序 onShareAppMessage / 生成海报）方便营销转发到微信群 -->
@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { ask, t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
@@ -48,9 +49,9 @@ const recruiting = computed(() => ['open', 'full'].includes(p.value!.status));
 const tone = computed(() => (['cancelled', 'finished'].includes(p.value!.status) ? '#d9dbe2' : partyTone(p.value!.id)));
 const evenText = computed(() => {
   const x = p.value!;
-  if (x.breakEven == null) return '没填成本';
+  if (x.breakEven == null) return t('没填成本');
   const left = Math.ceil((x.tableCost! - x.earned!) / (x.organizerPrice || 10000));
-  return left > 0 ? `再来 ${left} 位回本` : '已经回本了';
+  return left > 0 ? t('再来 {n} 位回本', { n: left }) : t('已经回本了');
 });
 let id = 0;
 const load = async () => (p.value = await api.organizerParty(id));
@@ -63,16 +64,10 @@ async function confirm() {
   await api.confirmParty(id);
   load();
 }
-function cancel() {
-  uni.showModal({
-    title: '取消这桌？',
-    content: '已付款的人会全额原路退款，取消后不能恢复。',
-    success: async (r) => {
-      if (!r.confirm) return;
-      await api.cancelParty(id);
-      load();
-    },
-  });
+async function cancel() {
+  if (!(await ask(t('取消这桌？'), t('已付款的人会全额原路退款，取消后不能恢复。')))) return;
+  await api.cancelParty(id);
+  load();
 }
 </script>
 

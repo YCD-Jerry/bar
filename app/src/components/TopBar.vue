@@ -21,10 +21,11 @@
 import { computed } from 'vue';
 import { isle, screen } from '@/utils/screen';
 
-const props = withDefaults(defineProps<{ title?: string; back?: boolean; peek?: string }>(), { title: '', back: false, peek: '' });
+const props = withDefaults(defineProps<{ title?: string; back?: boolean; peek?: string; tall?: boolean }>(), { title: '', back: false, peek: '', tall: false });
 
+// tall：没有标题但右边放了按钮时，留出整条导航栏的高度
 let top = screen.top;
-let height = props.back || props.title ? 60 : 20; // 没有内容时只留一点呼吸
+let height = props.back || props.title || props.tall ? 60 : 20; // 没有内容时只留一点呼吸
 let right = 0;
 // #ifdef MP-WEIXIN
 const capsule = uni.getMenuButtonBoundingClientRect();

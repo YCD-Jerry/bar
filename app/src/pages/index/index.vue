@@ -3,33 +3,34 @@
     <view class="hero">
       <TopBar peek="olive" />
       <view class="words">
-        <text class="disp h">今晚这桌</text>
-        <text class="disp h">就缺你</text>
-        <text class="sub">138 元一位，人没凑齐全额退。</text>
+        <text class="disp h">{{ t('今晚这桌') }}</text>
+        <text class="disp h">{{ t('就缺你') }}</text>
+        <text class="sub">{{ t('138 元一位，人没凑齐全额退。') }}</text>
       </view>
       <!-- 一排酒搭子从桌沿后面探出头，中间空一个位子 -->
       <view class="crew">
         <view v-for="(m, i) in crew" :key="i" class="peek" :style="{ animationDelay: `${i * 90}ms, ${600 + i * 330}ms` }"><image v-if="m" class="peek-i" :src="`/static/art/mate-${m}.svg`" mode="aspectFit" /></view>
-        <view class="you"><text class="disp">你</text></view>
+        <view class="you" :class="lang"><text class="disp">{{ t('你') }}</text></view>
       </view>
     </view>
 
     <view class="sheet">
       <scroll-view scroll-x :show-scrollbar="false" class="filters">
-        <text v-for="d in districts" :key="d" class="chip" :class="{ on: district === d }" @click="pick(d)">{{ d || '全上海' }}</text>
+        <text v-for="d in districts" :key="d" class="chip" :class="{ on: district === d }" @click="pick(d)">{{ t(d || '全上海') }}</text>
       </scroll-view>
       <PartyCard v-for="p in list" :key="p.id" :party="p" />
       <view v-if="!loading && !list.length" class="none">
         <Mate :index="5" :size="220" />
-        <text class="disp none-h">这儿还没人开局</text>
-        <text class="none-p">换个区看看，或者先去玩两把游戏。</text>
-        <button class="btn none-b" @click="toGames">去玩游戏</button>
+        <text class="disp none-h">{{ t('这儿还没人开局') }}</text>
+        <text class="none-p">{{ t('换个区看看，或者先去玩两把游戏。') }}</text>
+        <button class="btn none-b" @click="toGames">{{ t('去玩游戏') }}</button>
       </view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { lang, t } from '@/utils/i18n';
 import { ref } from 'vue';
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
@@ -71,7 +72,7 @@ onPullDownRefresh(load);
 .crew { position: relative; margin: 26rpx -26rpx 0; padding-bottom: 22rpx; display: flex; justify-content: space-between; }
 .peek { width: 224rpx; height: 224rpx; margin: 0 -14rpx; animation: up .5s cubic-bezier(.2, 1.6, .4, 1) backwards, bob 2.600s ease-in-out infinite; }
 .peek-i { width: 100%; height: 100%; }
-.you { position: absolute; left: 50%; bottom: 92rpx; width: 156rpx; height: 156rpx; margin-left: -78rpx; border-radius: 50%; background: $yellow; color: $ink; display: flex; align-items: center; justify-content: center; font-size: 84rpx; line-height: 1; animation: call 1.600s ease-in-out infinite; }
+.you { position: absolute; left: 50%; bottom: 92rpx; width: 156rpx; height: 156rpx; margin-left: -78rpx; border-radius: 50%; background: $yellow; color: $ink; display: flex; align-items: center; justify-content: center; font-size: 84rpx; line-height: 1; animation: call 1.600s ease-in-out infinite; &.en { font-size: 62rpx; } }
 .sheet { position: relative; margin-top: -48rpx; padding-top: 34rpx; border-radius: 52rpx 52rpx 0 0; background: $paper; }
 .filters { white-space: nowrap; padding: 0 0 28rpx 24rpx; box-sizing: border-box; }
 .chip { display: inline-block; padding: 16rpx 32rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; font-size: 28rpx; font-weight: 700; &.on { background: $ink; color: $white; } }

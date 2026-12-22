@@ -7,7 +7,7 @@
       </view>
       <view class="mg-stepper" style="margin: 24rpx 0 10rpx">
         <view class="mg-round" @click="setCount(count - 1)">−</view>
-        <text class="mg-stepper-val">{{ count }} 人</text>
+        <text class="mg-stepper-val">{{ t('{n} 人', { n: count }) }}</text>
         <view class="mg-round" @click="setCount(count + 1)">+</view>
       </view>
       <text class="mg-hint">{{ setupInfo }}</text>
@@ -15,54 +15,59 @@
 
     <!-- 2. 传手机：每位玩家对应一个酒搭子，比记号码容易 -->
     <template v-else-if="phase === 'pass'">
-      <text class="mg-label">把手机给</text>
+      <text class="mg-label">{{ t('把手机给') }}</text>
       <image :key="viewing" class="who" :src="mateSrc(viewing)" mode="aspectFit" />
-      <text class="mg-big pop name">{{ mateAt(viewing).name }}</text>
-      <text class="mg-hint">第 {{ viewing + 1 }} 位。确认没人偷看再往下点。</text>
+      <text class="mg-big pop name" :style="fit(who(viewing))">{{ who(viewing) }}</text>
+      <text class="mg-hint">{{ t('第 {n} 位。确认没人偷看再往下点。', { n: viewing + 1 }) }}</text>
     </template>
 
     <!-- 3. 看词 -->
     <template v-else-if="phase === 'reveal' && current">
       <view class="paper">
         <image class="paper-i" :src="mateSrc(viewing)" mode="aspectFit" />
-        <text class="mg-label">{{ mateAt(viewing).name }}的词</text>
-        <text class="pop secret">{{ current.role === 'blank' ? '白板' : current.word }}</text>
-        <text class="mg-hint">{{ current.role === 'blank' ? '你没有词，听别人怎么说，混过去。' : '记住它，别念出来。' }}</text>
+        <text class="mg-label">{{ t('{m}的词', { m: who(viewing) }) }}</text>
+        <text class="pop secret" :style="fit(current.word, 150)">{{ current.role === 'blank' ? t('白板') : current.word }}</text>
+        <text class="mg-hint">{{ t(current.role === 'blank' ? '你没有词，听别人怎么说，混过去。' : '记住它，别念出来。') }}</text>
       </view>
     </template>
 
     <!-- 4. 投票 -->
     <template v-else-if="state">
-      <text class="pop vote-h">谁在演？</text>
-      <text class="mg-hint" style="margin: 6rpx 0 30rpx">每人一句话描述自己的词，投完票点被投出去的人。</text>
+      <text class="pop vote-h">{{ t('谁在演？') }}</text>
+      <text class="mg-hint" style="margin: 6rpx 0 30rpx">{{ t('每人一句话描述自己的词，投完票点被投出去的人。') }}</text>
       <view class="seats">
         <view v-for="(p, i) in state.players" :key="i" class="seat" :class="{ out: !p.alive, bad: !p.alive && p.role !== 'civilian' }" @click="p.alive && out(i)">
           <image class="seat-i" :src="mateSrc(i)" mode="aspectFit" />
-          <text class="seat-t">{{ p.alive ? mateAt(i).name : ROLE_NAME[p.role] }}</text>
+          <text class="seat-t">{{ p.alive ? who(i) : t(ROLE_NAME[p.role]) }}</text>
         </view>
       </view>
     </template>
 
     <template #dock>
-      <view v-if="phase === 'setup'" class="mg-btn main" hover-class="mg-btn-hover" @click="start">发词</view>
-      <view v-else-if="phase === 'pass'" class="mg-btn main" hover-class="mg-btn-hover" @click="phase = 'reveal'">我是{{ mateAt(viewing).name }}，看词</view>
-      <view v-else-if="phase === 'reveal'" class="mg-btn main" hover-class="mg-btn-hover" @click="nextPlayer">{{ isLast ? '记住了，开始' : '记住了，传下去' }}</view>
-      <view v-else class="mg-btn" hover-class="mg-btn-hover" @click="phase = 'setup'">重新开局</view>
+      <view v-if="phase === 'setup'" class="mg-btn main" hover-class="mg-btn-hover" @click="start">{{ t('发词') }}</view>
+      <view v-else-if="phase === 'pass'" class="mg-btn main" hover-class="mg-btn-hover" @click="phase = 'reveal'">{{ t('我是{m}，看词', { m: who(viewing) }) }}</view>
+      <view v-else-if="phase === 'reveal'" class="mg-btn main" hover-class="mg-btn-hover" @click="nextPlayer">{{ t(isLast ? '记住了，开始' : '记住了，传下去') }}</view>
+      <view v-else class="mg-btn" hover-class="mg-btn-hover" @click="phase = 'setup'">{{ t('重新开局') }}</view>
     </template>
   </GameShell>
 </template>
 
 <script setup lang="ts">
 // 谁是卧底：选人数 → 传手机看词 → 投票出局 → 判胜负。
+import { lang, t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
 import GameShell from './components/GameShell.vue';
 import { deal, eliminate, winner, recommendedSetup, pick, MIN_PLAYERS, MAX_PLAYERS } from './core/index.js';
-import { SPY_PAIRS } from './content.js';
+import { content } from './content-pick.js';
 import { mateAt, mateSrc } from '@/utils/mates';
 import { tap, thud, type ShellRef } from './fx';
 
 type Role = 'civilian' | 'undercover' | 'blank';
 const ROLE_NAME: Record<string, string> = { civilian: '平民', undercover: '卧底', blank: '白板' };
+
+const who = (i: number) => t(mateAt(i).name);
+/** 英文名字和词长短差很多，按字数缩，一行放得下 */
+const fit = (s: string, max = 230) => (lang.value === 'en' ? { fontSize: `${Math.min(max, Math.round((max > 200 ? 1080 : 940) / Math.max(s.length, 4)))}rpx` } : {});
 
 const shell = ref<ShellRef>();
 const phase = ref<'setup' | 'pass' | 'reveal' | 'vote'>('setup');
@@ -75,14 +80,14 @@ const isLast = computed(() => !!state.value && viewing.value === state.value.pla
 const aliveCount = computed(() => state.value?.players.filter((p) => p.alive).length || 0);
 const setupInfo = computed(() => {
   const r = recommendedSetup(count.value);
-  return `${count.value} 人局：${r.undercovers} 个卧底${r.blanks ? `，${r.blanks} 个白板` : ''}，其余是平民。`;
+  return t(r.blanks ? '{n} 人局：{u} 个卧底，{b} 个白板，其余是平民。' : '{n} 人局：{u} 个卧底，其余是平民。', { n: count.value, u: r.undercovers, b: r.blanks });
 });
 
 function setCount(v: number) {
   count.value = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, v));
 }
 function start() {
-  state.value = deal({ playerCount: count.value, pair: pick(Math.random, SPY_PAIRS) });
+  state.value = deal({ playerCount: count.value, pair: pick(Math.random, content().SPY_PAIRS) });
   viewing.value = 0;
   phase.value = 'pass';
 }
@@ -103,24 +108,24 @@ function out(i: number) {
   if (w) {
     thud();
     shell.value?.flash({
-      title: w === 'civilians' ? '平民赢' : '卧底赢',
+      title: t(w === 'civilians' ? '平民赢' : '卧底赢'),
       hue: w === 'civilians' ? 'cyan' : 'pink',
       art: w === 'civilians' ? `mate-${mateAt(i).key}` : 'mate-spy',
       lines: [
-        `${mateAt(i).name}是${ROLE_NAME[role]}`,
-        `平民是「${next.civilianWord}」，卧底是「${next.undercoverWord}」`,
-        w === 'civilians' ? '卧底和白板喝' : '平民喝',
+        t('{m}是{r}', { m: who(i), r: t(ROLE_NAME[role]) }),
+        t('平民是「{a}」，卧底是「{b}」', { a: next.civilianWord, b: next.undercoverWord }),
+        t(w === 'civilians' ? '卧底和白板喝' : '平民喝'),
       ],
       onClose: () => (phase.value = 'setup'),
     });
   } else {
     tap();
     shell.value?.flash({
-      title: ROLE_NAME[role],
+      title: t(ROLE_NAME[role]),
       hue: role === 'civilian' ? 'violet' : 'coral',
       art: `mate-${mateAt(i).key}`,
       midway: true,
-      lines: [role === 'civilian' ? `冤枉${mateAt(i).name}了，继续` : `${mateAt(i).name}露馅了，继续`],
+      lines: [t(role === 'civilian' ? '冤枉{m}了，继续' : '{m}露馅了，继续', { m: who(i) })],
     });
   }
 }

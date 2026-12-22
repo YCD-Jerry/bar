@@ -2,8 +2,8 @@
   <view class="page">
     <TopBar back />
     <view class="words">
-      <text class="disp h">先坐下</text>
-      <text class="disp h">认识一下</text>
+      <text class="disp h">{{ t('先坐下') }}</text>
+      <text class="disp h">{{ t('认识一下') }}</text>
     </view>
     <view class="crew">
       <image v-for="(m, i) in ['mint', 'orange', 'fizz', 'peanut']" :key="m" class="peek" :style="{ animationDelay: i * 90 + 'ms' }" :src="`/static/art/mate-${m}.svg`" mode="aspectFit" />
@@ -11,21 +11,22 @@
 
     <view class="sheet">
       <!-- #ifdef MP-WEIXIN -->
-      <button class="btn big" @click="wx">微信一键登录</button>
-      <view class="or">或者用手机号</view>
+      <button class="btn big" @click="wx">{{ t('微信一键登录') }}</button>
+      <view class="or">{{ t('或者用手机号') }}</view>
       <!-- #endif -->
-      <input class="input" v-model="phone" type="number" maxlength="11" placeholder="手机号" />
+      <input class="input" v-model="phone" type="number" maxlength="11" :placeholder="t('手机号')" />
       <view class="code">
-        <input class="input" v-model="code" type="number" maxlength="6" placeholder="验证码" />
-        <view class="send" :class="{ off: cd > 0 }" @click="send">{{ cd > 0 ? `${cd} 秒后重发` : '发验证码' }}</view>
+        <input class="input" v-model="code" type="number" maxlength="6" :placeholder="t('验证码')" />
+        <view class="send" :class="{ off: cd > 0 }" @click="send">{{ cd > 0 ? t('{n} 秒后重发', { n: cd }) : t('发验证码') }}</view>
       </view>
-      <button class="btn big" :disabled="phone.length !== 11 || code.length !== 6" @click="smsLogin">登录</button>
-      <text class="agree">登录即同意《用户协议》和《隐私政策》，并确认你已年满 18 周岁。</text>
+      <button class="btn big" :disabled="phone.length !== 11 || code.length !== 6" @click="smsLogin">{{ t('登录') }}</button>
+      <text class="agree">{{ t('登录即同意《用户协议》和《隐私政策》，并确认你已年满 18 周岁。') }}</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import { say } from '@/utils/screen';
 import { onUnmounted, ref } from 'vue';
 import { api } from '@/api';
@@ -40,7 +41,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 onUnmounted(() => clearInterval(timer));
 
 const done = () => {
-  say('坐下了', { note: '挑一桌，今晚就去' });
+  say(t('坐下了'), { note: t('挑一桌，今晚就去') });
   setTimeout(() => uni.navigateBack({ fail: () => uni.switchTab({ url: '/pages/mine/mine' }) }), 400);
 };
 
@@ -50,7 +51,7 @@ async function wx() {
 }
 async function send() {
   if (cd.value > 0) return;
-  if (phone.value.length !== 11) return say('手机号还没填对', { note: '要 11 位', art: 'mate-lemon' });
+  if (phone.value.length !== 11) return say(t('手机号还没填对'), { note: t('要 11 位'), art: 'mate-lemon' });
   const r = await api.sendSms(phone.value);
   if (r.devCode) code.value = r.devCode; // 开发环境自动填入
   cd.value = 60;

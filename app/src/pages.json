@@ -4,6 +4,7 @@
     { "path": "pages/map/map", "style": { "navigationBarTitleText": "上海酒鬼地图", "navigationStyle": "custom" } },
     { "path": "pages/games/games", "style": { "navigationBarTitleText": "游戏厅", "navigationStyle": "custom" } },
     { "path": "pages/mine/mine", "style": { "navigationBarTitleText": "我的", "navigationStyle": "custom" } },
+    { "path": "pages/settings/settings", "style": { "navigationBarTitleText": "设置", "navigationStyle": "custom" } },
     { "path": "pages/login/login", "style": { "navigationBarTitleText": "登录", "navigationStyle": "custom" } },
     { "path": "pages/party/detail", "style": { "navigationBarTitleText": "局详情", "navigationStyle": "custom" } },
     { "path": "pages/bar/detail", "style": { "navigationBarTitleText": "酒吧", "navigationStyle": "custom" } },

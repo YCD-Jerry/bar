@@ -2,14 +2,14 @@
   <view v-if="o" class="page" :style="{ background: tone }">
     <TopBar back />
     <view class="head">
-      <text class="disp h">{{ say.h }}</text>
-      <text class="p">{{ say.p }}</text>
+      <text class="disp h">{{ t(say.h) }}</text>
+      <text class="p">{{ t(say.p, { t: when(o.payExpireAt) }) }}</text>
     </view>
     <view class="seat"><Mate :index="user?.id ?? 0" :size="300" /></view>
 
     <view class="sheet">
       <view class="info" @click="goParty">
-        <view class="col"><text class="disp-dyn title">{{ o.party?.title }}</text><text class="soft">{{ o.party && when(o.party.startAt) }} 开场</text></view>
+        <view class="col"><text class="disp-dyn title">{{ o.party?.title }}</text><text class="soft">{{ o.party && t('{t} 开场', { t: when(o.party.startAt) }) }}</text></view>
         <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
       </view>
       <view class="info" @click="goBar">
@@ -18,20 +18,21 @@
         <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
       </view>
       <view class="bill">
-        <view class="row"><text>{{ o.paidAt ? '实付' : '应付' }}</text><text class="disp amt">¥{{ yuan(o.amount) }}</text></view>
-        <view class="row small"><text>订单号</text><text>{{ o.orderNo }}</text></view>
-        <view v-if="o.refundReason" class="row small"><text>原因</text><text class="reason">{{ o.refundReason }}</text></view>
+        <view class="row"><text>{{ t(o.paidAt ? '实付' : '应付') }}</text><text class="disp amt">¥{{ yuan(o.amount) }}</text></view>
+        <view class="row small"><text>{{ t('订单号') }}</text><text>{{ o.orderNo }}</text></view>
+        <view v-if="o.refundReason" class="row small"><text>{{ t('原因') }}</text><text class="reason">{{ tServer(o.refundReason) }}</text></view>
       </view>
 
-      <button v-if="o.status === 'pending'" class="btn act" @click="pay">去支付</button>
-      <button v-if="o.status === 'completed'" class="btn act" @click="afterSale">申请售后</button>
-      <view v-if="canCancel" class="quit" @click="cancel">不去了，取消报名</view>
-      <view v-if="o.status === 'paid'" class="quit" @click="afterSale">有问题，申请售后</view>
+      <button v-if="o.status === 'pending'" class="btn act" @click="pay">{{ t('去支付') }}</button>
+      <button v-if="o.status === 'completed'" class="btn act" @click="afterSale">{{ t('申请售后') }}</button>
+      <view v-if="canCancel" class="quit" @click="cancel">{{ t('不去了，取消报名') }}</view>
+      <view v-if="o.status === 'paid'" class="quit" @click="afterSale">{{ t('有问题，申请售后') }}</view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { ask, t, tServer } from '@/utils/i18n';
 import { say as tell } from '@/utils/screen';
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
@@ -57,7 +58,7 @@ const tone = computed(() => (over.value ? '#d9dbe2' : partyTone(o.value!.partyId
 const say = computed(() => {
   const x = o.value!;
   switch (x.status) {
-    case 'pending': return { h: '位子先给你留着', p: `${when(x.payExpireAt)} 前付款，过时就让给别人了。` };
+    case 'pending': return { h: '位子先给你留着', p: '{t} 前付款，过时就让给别人了。' };
     case 'paid': return x.party?.status === 'confirmed'
       ? { h: '成局了，到场见', p: '人数够了，准时来就行。' }
       : { h: '你坐上这桌了', p: '等人凑齐就成局，没凑齐全额退。' };
@@ -78,30 +79,26 @@ const goParty = () => uni.navigateTo({ url: `/pages/party/detail?id=${o.value!.p
 const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${o.value!.party!.barId}` });
 
 async function pay() {
-  await payOrder(no).catch(() => tell('还没付成', { note: '座位给你留 15 分钟', art: 'mate-peanut' }));
+  await payOrder(no).catch(() => tell(t('还没付成'), { note: t('座位给你留 15 分钟'), art: 'mate-peanut' }));
   load();
 }
-function cancel() {
-  uni.showModal({
-    title: '取消报名',
-    content: o.value!.status === 'pending' ? '位子会放给别人，确定吗？' : '位子会放给别人，钱全额原路退回。',
-    success: async (r) => {
-      if (!r.confirm) return;
-      await api.cancelOrder(no);
-      load();
-    },
-  });
+async function cancel() {
+  if (!(await ask(t('取消报名？'), t(o.value!.status === 'pending' ? '位子会放给别人。' : '位子会放给别人，钱全额原路退回。')))) return;
+  await api.cancelOrder(no);
+  load();
 }
 function afterSale() {
   // TODO: 做成独立售后页（选择类型 + 上传凭证图片）
   uni.showModal({
-    title: '申请售后',
+    title: t('申请售后'),
     editable: true,
-    placeholderText: '请描述问题，如到场无座、酒水不符',
+    placeholderText: t('请描述问题，如到场无座、酒水不符'),
+    confirmText: t('发送'),
+    cancelText: t('返回'),
     success: async (r: { confirm: boolean; content?: string }) => {
       if (!r.confirm || !r.content) return;
       await api.afterSale({ orderNo: no, category: 'other', content: r.content });
-      tell('收到了', { note: '客服会尽快找你', art: 'mate-mint' });
+      tell(t('收到了'), { note: t('客服会尽快找你'), art: 'mate-mint' });
     },
   } as any);
 }

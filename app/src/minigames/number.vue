@@ -8,23 +8,24 @@
     </view>
     <text class="mg-hint">{{ status }}</text>
     <view class="pad">
-      <view class="entry pop" :class="{ bad, idle: !entry }">{{ entry || '猜几？' }}</view>
+      <view class="entry pop" :class="{ bad, idle: !entry }">{{ entry || t('猜几？') }}</view>
       <view v-for="d in 9" :key="d" class="key pop" hover-class="mg-btn-hover" @click="type(String(d))">{{ d }}</view>
-      <view class="key pop small" hover-class="mg-btn-hover" @click="entry = entry.slice(0, -1)">删</view>
+      <view class="key pop small" hover-class="mg-btn-hover" @click="entry = entry.slice(0, -1)">{{ t('删') }}</view>
       <view class="key pop" hover-class="mg-btn-hover" @click="type('0')">0</view>
-      <view class="key pop ok" hover-class="mg-btn-hover" @click="submit">猜</view>
+      <view class="key pop ok" hover-class="mg-btn-hover" @click="submit">{{ t('猜') }}</view>
     </view>
     <template #dock>
       <view class="mg-seg" style="align-self: center">
-        <view v-for="m in sizes" :key="m" class="mg-seg-item" :class="{ on: m === max }" @click="setMax(m)">到 {{ m }}</view>
+        <view v-for="m in sizes" :key="m" class="mg-seg-item" :class="{ on: m === max }" @click="setMax(m)">{{ t('到 {m}', { m }) }}</view>
       </view>
-      <view class="mg-btn" hover-class="mg-btn-hover" @click="reset">重开</view>
+      <view class="mg-btn" hover-class="mg-btn-hover" @click="reset">{{ t('重开') }}</view>
     </template>
   </GameShell>
 </template>
 
 <script setup lang="ts">
 // 数字炸弹：轮流猜数，范围越缩越小。
+import { t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
 import GameShell from './components/GameShell.vue';
 import { createNumberBomb, guess, remaining } from './core/index.js';
@@ -46,7 +47,7 @@ const mood = computed(() => {
 const status = computed(() => {
   if (invalidMsg.value) return invalidMsg.value;
   const left = remaining(state.value);
-  return left === 1 ? '只剩一个数了，轮到谁谁认命。' : `炸弹就在这 ${left} 个数里。`;
+  return left === 1 ? t('只剩一个数了，轮到谁谁认命。') : t('炸弹就在这 {n} 个数里。', { n: left });
 });
 
 function type(d: string) {
@@ -62,14 +63,14 @@ function submit() {
   entry.value = '';
   if (result === 'invalid') {
     bad.value = true;
-    invalidMsg.value = `只能猜 ${state.value.low + 1} 到 ${state.value.high - 1} 之间的数。`;
+    invalidMsg.value = t('只能猜 {a} 到 {b} 之间的数。', { a: state.value.low + 1, b: state.value.high - 1 });
     tap();
     return;
   }
   state.value = next;
   if (result === 'boom') {
     thud();
-    shell.value?.flash({ title: said, hue: 'coral', art: 'bomb-panic', lines: ['炸了，这位喝', `第 ${next.turns} 次就踩中`], onClose: reset });
+    shell.value?.flash({ title: said, hue: 'coral', art: 'bomb-panic', lines: [t('炸了，这位喝'), t('第 {n} 次就踩中', { n: next.turns })], onClose: reset });
   }
 }
 function reset() {

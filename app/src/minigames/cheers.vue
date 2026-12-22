@@ -1,8 +1,8 @@
 <template>
   <GameShell id="cheers" ref="shell">
     <view class="hud">
-      <view class="hud-i"><text :key="score" class="pop n bump">{{ score }}</text><text class="mg-label">杯</text></view>
-      <view class="hud-i"><text class="pop n">{{ left }}</text><text class="mg-label">秒</text></view>
+      <view class="hud-i"><text :key="score" class="pop n bump">{{ score }}</text><text class="mg-label">{{ t('杯') }}</text></view>
+      <view class="hud-i"><text class="pop n">{{ left }}</text><text class="mg-label">{{ t('秒') }}</text></view>
     </view>
     <view class="time"><view class="time-f" :style="{ width: left * 5 + '%' }" /></view>
     <view class="grid">
@@ -12,18 +12,18 @@
       </view>
     </view>
     <template #dock>
-      <view class="mg-btn main" :class="{ off: playing }" hover-class="mg-btn-hover" @click="start">{{ playing ? '快点它' : '开始' }}</view>
+      <view class="mg-btn main" :class="{ off: playing }" hover-class="mg-btn-hover" @click="start">{{ t(playing ? '快点它' : '开始') }}</view>
     </template>
     <template #after>
       <view class="board">
-        <text class="pop board-h">排行榜</text>
+        <text class="pop board-h">{{ t('排行榜') }}</text>
         <view v-for="(r, i) in board" :key="r.userId" class="rank">
           <text class="pop rank-n">{{ i + 1 }}</text>
           <Mate :index="r.userId" :size="84" ring />
-          <text class="rank-name">{{ r.nickname || '酒友' }}</text>
+          <text class="rank-name">{{ r.nickname || t('酒友') }}</text>
           <text class="pop rank-s">{{ r.best }}</text>
         </view>
-        <view v-if="!board.length" class="none"><Mate :index="0" :size="130" /><text class="none-t">还没人上榜，第一名空着呢。</text></view>
+        <view v-if="!board.length" class="none"><Mate :index="0" :size="130" /><text class="none-t">{{ t('还没人上榜，第一名空着呢。') }}</text></view>
       </view>
     </template>
   </GameShell>
@@ -31,6 +31,7 @@
 
 <script setup lang="ts">
 // 手速干杯：20 秒点酒杯，成绩进排行榜。
+import { t } from '@/utils/i18n';
 import { ref } from 'vue';
 import { onHide, onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
@@ -75,7 +76,7 @@ async function end() {
   clearInterval(timer);
   playing.value = false;
   target.value = -1;
-  shell.value?.flash({ title: `${score.value} 杯`, art: 'game-cheers', lines: [score.value >= 25 ? '这手速，今晚你开酒' : '再来一把，能更快'], stats: { score: score.value } });
+  shell.value?.flash({ title: t('{n} 杯', { n: score.value }), art: 'game-cheers', lines: [t(score.value >= 25 ? '这手速，今晚你开酒' : '再来一把，能更快')], stats: { score: score.value } });
   if (userStore.loggedIn) {
     await api.submitScore(GAME_KEY, score.value).catch(() => undefined);
     loadBoard();

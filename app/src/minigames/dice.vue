@@ -5,7 +5,7 @@
       <text class="mg-stepper-val">{{ count }}</text>
       <view class="mg-round" @click="setCount(count + 1)">+</view>
     </view>
-    <text class="mg-label">颗骰子</text>
+    <text class="mg-label">{{ t('颗骰子') }}</text>
 
     <view class="table">
       <view class="tray">
@@ -18,15 +18,15 @@
 
     <view class="result">
       <template v-if="!covered">
-        <text class="pop sum">{{ summary.sum }} 点</text>
-        <text class="mg-label">{{ summary.pattern }}</text>
+        <text class="pop sum">{{ t('{n} 点', { n: summary.sum }) }}</text>
+        <text class="mg-label">{{ t(summary.pattern, { n: Math.max(...summary.counts) }) }}</text>
       </template>
-      <text v-else class="mg-hint">{{ shaking ? '摇着呢' : '按住「偷看」掀开一条缝，别让旁边人看见。' }}</text>
+      <text v-else class="mg-hint">{{ t(shaking ? '摇着呢' : '按住「偷看」掀开一条缝，别让旁边人看见。') }}</text>
     </view>
     <template #dock>
-      <view class="mg-btn" :class="{ off: !covered || shaking }" @touchstart.prevent="peeking = true" @touchend="peeking = false" @touchcancel="peeking = false" @mousedown="peeking = true" @mouseup="peeking = false" @mouseleave="peeking = false">偷看</view>
-      <view class="mg-btn" :class="{ off: shaking }" hover-class="mg-btn-hover" @click="covered = !covered">{{ covered ? '开盅' : '盖上' }}</view>
-      <view class="mg-btn main" :class="{ off: shaking }" hover-class="mg-btn-hover" @click="shake">摇</view>
+      <view class="mg-btn" :class="{ off: !covered || shaking }" @touchstart.prevent="peeking = true" @touchend="peeking = false" @touchcancel="peeking = false" @mousedown="peeking = true" @mouseup="peeking = false" @mouseleave="peeking = false">{{ t('偷看') }}</view>
+      <view class="mg-btn" :class="{ off: shaking }" hover-class="mg-btn-hover" @click="covered = !covered">{{ t(covered ? '开盅' : '盖上') }}</view>
+      <view class="mg-btn main" :class="{ off: shaking }" hover-class="mg-btn-hover" @click="shake">{{ t('摇') }}</view>
     </template>
   </GameShell>
 </template>
@@ -34,6 +34,7 @@
 <script setup lang="ts">
 // 骰盅：1–6 颗骰子，盖盅 / 按住偷看 / 开盅。
 // 后续可接 uni.onAccelerometerChange 做真·摇一摇。
+import { t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
 import { onUnload } from '@dcloudio/uni-app';
 import GameShell from './components/GameShell.vue';

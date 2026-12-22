@@ -1,17 +1,17 @@
 <template>
-  <view class="mg-page" :class="{ short: isShort }" :style="style">
-    <TopBar back :title="game.name"><view class="mg-rules pop" @click="rulesOpen = true">?</view></TopBar>
+  <view class="mg-page" :class="[lang, { short: isShort }]" :style="style">
+    <TopBar back :title="t(game.name)"><view class="mg-rules pop" @click="rulesOpen = true">?</view></TopBar>
     <view class="mg-stage"><slot /></view>
     <view class="mg-dock"><slot name="dock" /></view>
     <slot name="after" />
 
     <view v-if="rulesOpen" class="mg-mask" @click="rulesOpen = false">
       <view class="mg-sheet" @click.stop>
-        <view class="mg-sheet-title">怎么玩</view>
+        <view class="mg-sheet-title">{{ t('怎么玩') }}</view>
         <view v-for="(r, i) in rules" :key="i" class="mg-rule">
           <text class="mg-rule-no">{{ i + 1 }}</text><text>{{ r }}</text>
         </view>
-        <view class="mg-btn main" style="margin: 28rpx 0 0" @click="rulesOpen = false">知道了</view>
+        <view class="mg-btn main" style="margin: 28rpx 0 0" @click="rulesOpen = false">{{ t('知道了') }}</view>
       </view>
     </view>
 
@@ -21,19 +21,20 @@
       <image v-if="flashState.art" class="mg-flash-art" :src="`/static/art/${flashState.art}.svg`" mode="aspectFit" />
       <text class="mg-flash-title" :class="{ long: flashState.title.length > 3 }">{{ flashState.title }}</text>
       <text v-for="(l, i) in flashState.lines" :key="i" class="mg-flash-line">{{ l }}</text>
-      <text class="mg-flash-tip">点一下继续</text>
+      <text class="mg-flash-tip">{{ t('点一下继续') }}</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
 // 小游戏通用外壳：导航栏、玩法弹层、全屏结果、舞台和底部按钮插槽。
+import { lang, t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
 import TopBar from '@/components/TopBar.vue';
 import { screen } from '@/utils/screen';
 import { GAMES, RANKED_GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 import { track } from '@/utils/track';
-import { RULES } from '../content.js';
+import { content } from '../content-pick.js';
 import type { FlashOptions } from '../fx';
 
 // iPhone SE 这类矮屏放不下整套间距，压一压，保证按钮不用滚就能按到
@@ -42,7 +43,7 @@ const isShort = (screen.h - screen.top - screen.bottom) / screen.w < 1.75;
 const props = defineProps<{ id: string }>();
 const all = [...GAMES, ...RANKED_GAMES];
 const game = computed(() => all.find((g) => g.id === props.id) || all[0]);
-const rules = computed<string[]>(() => (RULES as Record<string, string[]>)[props.id] || []);
+const rules = computed<string[]>(() => (content().RULES as Record<string, string[]>)[props.id] || []);
 const style = computed(() => hueStyle(game.value.hue));
 
 const rulesOpen = ref(false);

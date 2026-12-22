@@ -60,6 +60,8 @@ $mg-white: #ffffff;
 .mg-confetti { position: absolute; left: 0; right: 0; top: 60rpx; width: 100%; height: 600rpx; animation: mg-fall .9s cubic-bezier(.2, .8, .4, 1); }
 .mg-flash-art { position: relative; width: 420rpx; height: 420rpx; animation: mg-pop .5s .08s cubic-bezier(.2, 1.8, .4, 1) backwards; }
 .mg-flash-title { position: relative; font-size: 210rpx; line-height: 1.1; letter-spacing: -6rpx; white-space: nowrap; animation: mg-pop .45s .16s cubic-bezier(.2, 1.8, .4, 1) backwards; &.long { font-size: 150rpx; } }
+/* 英文标题是词组，允许折行 */
+.en .mg-flash-title, .en .mg-flash-title.long { font-size: 156rpx; line-height: 1; letter-spacing: -4rpx; white-space: normal; }
 .mg-flash-line { position: relative; font-size: 38rpx; font-weight: 800; margin-top: 14rpx; }
 .mg-flash-tip { position: relative; font-size: 28rpx; font-weight: 600; margin-top: 52rpx; opacity: .7; }
 

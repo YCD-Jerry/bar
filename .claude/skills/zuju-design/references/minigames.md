@@ -20,7 +20,7 @@
 
 1. 规则写成纯函数，放进 `app/src/minigames/core/`，随机数可注入，在 `core/index.js` 导出，在 `app/tests/` 补测试。规则层不碰界面。
 2. `utils/minigame-catalog.js` 的 `GAMES` 加一条。七种颜色已经各用了一次，新游戏选一个和相邻卡片不同的。
-3. `minigames/content.js` 的 `RULES` 加玩法说明。
+3. `minigames/content.js` 的 `RULES` 加玩法说明，`content.en.js` 写英文版；题库用 `content()`（来自 `content-pick.js`）取，页面上的字用 `t()`，英文加到 `content.en.js` 的 `EN_UI`。
 4. `gen-art.mjs` 画 `game-<id>`，跑 `npm run art`。
 5. 新建 `minigames/<id>.vue`：
 

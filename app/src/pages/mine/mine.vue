@@ -1,20 +1,20 @@
 <template>
   <view class="page">
     <view class="top">
-      <TopBar peek="mint" />
+      <TopBar peek="mint" tall><view class="gear" @click="toSettings"><image class="gear-i" src="/static/art/i-gear.svg" mode="aspectFit" /></view></TopBar>
       <view v-if="user" class="me">
         <view class="col">
           <text class="disp-dyn name">{{ user.nickname }}</text>
           <text class="soft">{{ user.phone }}</text>
-          <text class="as">你是桌上的{{ mateAt(user.id).name }}</text>
+          <text class="as">{{ t('你是桌上的{m}', { m: t(mateAt(user.id).name) }) }}</text>
         </view>
         <image class="hero-mate" :src="mateSrc(user.id)" mode="aspectFit" />
       </view>
       <view v-else class="me">
         <view class="col">
-          <text class="disp name">你会是哪一味？</text>
-          <text class="soft">登录领一个酒搭子，坐上桌就用它。</text>
-          <button class="btn login" @click="toLogin">登录</button>
+          <text class="disp name">{{ t('你会是哪一味？') }}</text>
+          <text class="soft">{{ t('登录领一个酒搭子，坐上桌就用它。') }}</text>
+          <button class="btn login" @click="toLogin">{{ t('登录') }}</button>
         </view>
         <image :key="spin" class="hero-mate pop" :src="mateSrc(spin)" mode="aspectFit" />
       </view>
@@ -22,25 +22,25 @@
 
     <view class="tiles">
       <view class="tile" style="background: #ffd400" hover-class="pressed" @click="to('/pages/order/list')">
-        <text class="disp t">我的订单</text>
+        <text class="disp t">{{ t('我的订单') }}</text>
         <image class="t-art" src="/static/art/ticket.svg" mode="aspectFit" />
       </view>
       <view class="tile" style="background: #2f5bff; color: #fff" hover-class="pressed" @click="contact">
-        <text class="disp t">客服售后</text>
+        <text class="disp t">{{ t('客服售后') }}</text>
         <image class="t-art" src="/static/art/chat.svg" mode="aspectFit" />
       </view>
       <view class="tile wide" style="background: #c6f432" hover-class="pressed" @click="toOrganizer">
-        <text class="disp t">{{ isOrganizer ? '组局人工作台' : '在酒吧做营销？' }}</text>
-        <text class="t-p">{{ isOrganizer ? '发局、看名单、查收益' : '来这里发局，不用再找局头' }}</text>
+        <text class="disp t">{{ t(isOrganizer ? '组局人工作台' : '在酒吧做营销？') }}</text>
+        <text class="t-p">{{ t(isOrganizer ? '发局、看名单、查收益' : '来这里发局，不用再找局头') }}</text>
         <image class="t-art" src="/static/art/mate-shaker.svg" mode="aspectFit" />
       </view>
     </view>
 
-    <view v-if="user" class="logout" @click="logout">退出登录</view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
 import { onHide, onShow } from '@dcloudio/uni-app';
 import TopBar from '@/components/TopBar.vue';
@@ -59,16 +59,19 @@ onShow(() => {
   timer = setInterval(() => !user.value && spin.value++, 1400);
 });
 onHide(() => clearInterval(timer));
+const toSettings = () => uni.navigateTo({ url: '/pages/settings/settings' });
 const toLogin = () => uni.navigateTo({ url: '/pages/login/login' });
 const to = (url: string) => requireLogin() && uni.navigateTo({ url });
 const toOrganizer = () => requireLogin() && uni.navigateTo({ url: isOrganizer.value ? '/organizer/home' : '/organizer/apply' });
-const contact = () => uni.showModal({ title: '客服', content: 'TODO：接入客服（小程序 open-type="contact" / 企业微信客服）', showCancel: false });
-const logout = () => userStore.logout();
+const contact = () => uni.showModal({ title: t('客服售后'), content: t('在线客服还在接入。订单有问题，先打开那笔订单，点“申请售后”。'), confirmText: t('知道了'), showCancel: false }); // TODO：接入客服（小程序 open-type="contact" / 企业微信客服）
 </script>
 
 <style lang="scss" scoped>
 .page { min-height: calc(100vh - var(--window-bottom, 0px)); background: $paper; color: $ink; }
 .top { background: $pink; border-radius: 0 0 60rpx 60rpx; overflow: hidden; }
+/* 看得见的圆比手指小，点击区往外扩 */
+.gear { position: relative; width: 76rpx; height: 76rpx; min-width: 40px; min-height: 40px; border-radius: 50%; background: $white; display: flex; align-items: center; justify-content: center; &::after { content: ''; position: absolute; inset: -12rpx; } &:active { transform: scale(.9); } }
+.gear-i { width: 46rpx; height: 46rpx; }
 .me { display: flex; align-items: center; justify-content: space-between; min-height: 400rpx; padding: 0 10rpx 40rpx 40rpx; }
 .col { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .name { font-size: 80rpx; line-height: 1.1; letter-spacing: -2rpx; }
@@ -86,6 +89,5 @@ const logout = () => userStore.logout();
 .t-p { display: block; margin-top: 12rpx; font-size: 28rpx; font-weight: 600; }
 .t-art { position: absolute; right: 10rpx; bottom: -6rpx; width: 236rpx; height: 210rpx; }
 .wide .t-art { width: 230rpx; height: 230rpx; right: 14rpx; bottom: -24rpx; }
-.logout { text-align: center; padding: 20rpx 0 60rpx; font-weight: 700; opacity: .55; }
 @keyframes pop { from { transform: scale(.4) rotate(-20deg); } }
 </style>
