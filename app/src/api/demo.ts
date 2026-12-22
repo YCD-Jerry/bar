@@ -1,4 +1,5 @@
-// 演示版的假数据。只在 VITE_DEMO=1 的构建里生效，正式构建会被摇树去掉。
+// 演示版的假数据。只在 VITE_DEMO=1 的构建里生效，正式构建会被摇树去掉
+// （靠 .env.production 里的空 VITE_DEMO 和下面的 PURE 标记，改动后请确认产物里搜不到“示例酒吧”）。
 // 酒吧都写成"示例酒吧"，不要在这里放真实店名。
 import type { Bar, Order, Party, User } from './types';
 
@@ -17,12 +18,12 @@ const party = (id: number, b: Bar, title: string, joined: number, min: number, m
   seatsLeft: max - joined, startAt: at(days, 22), deadlineAt: at(days, 20), status: joined >= max ? 'full' : 'open', description,
   members: Array.from({ length: joined }, () => ({})),
 });
-const parties: Party[] = [
+const parties: Party[] = /*#__PURE__*/ (() => [
   party(5, bar(1, '示例酒吧 A', '黄浦'), '周末电音局', 4, 6, 10, 0, '含 1 瓶洋酒和果盘，男女不限。'),
   party(6, bar(2, '示例酒吧 B', '静安'), '下班先喝一杯', 7, 6, 8, 0, '精酿畅饮两小时，不劝酒。'),
   party(7, bar(3, '示例酒吧 C', '徐汇'), '生日局求捧场', 3, 8, 12, 1, '寿星请蛋糕，来的都是朋友。'),
   party(8, bar(4, '示例酒吧 D', '长宁'), '骰子高手桌', 8, 6, 8, 2, '会玩吹牛的来，输了不许赖。'),
-];
+])();
 const user: User = { id: 3, nickname: '演示用户', phone: '138****0000', role: 'user', organizer: null } as User;
 const orders: Order[] = [];
 const wait = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120));
