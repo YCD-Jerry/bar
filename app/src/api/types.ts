@@ -23,7 +23,10 @@ export interface Party {
   bar?: Bar;
   title: string;
   tableType: string;
+  /** 客人付的总价 = quote + serviceFee（分） */
   userPrice: number;
+  quote?: number;
+  serviceFee?: number;
   minPeople: number;
   maxPeople: number;
   joinedCount: number;

@@ -17,8 +17,8 @@ for (const f of readdirSync(`${dir}assets`)) {
 }
 
 // 2. 拆成两页：app.html 是 App 本身，index.html 是外壳
-const TITLE = '组局试玩版';
-const html = readFileSync(`${dir}index.html`, 'utf8').replace(/<title>.*?<\/title>/, `<title>${TITLE}</title>\n    <meta name="claude:search" content="酒吧组局 App 试玩版：首页、报名流程、上海酒鬼地图和16 个酒桌小游戏，示例数据">`);
+const TITLE = '局序试玩版';
+const html = readFileSync(`${dir}index.html`, 'utf8').replace(/<title>.*?<\/title>/, `<title>${TITLE}</title>\n    <meta name="claude:search" content="局序，酒吧拼座 App 试玩版：首页、报名流程、上海酒鬼地图和16 个酒桌小游戏，示例数据">`);
 const boot = `<script>
       (function () { // 手机模型传进来的安全区和开孔
         var q = new URLSearchParams(location.search), r = document.documentElement.style;
@@ -72,7 +72,7 @@ const shell = `<style id="shell-css">
         try { hash = old ? old.contentWindow.location.hash : ''; } catch (e) {}
         ph.style.borderRadius = p[6] + 11 + 'px';
         var cut = p[5] === 'none' ? (p[3] > 24 ? CUT.hole : '') : CUT[p[5]];
-        ph.innerHTML = '<iframe title="组局" width="' + p[1] + '" height="' + p[2] + '" style="border-radius:' + p[6] + 'px" src="app.html?top=' + p[3] + '&bottom=' + p[4] + '&cutout=' + p[5] + hash + '"></iframe><div class="sh-over" style="border-radius:' + p[6] + 'px"><div class="sh-bar" style="height:' + (p[5] === 'island' ? 59 : p[3]) + 'px;padding:0 ' + (p[5] === 'none' ? 18 : 34) + 'px;' + (p[3] < 24 ? 'font-size:12px' : '') + '"><span>21:30</span><i class="sh-bat"></i></div>' + (cut ? '<i class="sh-cut" style="' + cut + '"></i>' : '') + (p[4] > 20 ? '<i class="sh-home"></i>' : '') + '</div>';
+        ph.innerHTML = '<iframe title="局序" width="' + p[1] + '" height="' + p[2] + '" style="border-radius:' + p[6] + 'px" src="app.html?top=' + p[3] + '&bottom=' + p[4] + '&cutout=' + p[5] + hash + '"></iframe><div class="sh-over" style="border-radius:' + p[6] + 'px"><div class="sh-bar" style="height:' + (p[5] === 'island' ? 59 : p[3]) + 'px;padding:0 ' + (p[5] === 'none' ? 18 : 34) + 'px;' + (p[3] < 24 ? 'font-size:12px' : '') + '"><span>21:30</span><i class="sh-bat"></i></div>' + (cut ? '<i class="sh-cut" style="' + cut + '"></i>' : '') + (p[4] > 20 ? '<i class="sh-home"></i>' : '') + '</div>';
         [].forEach.call(list.children, function (b, k) { b.className = k === i ? 'on' : ''; b.setAttribute('aria-pressed', k === i); }); size();
       }
       P.forEach(function (p, i) { var b = document.createElement('button'); b.innerHTML = p[0] + '<small>' + p[7] + '</small>'; b.onclick = function () { show(i); }; list.append(b); });

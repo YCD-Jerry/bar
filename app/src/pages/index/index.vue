@@ -5,7 +5,7 @@
       <view class="words">
         <text class="disp h">{{ t('今晚这桌') }}</text>
         <text class="disp h">{{ t('就缺你') }}</text>
-        <text class="sub">{{ t('138 元一位，人没凑齐全额退。') }}</text>
+        <text class="sub">{{ t('价格写明白，人没凑齐全额退。') }}</text>
       </view>
       <!-- 一排酒搭子从桌沿后面探出头，中间空一个位子 -->
       <view class="crew">

@@ -32,6 +32,7 @@ export const api = {
 
   // B 端
   applyOrganizer: (body: { barId: number; realName: string; wechatId?: string }) => http.post('/organizer/apply', body),
+  pricing: () => http.get<{ quote: number; quoteMax: number; serviceFee: number }>('/organizer/pricing'),
   myParties: () => http.get<Party[]>('/organizer/parties'),
   createParty: (body: Record<string, any>) => http.post<Party>('/organizer/parties', body),
   organizerParty: (id: number) => http.get<Party>(`/organizer/parties/${id}`),

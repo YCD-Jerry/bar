@@ -35,6 +35,12 @@ export class OrganizerController {
   }
 
   @Roles(UserRole.ORGANIZER)
+  @Get('pricing')
+  pricing() {
+    return this.parties.pricing();
+  }
+
+  @Roles(UserRole.ORGANIZER)
   @Get('parties')
   mine(@CurrentUser() u: JwtUser) {
     return this.parties.mine(u.sub);

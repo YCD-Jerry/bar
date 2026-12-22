@@ -88,7 +88,7 @@ export class OrdersService {
       throw new BizException(ErrorCode.ORDER_STATE, '订单已失效，请重新报名');
     }
     const params = await this.payments.prepay({
-      orderNo, amount: order.amount, description: `组局-${order.party!.title}`, openid: order.user!.openid, channel,
+      orderNo, amount: order.amount, description: `局序-${order.party!.title}`, openid: order.user!.openid, channel,
     });
     return { provider: this.payments.providerName, params };
   }

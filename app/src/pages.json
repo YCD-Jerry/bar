@@ -45,7 +45,7 @@
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "组局",
+    "navigationBarTitleText": "局序",
     "navigationBarBackgroundColor": "#f4f5f7",
     "backgroundColor": "#f4f5f7",
     "maxWidth": 480,

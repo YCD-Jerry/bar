@@ -2,7 +2,7 @@
   "name": "zuju-admin",
   "version": "0.1.0",
   "private": true,
-  "description": "组局平台 Web 管理后台（Vue3 + Element Plus + ECharts）",
+  "description": "局序 Web 管理后台（Vue3 + Element Plus + ECharts）",
   "type": "module",
   "scripts": {
     "dev": "vite",

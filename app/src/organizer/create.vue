@@ -3,7 +3,7 @@
     <!-- 上半屏就是这张桌子：改人数，座位跟着变 -->
     <view class="top">
       <TopBar :title="t('发新局')" back />
-      <PartyTable class="table" large :joined="0" :max="maxPeople" :min="minPeople" :invite="false" :label="t('坐满 ¥{n}', { n: maxPeople * 100 })" />
+      <PartyTable class="table" large :joined="0" :max="maxPeople" :min="minPeople" :invite="false" :label="t('坐满 ¥{n}', { n: maxPeople * (Number(quote) || 0) })" />
       <text class="sum">{{ breakEven ? t('坐 {n} 位就回本', { n: breakEven }) : t('坐满时你能到手这么多') }}</text>
     </view>
 
@@ -38,6 +38,11 @@
         </view>
       </view>
       <view class="field">
+        <text class="label">{{ t('每人收多少') }}</text>
+        <input class="input" v-model="quote" type="number" :placeholder="t('多少元')" />
+        <text class="hint">{{ priceHint }}</text>
+      </view>
+      <view class="field">
         <text class="label">{{ t('卡座成本') }}</text>
         <input class="input" v-model="cost" type="digit" :placeholder="t('多少元，选填')" />
         <text class="hint">{{ t('只有你自己看得到，用来算回本。') }}</text>
@@ -46,8 +51,7 @@
         <text class="label">{{ t('还有什么要说的') }}</text>
         <textarea class="input area" v-model="form.description" :placeholder="t('酒水套餐、着装要求')" />
       </view>
-      <button class="btn submit" :disabled="!form.title || !date || busy" @click="submit">{{ t('发出去') }}</button>
-      <text class="hint mid">{{ t('客人统一付 138 元一位，你每位到手 100 元。') }}</text>
+      <button class="btn submit" :disabled="!form.title || !date || !priceOk || busy" @click="submit">{{ t('发出去') }}</button>
     </view>
   </view>
 </template>
@@ -56,6 +60,7 @@
 import { t } from '@/utils/i18n';
 import { say } from '@/utils/screen';
 import { computed, reactive, ref } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import PartyTable from '@/components/PartyTable.vue';
 import TopBar from '@/components/TopBar.vue';
@@ -71,7 +76,26 @@ const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-$
 const date = ref('');
 const clock = ref('22:00');
 const busy = ref(false);
-const breakEven = computed(() => Math.ceil(Number(cost.value || 0) / 100));
+// 报价由组局人定，平台服务费另加。先用后端给的默认值，单位都换成元
+const quote = ref('');
+const fee = ref(0);
+const quoteMax = ref(0);
+onLoad(async () => {
+  const x = await api.pricing();
+  fee.value = x.serviceFee / 100;
+  quoteMax.value = x.quoteMax / 100;
+  quote.value ||= String(x.quote / 100);
+});
+const priceOk = computed(() => {
+  const n = Number(quote.value);
+  return Number.isInteger(n) && n >= 1 && n <= quoteMax.value;
+});
+const priceHint = computed(() => {
+  if (!quoteMax.value) return '';
+  if (!priceOk.value) return t('填 1 到 {n} 的整数。', { n: quoteMax.value });
+  return t('平台加 {f} 元服务费，客人一共付 {n} 元。你到手的是报价这部分。', { f: fee.value, n: Number(quote.value) + fee.value });
+});
+const breakEven = computed(() => (priceOk.value ? Math.ceil(Number(cost.value || 0) / Number(quote.value)) : 0));
 
 // 成局人数不能超过上限，调一个会带着另一个走
 function setMin(n: number) {
@@ -88,6 +112,7 @@ async function submit() {
   try {
     const p = await api.createParty({
       ...form,
+      quote: Number(quote.value) * 100,
       tableCost: Math.round(Number(cost.value || 0) * 100),
       minPeople: minPeople.value,
       maxPeople: maxPeople.value,
@@ -115,5 +140,4 @@ async function submit() {
 .n { font-size: 68rpx; line-height: 1; }
 .pick { flex: 1; height: 100rpx; line-height: 100rpx; border-radius: 34rpx; background: $white; text-align: center; font-size: 32rpx; font-weight: 700; & + & { margin-left: 16rpx; } &.on { background: $ink; color: $white; } }
 .submit { margin-top: 56rpx; height: 116rpx; line-height: 116rpx; font-size: 44rpx; }
-.mid { margin-top: 22rpx; text-align: center; }
 </style>

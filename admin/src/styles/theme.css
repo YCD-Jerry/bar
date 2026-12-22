@@ -1,5 +1,5 @@
 /*
- * 组局后台主题。视觉语言见 docs/DESIGN.md，与小程序共用色板、字体和酒搭子插画。
+ * 局序后台主题。视觉语言见 docs/DESIGN.md，与小程序共用色板、字体和酒搭子插画。
  * 字体和插画直接引用 app/src/static，只维护一份。
  */
 @font-face { font-family: 'Zuju'; src: url('../../../app/src/static/h5/zuju-full.woff2') format('woff2'); font-display: swap; }

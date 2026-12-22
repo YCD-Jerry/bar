@@ -103,7 +103,7 @@ describe('退款', () => {
     expect((await row(no)).status).toBe('refunded');
   });
 
-  it('C 端接口不泄露卡座成本、营销到手价和平台分成', async () => {
+  it('C 端接口不泄露卡座成本和结算分账', async () => {
     const { p, token, no } = await paidOrder();
     const bodies = await Promise.all([
       t.http.get('/api/orders').set(auth(token)), t.http.get(`/api/orders/${no}`).set(auth(token)),

@@ -1,5 +1,5 @@
 {
-    "name" : "组局",
+    "name" : "局序",
     "appid" : "",
     "description" : "透明价、有售后的酒吧拼座平台",
     "versionName" : "1.0.0",
@@ -68,7 +68,7 @@
         "usingComponents" : true
     },
     "h5" : {
-        "title" : "组局",
+        "title" : "局序",
         "router" : { "mode" : "hash", "base" : "./" },
         /* H5 使用腾讯地图，需在 https://lbs.qq.com 申请 Key */
         "sdkConfigs" : { "maps" : { "qqmap" : { "key" : "" } } }
