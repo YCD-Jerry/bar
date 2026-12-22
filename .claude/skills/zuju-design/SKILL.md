@@ -7,7 +7,7 @@ description: 组局（酒吧拼座）的定稿视觉设计。新做或修改组�
 
 2026-12-22 定稿。新东西都照这套做，不要另起风格；要改风格本身，先问设计负责人。
 
-代码和插画都在 https://github.com/YCD-Jerry/bar 。不在这个仓库里工作时，先把它克隆下来。如果 `main` 上没有 `docs/DESIGN.md`，说明视觉改版还没合并，切到 `claude/restyle-pages` 分支。下文路径都从仓库根目录算起。
+代码和插画都在 https://github.com/YCD-Jerry/bar 。不在这个仓库里工作时，先把它克隆下来。如果 `main` 上没有 `.claude/skills/zuju-design/`，说明改版还没合并，切到 `claude/project-thread-ytvdb8` 分支。下文的 `references/` 在 `.claude/skills/zuju-design/` 里，其余路径从仓库根目录算起。
 
 `docs/DESIGN.md` 是设计规则的正本。它和本文不一致时，以它为准，并顺手改正本文。
 
