@@ -9,7 +9,7 @@
     "type-check": "vue-tsc --noEmit",
     "test": "node --test tests/*.test.js",
     "build:demo": "uni build --mode demo",
-    "art": "node scripts/gen-art.mjs && bash scripts/gen-tabs.sh",
+    "art": "node scripts/gen-map.mjs && bash scripts/gen-tabs.sh",
     "font": "python3 scripts/gen-font.py",
     "dev:app": "uni -p app",
     "build:app": "uni build -p app"
