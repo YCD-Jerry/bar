@@ -162,12 +162,41 @@ const shikumen = (x) => `<g transform="translate(${x} 0)">${poly('M-76 6V-132H-5
 const parasol = (x, c) => `${stroke(`M${x} 8V-40`, 4, '#fff')}${poly(`M${x - 30} -34Q${x} -66 ${x + 30} -34z`, c)}${rect(x - 16, -8, 32, 6, '#a86c40', 3)}`;
 const xintiandi = `${shikumen(-78)}${shikumen(78)}${stroke('M-160 -118Q-80 -76 0 -112Q80 -76 160 -118', 3, C.ink)}${row(11, (i) => { const x = -140 + i * 28, u = ((((x + 160) % 160) / 160) - 0.5) * 2; return `<circle cx="${x}" cy="${n(-95 - 18 * u * u + 6)}" r="6" fill="${C.yellow}"/>`; })}${parasol(0, C.red)}${parasol(172, '#fff')}`;
 
-/** 武康大楼：像船头一样的尖角，底层骑楼，红砖墙，顶层挑出一圈阳台。 */
+/**
+ * 武康大楼：从淮海中路、武康路口看过去的那个角度。船头很窄、转角是圆的，右边是长长的淮海路一侧，左边武康路一侧短。
+ * 八层分三段：一二层仿石基座带连续券廊，三到七层清水红砖，顶层又是仿石。三层和八层各有一圈通长阳台。
+ */
 const wukang = (() => {
-  const L = (x, y) => `${x} ${y}`; // 船头在 x=70，左墙长，右墙短
-  const left = 'M-150 -6L-150 -118L64 -168L64 10z', right = 'M64 10V-168L128 -132V-2z', prow = 'M52 11V-171Q64 -178 76 -168V9z';
-  const wins = (k, x0, x1, ya, yb, w, h) => row(k, (i) => { const t = i / (k - 1); return rect(n(x0 + (x1 - x0) * t), n(ya + (yb - ya) * t), w, h, '#fff1d6', 2); });
-  return `${poly(left, '#c9633f')}${poly(right, '#a34a2b')}${[0, 1, 2, 3].map((i) => wins(9, -138, 36, -100 + i * 19 + (i > 2 ? 0 : 0), -140 + i * 26, 11, 13)).join('')}${wins(3, 82, 112, -128, -112, 9, 13)}${wins(3, 82, 112, -100, -90, 9, 13)}${wins(3, 82, 112, -72, -64, 9, 13)}${poly('M-156 -112L64 -163V-150L-156 -101z', '#fff1d6')}${poly('M64 -163L134 -126V-115L64 -150z', '#e3c9a0')}${poly('M-150 -34L64 -38V10L-150 -6z', '#fff1d6')}${poly('M64 -38L128 -34V-2L64 10z', '#e3c9a0')}${row(8, (i) => poly(`M${-140 + i * 25} ${n(-7 + i * 1.7)}V${n(-20 - i * 0.6)}a7.500 9 0 0 1 15 0V${n(-6 + i * 1.7)}z`, '#5d2f1f'))}${row(3, (i) => poly(`M${76 + i * 17} ${n(5 - i * 3)}V-18a5.500 8 0 0 1 11 0V${n(3 - i * 3)}z`, '#4a2417'))}${poly(prow, '#d9754f')}${rect(52, -39, 24, 50, '#fff1d6')}${row(4, (i) => rect(59, -140 + i * 26, 11, 14, '#fff1d6', 2))}${poly('M-146 -118L60 -169L70 -186L-120 -140z', '#7b3a24')}${poly('M60 -169L126 -133L112 -148L70 -186z', '#5d2f1f')}`;
+  const STONE = '#f3e4c8', STONE2 = '#d9c39a', BRICK = '#c4673f', BRICK2 = '#a14d2c', GLASS = '#6d3521', PALE = '#fff4de';
+  // 一面墙：u 从船头 0 到远端 1，v 是楼层 0（地面）到 8.6（女儿墙顶）。远端按透视收窄
+  const wall = (x0, x1, near, far) => {
+    const at = (u, v) => { const t = Math.sign(u) * Math.abs(u) ** 0.86, lo = near[0] + (far[0] - near[0]) * t, hi = near[1] + (far[1] - near[1]) * t; return `${n(x0 + (x1 - x0) * t)} ${n(lo + (hi - lo) * (v / 8.6))}`; };
+    return { at, quad: (u0, u1, v0, v1, c) => poly(`M${at(u0, v0)}L${at(u1, v0)}L${at(u1, v1)}L${at(u0, v1)}z`, c) };
+  };
+  const right = wall(-34, 132, [12, -186], [-6, -116]), left = wall(-58, -104, [12, -186], [0, -142]);
+  const face3 = (w, k, stone, brick, line) => {
+    const cell = 1 / k, out = [w.quad(0, 1, 0, 2.3, stone), w.quad(0, 1, 2.3, 7.2, brick), w.quad(0, 1, 7.2, 8.6, stone)];
+    for (let i = 0; i < k; i++) {
+      const a = (i + 0.24) * cell, b = (i + 0.76) * cell, m = (a + b) / 2;
+      out.push(poly(`M${w.at(a, 0)}L${w.at(a, 0.86)}Q${w.at(a, 1.4)} ${w.at(m, 1.42)}Q${w.at(b, 1.4)} ${w.at(b, 0.86)}L${w.at(b, 0)}z`, GLASS)); // 券廊
+      out.push(w.quad(a, b, 1.66, 2.1, GLASS));
+      for (let v = 0; v < 5; v++) {
+        const y = 2.62 + v * 0.93;
+        out.push(w.quad(a, b, y, y + 0.52, PALE));
+        if (v && i % 3 === 1) out.push(w.quad(a - 0.12 * cell, b + 0.12 * cell, y - 0.12, y + 0.14, line)); // 四到七层的小阳台
+      }
+      out.push(poly(`M${w.at(a - 0.1 * cell, 3.17)}L${w.at(b + 0.1 * cell, 3.17)}L${w.at(m, 3.44)}z`, stone)); // 三层窗上的三角山花
+      out.push(w.quad(a, b, 7.62, 8.02, GLASS));
+    }
+    for (const v of [2.24, 7.16]) out.push(w.quad(0, 1.02, v, v + 0.3, PALE), w.quad(0, 1.02, v - 0.09, v, line)); // 两圈通长阳台
+    out.push(w.quad(0, 1.02, 8.36, 8.62, PALE));
+    return out.join('');
+  };
+  // 圆角船头：中间一列窗，横线脚跟着弯
+  const band = (v0, v1, c) => { const y = (v) => 12 - 198 * (v / 8.6); return poly(`M-58 ${n(y(v0))}Q-46 ${n(y(v0) + 7)} -34 ${n(y(v0))}V${n(y(v1))}Q-46 ${n(y(v1) + 7)} -58 ${n(y(v1))}z`, c); };
+  const bow = [band(0, 2.3, '#fbeed6'), band(2.3, 7.2, '#d97a50'), band(7.2, 8.6, '#fbeed6'), poly('M-52 14V-10a6 8 0 0 1 12 0V14z', GLASS),
+    ...[1.62, 2.72, 3.65, 4.58, 5.51, 6.44, 7.58].map((v, i) => rect(-52, n(16 - 198 * ((v + 0.5) / 8.6)), 12, 11, i && i < 6 ? PALE : GLASS)), band(2.24, 2.54, PALE), band(7.16, 7.46, PALE), band(8.36, 8.62, PALE)].join('');
+  return `${face3(left, 4, STONE2, BRICK2, '#b99f72')}${face3(right, 12, STONE, BRICK, STONE2)}${bow}`;
 })();
 
 /** 静安寺：金顶大殿，旁边一座金塔。 */
