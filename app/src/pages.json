@@ -24,10 +24,10 @@
       "root": "minigames",
       "pages": [
         { "path": "grab", "style": { "navigationBarTitleText": "抓手指", "navigationStyle": "custom" } },
-        { "path": "dice", "style": { "navigationBarTitleText": "骰盅", "navigationStyle": "custom" } },
+        { "path": "dice", "style": { "navigationBarTitleText": "骰盅", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
         { "path": "number", "style": { "navigationBarTitleText": "数字炸弹", "navigationStyle": "custom" } },
-        { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationStyle": "custom" } },
-        { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationStyle": "custom" } },
+        { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
+        { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
         { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationStyle": "custom" } },
         { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯", "navigationStyle": "custom" } }
       ]

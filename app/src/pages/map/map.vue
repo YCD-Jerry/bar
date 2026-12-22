@@ -1,109 +1,155 @@
 <template>
-  <!-- 演示版没有地图 Key，先放占位 -->
-  <view v-if="demo" class="soon">
-    <Mate :index="7" :size="340" />
-    <text class="disp soon-h">酒鬼地图画着呢</text>
-    <text class="soon-p">手绘上海地图素材到位后上线。</text>
-  </view>
-  <view v-else class="page">
-    <TopBar title="酒鬼地图" />
-    <scroll-view scroll-x :show-scrollbar="false" class="filters">
-      <text v-for="t in tags" :key="t" class="chip" :class="{ on: tag === t }" @click="pickTag(t)">{{ t || '全部' }}</text>
-    </scroll-view>
-    <view class="stage">
-      <!-- 微信小程序 / APP 原生地图；H5 需在 manifest.json h5.sdkConfigs.maps.qqmap.key 配置腾讯地图 Key -->
-      <map
-        class="map"
-        :latitude="center.lat"
-        :longitude="center.lng"
-        :scale="13"
-        :markers="markers"
-        show-location
-        @markertap="onMarker"
-        @regionchange="onRegion"
-        id="barMap"
-      />
-      <view v-if="selected" class="pop" :style="{ background: selected.openParties ? '#ffd400' : '#ffffff' }" hover-class="pressed" @click="goBar">
-        <view class="col">
-          <text class="disp-dyn name">{{ selected.name }}</text>
-          <text class="soft">{{ selected.district }}，{{ selected.address }}</text>
-          <text class="strong">{{ selected.openParties ? `${selected.openParties} 桌在等人` : '还没人开局' }}，人均 ¥{{ yuan(selected.avgPrice) }}</text>
+  <view class="page">
+    <!-- 地图铺满整个屏幕，状态栏、刘海、灵动岛都压在地图上 -->
+    <PanZoom ref="pan" :w="size.w" :h="size.h" :vw="stage.w" :vh="stage.h" :min="min" :max="2" :eye="eye" @rest="onRest">
+      <image class="paper" src="/static/art/map.svg" />
+        <view
+          v-for="(b, i) in MAP_BARS" :key="b.key" class="shop" :class="{ on: at === i }"
+          :style="{ left: b.x * k + 'px', top: b.y * k + 'px', width: b.w * k + 'px' }" @click="tap(i)"
+        >
+          <image class="shop-i" :src="`/static/art/${b.art}.svg`" :style="{ height: b.w * k * 1.1 + 'px', animationDelay: `-${i * 0.4}s` }" />
+          <text class="disp shop-n">{{ b.name }}</text>
         </view>
-        <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
+    </PanZoom>
+
+    <view class="top"><view class="lid" :style="{ height: screen.top + 'px' }" /><TopBar /><text class="disp h">酒鬼地图</text></view>
+
+    <view class="dock">
+      <view class="tools">
+        <text class="osm">© OpenStreetMap contributors</text>
+        <view class="tool" @click="pan?.step(1.35)"><view class="bar-h" /><view class="bar-v" /></view>
+        <view class="tool" @click="pan?.step(1 / 1.35)"><view class="bar-h" /></view>
       </view>
+      <swiper class="deck" :current="at" previous-margin="14px" next-margin="28px" :duration="320" @change="at = $event.detail.current">
+        <swiper-item v-for="(b, i) in MAP_BARS" :key="b.key">
+          <view class="venue" @click="at = i">
+            <view class="info">
+              <image class="pic" :src="`/static/art/${b.art}.svg`" mode="aspectFit" />
+              <view class="col">
+                <text class="disp name">{{ b.name }}</text>
+                <text class="blurb">{{ b.blurb }}</text>
+                <text class="soft">{{ b.district }}，{{ b.address }}</text>
+                <text v-if="b.openHours" class="soft">{{ b.openHours }}</text>
+              </view>
+            </view>
+            <view class="acts">
+              <button class="btn act" @click.stop="navigate(b)">带我过去</button>
+              <button v-if="live(b)" class="btn-ghost act" @click.stop="goBar(b)">{{ live(b)!.openParties ? `${live(b)!.openParties} 桌在等人` : '看看这家' }}</button>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
-import Mate from '@/components/Mate.vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import { onReady, onShow } from '@dcloudio/uni-app';
+import PanZoom from '@/components/PanZoom.vue';
 import TopBar from '@/components/TopBar.vue';
 import { api } from '@/api';
 import type { Bar } from '@/api/types';
-import { yuan } from '@/utils/format';
+import { MAP_BARS, MAP_STOPS, type MapBar } from '@/utils/drunk-map';
+import { MAP_H, MAP_W } from '@/utils/map-projection';
+import { say, screen } from '@/utils/screen';
 import { track } from '@/utils/track';
 
-const demo = !!import.meta.env.VITE_DEMO;
-// 默认中心：人民广场（GCJ-02）
-const center = ref({ lat: 31.2304, lng: 121.4737 });
+// 一屏横着看 620 个画面单位，最小缩到刚好盖满屏幕
+const k = Math.max(screen.w / 620, screen.h / MAP_H);
+const size = { w: MAP_W * k, h: MAP_H * k };
+const stage = ref({ w: screen.w, h: screen.h });
+const min = computed(() => Math.max(stage.value.w / size.w, stage.value.h / size.h, 0.4));
+/** 能看清的那块地图的中心：上面让出标题，下面让出卡片 */
+const eye = computed(() => ({ x: stage.value.w / 2, y: (screen.top + 60 + stage.value.h - 250) / 2 }));
+const pan = ref<InstanceType<typeof PanZoom>>();
+const look = (b: MapBar, time?: number) => pan.value?.fly(b.x * k, (b.y - b.w * 0.5) * k, undefined, time);
+
 const bars = ref<Bar[]>([]);
-const selected = ref<Bar | null>(null);
-const tags = ['', '清吧', '夜店', 'Livehouse', '精酿', '威士忌'];
-const tag = ref('');
+const live = (b: MapBar) => bars.value.find((x) => x.name === b.name);
+const at = ref(0);
+function tap(i: number) {
+  if (pan.value?.dragged()) return;
+  if (at.value === i) look(MAP_BARS[i]);
+  at.value = i;
+}
 
-const markers = computed(() =>
-  bars.value.map((b) => ({
-    id: b.id,
-    latitude: b.lat,
-    longitude: b.lng,
-    title: b.name,
-    ...(b.openParties
-      ? { iconPath: '/static/map/pin-on.png', width: 48, height: 60 }
-      : { iconPath: '/static/map/pin.png', width: 30, height: 38 }),
-    callout: { content: b.openParties ? `${b.name}，${b.openParties} 桌在等人` : b.name, display: 'BYCLICK', padding: 8, borderRadius: 14 },
-  })),
-);
+// 拖到哪一带，就从岛里报一声站
+let stop = '复兴公园';
+let rest: ReturnType<typeof setTimeout> | undefined;
+function onRest() {
+  clearTimeout(rest);
+  rest = setTimeout(() => {
+    const c = { x: pan.value!.center().x / k, y: pan.value!.center().y / k };
+    const far = (p: { x: number; y: number }) => Math.hypot(p.x - c.x, p.y - c.y);
+    const near = MAP_STOPS.reduce((a, b) => (far(a) < far(b) ? a : b));
+    if (near.name === stop || far(near) > 260) return;
+    stop = near.name;
+    const shops = MAP_BARS.filter((b) => far(b) < 330).length;
+    say(`${near.name}到了`, { note: shops ? `附近有 ${shops} 家能去` : '附近还没标店', art: 'mate-beer', ms: 1800 });
+  }, 500);
+}
 
-async function load() {
-  bars.value = await api.barMap(tag.value ? { tag: tag.value } : {});
-}
-function pickTag(t: string) {
-  tag.value = t;
-  selected.value = null;
-  load();
-}
-function onMarker(e: any) {
-  selected.value = bars.value.find((b) => b.id === e.detail.markerId) ?? null;
-  track('map_marker_tap', { barId: e.detail.markerId });
-}
-function onRegion() {
-  // TODO: 点位多了以后，按视野范围（minLat/maxLat/minLng/maxLng）分批加载
-}
-const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${selected.value!.id}` });
+watch(at, (i) => {
+  look(MAP_BARS[i]);
+  track('map_marker_tap', { bar: MAP_BARS[i].key });
+});
+onReady(() => {
+  uni.createSelectorQuery().select('.page').boundingClientRect((r: any) => {
+    stage.value = { w: r.width, h: r.height };
+    nextTick(() => pan.value?.fly((MAP_BARS[0].x + 70) * k, (MAP_BARS[0].y - 170) * k, 1, 0));
+  }).exec();
+});
 
-onShow(() => {
-  if (demo) return;
-  load();
-  uni.getLocation({ type: 'gcj02', success: (r) => (center.value = { lat: r.latitude, lng: r.longitude }) });
+const goBar = (b: MapBar) => uni.navigateTo({ url: `/pages/bar/detail?id=${live(b)!.id}` });
+const copyAddress = (b: MapBar) =>
+  uni.setClipboardData({ data: `上海市${b.district}区${b.address}`, showToast: false, success: () => say('地址复制好了', { note: '贴到地图或者打车软件里', art: b.art }) });
+function navigate(b: MapBar) {
+  // #ifdef H5
+  // 有的内嵌页面不许弹新窗口，打不开就复制地址
+  if (!window.open(`https://uri.amap.com/search?keyword=${encodeURIComponent(b.name)}&city=310000`)) copyAddress(b);
+  // #endif
+  // #ifndef H5
+  // 后台录过坐标就直接导航；没录过时复制地址，不拿公开数据里的坐标去导航
+  const known = live(b);
+  if (known) uni.openLocation({ latitude: Number(known.lat), longitude: Number(known.lng), name: b.name, address: b.address });
+  else copyAddress(b);
+  // #endif
+}
+
+onShow(async () => {
+  bars.value = await api.barMap().catch(() => []);
 });
 </script>
 
 <style lang="scss" scoped>
-.soon { min-height: calc(100vh - var(--window-bottom, 0px)); box-sizing: border-box; padding-bottom: 60rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; background: $teal; color: $ink; }
-.soon-h { font-size: 72rpx; margin-top: 24rpx; }
-.soon-p { margin-top: 10rpx; font-size: 30rpx; font-weight: 600; }
-.page { height: calc(100vh - var(--window-bottom, 0px)); display: flex; flex-direction: column; background: $teal; color: $ink; }
-.filters { flex: none; width: 100%; box-sizing: border-box; white-space: nowrap; padding: 8rpx 0 26rpx 28rpx; }
-.chip { display: inline-block; padding: 14rpx 32rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; font-size: 28rpx; font-weight: 700; &.on { background: $ink; color: $white; } }
-.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 52rpx 52rpx 0 0; background: $line; }
-.map { width: 100%; height: 100%; }
-.pop { position: absolute; left: 24rpx; right: 24rpx; bottom: 24rpx; display: flex; align-items: center; padding: 34rpx; border-radius: 44rpx; box-shadow: 0 12rpx 40rpx rgba(17, 17, 20, .16); transition: transform .15s; }
-.pressed { transform: scale(.975); }
+.page { position: relative; height: calc(100vh - var(--window-bottom, 0px)); overflow: hidden; background: #3fd9c4; color: $ink; }
+.paper { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.shop { position: absolute; transform: translate(-50%, -100%); }
+.shop-i { display: block; width: 100%; transform-origin: 50% 94%; animation: tipsy 2.600s ease-in-out infinite alternate; }
+.shop-n { position: absolute; left: 50%; top: 98%; transform: translateX(-50%); padding: 5px 11px; border-radius: 999px; background: $ink; color: $white; font-size: 14px; line-height: 1; white-space: nowrap; }
+.on { z-index: 2; .shop-i { animation: hop .5s cubic-bezier(.2, 1.7, .4, 1); } .shop-n { background: $yellow; color: $ink; } }
+.top { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
+/* 状态栏后面垫一层底色，时间和电量压在路网上也看得清 */
+.lid { position: absolute; left: 0; right: 0; top: 0; background: #3fd9c4; opacity: .82; }
+.h { display: inline-block; margin-left: 28rpx; padding: 16rpx 30rpx; border-radius: 999rpx; background: $white; font-size: 46rpx; line-height: 1; }
+
+.dock { position: absolute; left: 0; right: 0; bottom: 14px; }
+.tools { display: flex; align-items: flex-end; padding: 0 16px 10px; pointer-events: none; }
+.osm { flex: none; margin-right: auto; padding: 3px 8px; border-radius: 99px; background: $white; font-size: 10px; font-weight: 600; line-height: 1.2; }
+.tool { position: relative; width: 44px; height: 44px; margin-left: 8px; border-radius: 50%; background: $white; pointer-events: auto; transition: transform .15s; &:active { transform: scale(.9); } }
+.bar-h, .bar-v { position: absolute; left: 13px; top: 20px; width: 18px; height: 4px; border-radius: 2px; background: $ink; }
+.bar-v { transform: rotate(90deg); }
+.deck { height: 176px; }
+.venue { box-sizing: border-box; height: 176px; margin-right: 10px; padding: 14px 16px 14px 12px; border-radius: 28px; background: $white; display: flex; flex-direction: column; justify-content: space-between; }
+.info { display: flex; align-items: center; min-height: 0; }
+.pic { flex: none; width: 76px; height: 84px; margin-right: 12px; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.name { font-size: 48rpx; line-height: 1.15; }
-.soft { margin-top: 8rpx; font-size: 26rpx; font-weight: 600; opacity: .7; }
-.strong { margin-top: 8rpx; font-size: 30rpx; font-weight: 800; }
-.go { flex: none; width: 36rpx; height: 36rpx; margin-left: 20rpx; }
+.name { font-size: 25px; line-height: 1.1; white-space: nowrap; }
+.blurb { margin-top: 3px; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.soft { margin-top: 2px; font-size: 12px; font-weight: 600; line-height: 1.35; opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts { display: flex; }
+.act { flex: 1; margin: 0; height: 42px; line-height: 42px; padding: 0; font-size: 17px; & + & { margin-left: 8px; } }
+@keyframes tipsy { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes hop { 0% { transform: scale(1.12, .84); } 50% { transform: translateY(-8%) scale(.95, 1.08); } 100% { transform: none; } }
 </style>

@@ -61,6 +61,7 @@ for (const name of readdirSync(SRC, { recursive: true })) {
   const text = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g, '');
 
   const emoji = new Set(text.match(/\p{Extended_Pictographic}/gu));
+  emoji.delete('©'); // 地图数据署名要用
   if (emoji.size) problems.push(`${where}：有 emoji ${[...emoji].join(' ')}，换成 static/art 里的插画或图标`);
 
   const missing = new Set([...text].filter((c) => c.codePointAt(0) > 0x7f && !have.has(c.codePointAt(0)) && !KNOWN_MISSING.has(c) && !emoji.has(c)));

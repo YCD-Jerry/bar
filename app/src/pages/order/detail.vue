@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import { say as tell } from '@/utils/screen';
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
@@ -77,7 +78,7 @@ const goParty = () => uni.navigateTo({ url: `/pages/party/detail?id=${o.value!.p
 const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${o.value!.party!.barId}` });
 
 async function pay() {
-  await payOrder(no).catch(() => uni.showToast({ title: '支付未完成', icon: 'none' }));
+  await payOrder(no).catch(() => tell('还没付成', { note: '座位给你留 15 分钟', art: 'mate-peanut' }));
   load();
 }
 function cancel() {
@@ -100,7 +101,7 @@ function afterSale() {
     success: async (r: { confirm: boolean; content?: string }) => {
       if (!r.confirm || !r.content) return;
       await api.afterSale({ orderNo: no, category: 'other', content: r.content });
-      uni.showToast({ title: '已提交，客服将尽快处理', icon: 'none' });
+      tell('收到了', { note: '客服会尽快找你', art: 'mate-mint' });
     },
   } as any);
 }

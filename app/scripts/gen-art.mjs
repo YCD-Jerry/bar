@@ -136,23 +136,10 @@ const I = {
   clock: '<path fill-rule="evenodd" d="M24 3a21 21 0 1 1 0 42a21 21 0 0 1 0 -42zm-3 9v13.500l9 6.500l3.500 -4.800l-6.500 -4.700v-10.500z"/>',
   sofa: '<path d="M10 8h28a5 5 0 0 1 5 5v5a7 7 0 0 0 -7 7v3h-24v-3a7 7 0 0 0 -7 -7v-5a5 5 0 0 1 5 -5zM5 21a4 4 0 0 1 4 4v7h30v-7a4 4 0 0 1 8 0v10a5 5 0 0 1 -5 5v3h-6v-3h-24v3h-6v-3a5 5 0 0 1 -5 -5v-10a4 4 0 0 1 4 -4z"/>',
   back: '<path d="M30 8L14 24l16 16" fill="none" stroke="#111114" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+  x: '<path d="M10 10l28 28M38 10l-28 28" fill="none" stroke="#111114" stroke-width="8" stroke-linecap="round"/>',
   go: '<path d="M18 8l16 16l-16 16" fill="none" stroke="#111114" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 for (const [k, v] of Object.entries(I)) icon(k, v);
-// 地图点位：有局的店是扎啤，没局的是小白点。同样由 gen-tabs.sh 转成 static/map/*.png。
-const drop = (fill) => `<path d="M100 246c-22 -30 -90 -66 -90 -144a90 90 0 0 1 180 0c0 78 -68 114 -90 144z" fill="${fill}"/>`;
-writeFileSync(`${OUT}p-pin-on.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="96" height="120">${drop(C.ink)}<circle cx="100" cy="102" r="76" fill="${C.yellow}"/>${at(34, 34, 0.68, M.beer({ mood: 'laugh', blink: false }))}</svg>`);
-writeFileSync(`${OUT}p-pin.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="96" height="120">${drop(C.ink)}<circle cx="100" cy="102" r="38" fill="#fff"/></svg>`);
 
-// tabBar 图标：未选中灰、选中墨黑带一块颜色。小程序只收 PNG，由 gen-tabs.sh 转成 static/tab/*.png。
-const T = {
-  party: (a, b) => `<ellipse cx="24" cy="27" rx="15" ry="11" fill="${a}"/><circle cx="24" cy="8" r="6" fill="${b}"/><circle cx="7" cy="17" r="5.500" fill="${a}"/><circle cx="41" cy="17" r="5.500" fill="${a}"/><circle cx="12" cy="41" r="5.500" fill="${a}"/><circle cx="36" cy="41" r="5.500" fill="${a}"/>`,
-  map: (a, b) => `<path d="M24 2a18 18 0 0 1 18 18c0 12 -12 19 -18 26c-6 -7 -18 -14 -18 -26a18 18 0 0 1 18 -18z" fill="${a}"/><circle cx="24" cy="20" r="8" fill="${b}"/>`,
-  game: (a, b) => `<rect x="4" y="4" width="40" height="40" rx="12" fill="${a}"/><circle cx="16" cy="18" r="4.500" fill="${b}"/><circle cx="32" cy="18" r="4.500" fill="${b}"/><path d="M15 30q9 8 18 0" fill="none" stroke="${b}" stroke-width="4" stroke-linecap="round"/>`,
-  mine: (a, b) => `<circle cx="24" cy="14" r="11" fill="${b === '#fff' ? a : b}"/><path d="M4 46a20 18 0 0 1 40 0z" fill="${a}"/>`,
-};
-const on = { party: C.red, map: C.yellow, game: C.lime, mine: C.pink };
-for (const [k, f] of Object.entries(T)) {
-  writeFileSync(`${OUT}t-${k}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 60 60" width="81" height="81">${f('#b4b5bf', k === 'party' ? '#b4b5bf' : '#fff')}</svg>`);
-  writeFileSync(`${OUT}t-${k}-on.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 60 60" width="81" height="81">${f(C.ink, on[k])}</svg>`);
-}
+// 酒鬼地图的画在 gen-map.mjs，共用这里的画法
+export { face, solid, el, path, gloss, save, at, burst, cupPath, M };

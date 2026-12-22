@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import { say } from '@/utils/screen';
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
@@ -70,9 +71,9 @@ async function join() {
     const order = await api.createOrder(id);
     try {
       await payOrder(order.orderNo);
-      uni.showToast({ title: '报名成功' });
+      say('你坐上这桌了', { note: `${when(p.value!.startAt)} 见` });
     } catch {
-      uni.showToast({ title: '未完成支付，座位保留 15 分钟', icon: 'none' });
+      say('还没付成', { note: '座位给你留 15 分钟', art: 'mate-peanut' });
     }
     uni.navigateTo({ url: `/pages/order/detail?no=${order.orderNo}` });
   } finally {

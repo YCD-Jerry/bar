@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import { say } from '@/utils/screen';
 import { computed, reactive, ref } from 'vue';
 import { api } from '@/api';
 import PartyTable from '@/components/PartyTable.vue';
@@ -91,7 +92,7 @@ async function submit() {
       maxPeople: maxPeople.value,
       startAt: new Date(`${date.value}T${clock.value}:00+08:00`).toISOString(),
     });
-    uni.showToast({ title: '已发布' });
+    say('局发出去了', { note: '等人来坐满这一桌' });
     uni.redirectTo({ url: `/organizer/detail?id=${p.id}` });
   } finally {
     busy.value = false;

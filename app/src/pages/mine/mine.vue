@@ -1,7 +1,7 @@
 <template>
   <view class="page">
     <view class="top">
-      <TopBar />
+      <TopBar peek="mint" />
       <view v-if="user" class="me">
         <view class="col">
           <text class="disp-dyn name">{{ user.nickname }}</text>

@@ -1,3 +1,4 @@
+import { say } from '@/utils/screen';
 import { demoRequest } from './demo';
 
 /**
@@ -39,11 +40,11 @@ export function request<T = any>(method: Method, url: string, data?: Record<stri
         }
         if (body && body.code === 0) return resolve(body.data);
         const err = new ApiError(body?.code ?? res.statusCode, body?.message ?? '请求失败');
-        if (!opts.silent) uni.showToast({ title: err.message, icon: 'none' });
+        if (!opts.silent) say(err.message, { art: 'mate-peanut' });
         reject(err);
       },
       fail: (e) => {
-        if (!opts.silent) uni.showToast({ title: '网络异常', icon: 'none' });
+        if (!opts.silent) say('网断了', { note: '换个有信号的地方再试', art: 'mate-peanut' });
         reject(new ApiError(-1, e.errMsg));
       },
     });

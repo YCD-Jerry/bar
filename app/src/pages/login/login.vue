@@ -26,6 +26,7 @@
 </template>
 
 <script setup lang="ts">
+import { say } from '@/utils/screen';
 import { onUnmounted, ref } from 'vue';
 import { api } from '@/api';
 import TopBar from '@/components/TopBar.vue';
@@ -39,7 +40,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 onUnmounted(() => clearInterval(timer));
 
 const done = () => {
-  uni.showToast({ title: '登录成功' });
+  say('坐下了', { note: '挑一桌，今晚就去' });
   setTimeout(() => uni.navigateBack({ fail: () => uni.switchTab({ url: '/pages/mine/mine' }) }), 400);
 };
 
@@ -49,7 +50,7 @@ async function wx() {
 }
 async function send() {
   if (cd.value > 0) return;
-  if (phone.value.length !== 11) return uni.showToast({ title: '请输入手机号', icon: 'none' });
+  if (phone.value.length !== 11) return say('手机号还没填对', { note: '要 11 位', art: 'mate-lemon' });
   const r = await api.sendSms(phone.value);
   if (r.devCode) code.value = r.devCode; // 开发环境自动填入
   cd.value = 60;

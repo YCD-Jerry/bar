@@ -1,6 +1,6 @@
 <template>
   <view class="hall">
-    <TopBar />
+    <TopBar peek="cherry" />
     <view class="head">
       <text class="disp title">玩一把</text>
       <image class="d1" src="/static/art/mate-ice.svg" mode="aspectFit" />

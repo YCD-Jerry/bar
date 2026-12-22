@@ -93,6 +93,10 @@ function setMax(m: number) {
 .pad { display: flex; flex-wrap: wrap; justify-content: space-between; width: 670rpx; margin-top: 14rpx; }
 .entry { width: 100%; height: 116rpx; line-height: 116rpx; margin-bottom: 14rpx; font-size: 84rpx; &.idle { font-size: 48rpx; opacity: .4; } &.bad { opacity: .4; } }
 .key { width: 214rpx; height: 104rpx; margin-bottom: 14rpx; border-radius: 36rpx; background: #fff; color: #111114; display: flex; align-items: center; justify-content: center; font-size: 58rpx; transition: transform .1s; &.small { font-size: 42rpx; } &.ok { background: #111114; color: #fff; font-size: 48rpx; } }
+.short .bomb { width: 210rpx; height: 190rpx; margin-top: -40rpx; }
+.short .num { font-size: 120rpx; }
+.short .entry { height: 84rpx; line-height: 84rpx; margin-bottom: 8rpx; font-size: 68rpx; &.idle { font-size: 44rpx; } }
+.short .key { height: 88rpx; margin-bottom: 10rpx; }
 </style>
 
 <style lang="scss">
