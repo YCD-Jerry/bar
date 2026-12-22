@@ -1,6 +1,12 @@
 // 英文题库。不是中文题库的翻译：口令、词对和题目都换成英文里好玩、在上海也说得通的。
 // 导出的名字和 content.js 一一对应，content-pick.js 按当前语言选一份。
 
+import { flags } from './quiz-bank.js';
+
+export * from './party.en.js';
+export { EMOJI_EN as EMOJI_BANK } from './quiz-bank.js';
+export const FLAG_BANK = flags(2);
+
 /** 抓手指：假口令要和真口令长得像、听着像，才骗得到人。 */
 export const GRAB_SETS = [
   { trigger: 'Cheers', decoys: ['Chairs', 'Cheese', 'Cherry', 'Cheeks', 'Cheer'] },
@@ -139,6 +145,52 @@ export const RULES = {
     'Every beer is a point. Misses cost nothing.',
     'Log in and your score goes on the leaderboard.',
   ],
+  likely: [
+    'Flip a card and read it out: "Who\'s most likely to..."',
+    'Tap "3, 2, 1, point". On zero, everyone points at someone. No take-backs.',
+    'Most fingers drinks. If it\'s a tie, you all drink.',
+  ],
+  dare: [
+    'Take turns. Read your card, then do it or drink.',
+    'If you do it, you\'re safe and the next player\'s stake goes up by a sip, three at most.',
+    'If you chicken out, you drink the stake and it drops back to one.',
+    'Not okay with a card? Swap it. That doesn\'t count as chickening out.',
+  ],
+  garden: [
+    'Clap along with the beat on screen. Everyone gets four beats.',
+    'On your turn, name one thing that fits the category before your four beats are up.',
+    'No repeats, no freezing. It keeps getting faster.',
+    'When someone slips, tap "Busted". They take a sip.',
+  ],
+  riddle: [
+    'One person reads, everyone else shouts out answers.',
+    'First to get it picks who drinks. If your answer beats the one on the card, it counts.',
+    'Nobody got it? Show the answer, and the whole table drinks.',
+  ],
+  emoji: [
+    'A few emoji, one saying.',
+    'Whoever\'s holding the phone has ten seconds to pick. Get it right and pass it on.',
+    'Wrong or too slow? Take a sip.',
+  ],
+  flag: [
+    'You get a flag, four countries and ten seconds.',
+    'Get it right and pass the phone on. Wrong or too slow? Take a sip.',
+    'The options are usually from the same continent, so look twice.',
+  ],
+  boss: [
+    'Pair up and play rock paper scissors. The winner is the boss for this card. The loser follows.',
+    'Do what the card says, then play again for the next one.',
+    'Skip any card you don\'t like. No reason needed, and no penalty.',
+    'If either of you says stop, you stop. Tap "Stop" to end the game.',
+  ],
+  wheel: [
+    'The wheel picks the penalty. Tap to spin and do whatever it lands on.',
+    'The bottle picks the person. Lay the phone flat in the middle of the table and see who it points at.',
+  ],
+  sign: [
+    'Type something or pick a line, then hold it up.',
+    'Turn your phone sideways and the words fill the screen. Tap anywhere to put it down.',
+  ],
 };
 
 const low = (s) => String(s).toLowerCase();
@@ -171,4 +223,22 @@ export const EN_UI = {
   // 手速干杯
   杯: 'beers', 秒: 'sec', 快点它: 'Tap the beer', 开始: 'Start', 排行榜: 'Leaderboard', 酒友: 'Guest', '还没人上榜，第一名空着呢。': 'Nobody yet. First place is wide open.', '{n} 杯': (v) => `${v.n} ${v.n === 1 ? 'beer' : 'beers'}`,
   '这手速，今晚你开酒': "Hands like that? You're opening the bottles tonight.", '再来一把，能更快': "Go again. You've got more in you.",
+  // 谁最有可能
+  '谁最有可能……': "Who's most likely to...", '倒数完，一起指': 'Everyone points on zero', 换一条: 'Next one', '三二一，指': '3, 2, 1, point', 指: 'Point!', 被指得最多的人喝一口: 'Most fingers takes a sip', 票数一样就一起喝: "Tied? You're all drinking.",
+  // 敢不敢
+  '敢不敢……': 'I dare you to...', '现在的赌注：{n} 口': (v) => `On the line: ${v.n} ${v.n === 1 ? 'sip' : 'sips'}`, 换一张: 'Swap it', 认罚: 'Chicken out', 做到了: 'Did it', 认罚了: 'Chicken!', '喝 {n} 口': (v) => `Take ${v.n} ${v.n === 1 ? 'sip' : 'sips'}`, 赌注重新从一口开始: 'Back to one sip',
+  // 逛三园
+  '周末逛三园，逛什么园？': 'Pick up the beat. The category is', '四拍一个人，跟着节拍说。': 'Four beats each. Stay on it.', '第 {n} 个': 'Turn {n}', 换个园: 'New category', 开逛: 'Start', 卡住了: 'Busted', '一共说了 {n} 个': (v) => `You made it to ${v.n}`, 卡住的人喝一口: 'Whoever slipped takes a sip',
+  // 脑筋急转弯
+  看答案: 'Show answer', 下一题: 'Next', '答对的人，指定一个人喝': 'Got it first? Pick who drinks.', 先喊出来的算: 'First to shout it wins',
+  // 四选一
+  '十秒，四选一': 'Ten seconds, four options', '下一位拿好手机，再点开始。': 'Hand over the phone, then hit start.', 连对: 'Streak', '对了，传给下一位': 'Right! Pass it on', 选一个: 'Pick one', 时间到: "Time's up", 答错了: 'Nope', '答案是：{a}': 'Answer: {a}', 这口归你: 'This sip is yours', '连对停在 {n} 题': (v) => `Streak ended at ${v.n}`, '这是哪个国家？': 'Which country is this?', '说的是哪个词？': "What's the saying?",
+  // 听我的
+  成人向: 'Adults only', '这个游戏有点暧昧': 'This one gets flirty', '牌上会有牵手、对视、耳语这类亲近的动作。两个人都满 18 岁、都愿意，再开始。': 'Expect hand-holding, long looks and whispers. Only play if you are both 18 or over and both up for it.',
+  '哪张都能跳过，不用喝。任何一方喊停，马上停。': 'Skip any card, no penalty. If either of you says stop, you stop.', '我们都满 18 岁，都愿意': "We're both 18+ and in", 不玩了: 'Not for me',
+  '猜拳赢的人说了算': "Win rock paper scissors, you're the boss", '满 18 岁 · 都愿意 · 喊停就停': '18+ · Both willing · Stop means stop', 跳过: 'Skip', 下一张: 'Next card', 这局到这儿: "That's it for this one", 歇一会儿再说: 'Take a breather',
+  // 大转盘
+  转惩罚: 'Penalty', 转瓶子: 'Bottle', 转: 'Spin', 转着呢: 'Spinning...', '停在哪格，就做哪格': 'Do whatever it lands on', '手机平放在桌子中间，瓶口指着谁就是谁': "Lay the phone flat in the middle. If it points at you, it's you.", 瓶口对着的那位: 'Whoever it points at', 就是你: "It's you",
+  // 举牌
+  写点什么: 'Type something', 举起来: 'Hold it up', '点一下放下': 'Tap to put it down', 换个颜色: 'Change color',
 };

@@ -122,6 +122,56 @@ save('game-spy', 240, 240, `${at(4, 30, 0.56, M.orange({ look: [4, 0], mood: 'fl
 
 save('game-cheers', 240, 240, `${burst(120, 48, 18, 46, 8, C.yellow)}${at(-4, 66, 0.72, `<g transform="translate(200 0) scale(-1 1)">${M.beer({ mood: 'laugh' })}</g>`, 14)}${at(100, 66, 0.72, M.beer({ mood: 'grin' }), -14)}<g fill="#fff"><circle cx="76" cy="26" r="9"/><circle cx="170" cy="20" r="12"/><circle cx="52" cy="58" r="6"/></g>`);
 
+// ---------------------------------------------------------------- 第二批游戏
+/** 朝下指的手：食指上有脸。原点在 200×200 的角色框里，指尖在最下面。 */
+const pointer = (skin, shade, nail, sleeve, f) => `<rect x="40" y="-70" width="120" height="74" rx="20" fill="${sleeve}"/>${cap(108, 24, 34, 70, shade, 0)}${cap(80, 28, 34, 78, shade, 0)}${solid(path('M44 -6h112v40a34 34 0 0 1 -34 34h-10v-4h-6v98a28 28 0 0 1 -56 0z'), skin, shade, -8, 0)}<path d="M62 156a16 13 0 0 0 32 0v-8h-32z" fill="${nail}"/>${face(78, 66, { s: 0.8, gap: 32, ...f })}`;
+const P = [['#ffd9b8', '#f5b98c', C.red, C.purple, { mood: 'smirk', look: [2, 3] }], ['#c98a5b', '#a86c40', C.yellow, C.lime, { mood: 'laugh', look: [0, 3] }], ['#f2bd92', '#dd9a68', C.blue, C.pink, { mood: 'wow', look: [-2, 3] }]];
+P.forEach((a, i) => save(`point-${'abc'[i]}`, 130, 270, at(-35, 76, 1, pointer(...a))));
+save('game-likely', 240, 240, `${at(4, 84, 0.62, pointer(...P[0]), -15)}${at(110, 84, 0.62, pointer(...P[2]), 15)}${at(54, 96, 0.68, pointer(...P[1]))}`);
+
+/** 一口闷小杯：赌注用它来数。 */
+const shot = (f, liquid = C.yellow, shade = '#f5a800') => `<path d="M34 22h132l-18 146a18 18 0 0 1 -18 16h-60a18 18 0 0 1 -18 -16z" fill="#fff"/>${solid(path('M46 62h108l-12 98a10 10 0 0 1 -10 9h-64a10 10 0 0 1 -10 -9z'), liquid, shade, -10, 0)}${gloss(66, 40, -80, 12, 5)}${face(100, 104, f)}`;
+save('shot', 200, 200, shot({ mood: 'smile' }));
+save('shot-sweat', 200, 200, `${shot({ mood: 'wave', look: [0, -3] }, C.red, '#c9280c')}<path d="M176 40q16 22 0 32q-16 -10 0 -32z" fill="#5cc8ff"/>`);
+const flame = (f) => `${solid(path('M104 8c10 34 58 54 58 112a62 62 0 0 1 -124 2c0 -32 18 -44 24 -72c12 6 18 16 20 28c14 -18 22 -40 22 -70z'), C.red, '#c9280c', -8, 0)}<path d="M100 92c6 18 32 28 32 56a32 32 0 0 1 -64 0c0 -26 26 -36 32 -56z" fill="${C.yellow}"/>${face(100, 140, { s: 0.86, gap: 38, ...f })}`;
+save('flame', 200, 200, flame({ mood: 'smirk' }));
+save('game-dare', 240, 240, `${at(94, 96, 0.72, shot({ mood: 'wave', look: [-3, -3] }, C.pink, '#d92459'), 10)}${at(-14, 24, 1, flame({ mood: 'grin', look: [4, 1] }), -8)}`);
+
+/** 会打拍子的盆栽。 */
+const plant = (f, up = 0) => `<path d="M100 120V${60 - up}" stroke="#0b7a45" stroke-width="11" stroke-linecap="round"/><path d="M100 96q-52 6 -62 -34q48 -8 62 34z" fill="#0f8a50"/><path d="M100 86q52 2 60 -38q-46 -6 -60 38z" fill="#0f8a50"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="100" cy="${14 - up}" rx="17" ry="22" transform="rotate(${a} 100 ${38 - up})" fill="${C.pink}"/>`).join('')}<circle cx="100" cy="${38 - up}" r="15" fill="${C.yellow}"/>${solid(path('M44 112h112l-12 74a14 14 0 0 1 -14 12h-60a14 14 0 0 1 -14 -12z'), '#ff8a4c', '#e0601f', -10, 0)}<rect x="34" y="104" width="132" height="26" rx="13" fill="#ffae7d"/>${face(100, 150, { s: 0.86, ...f })}`;
+save('plant', 200, 210, at(0, 12, 1, plant({ mood: 'laugh' })));
+const note = (x, y, s, fill) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}"><ellipse cx="14" cy="60" rx="16" ry="12" transform="rotate(-20 14 60)"/><path d="M22 58V4l30 -8v18l-20 5v39z"/></g>`;
+save('game-garden', 240, 240, `${note(18, 50, 0.9, '#fff')}${note(188, 86, 0.8, C.ink)}${at(22, 32, 1.02, plant({ mood: 'laugh' }), 5)}`);
+
+/** 灯泡：没想出来时是灰的，看答案时亮。 */
+const bulb = (on) => `${on ? burst(100, 82, 84, 98, 12, '#fff6b8') : ''}<rect x="74" y="142" width="52" height="42" rx="12" fill="${C.ink}"/><path d="M76 158h48M78 172h44" stroke="#fff" stroke-width="5" opacity=".5"/>${solid(path('M100 14a66 66 0 0 1 38 120q-8 6 -8 16h-60q0 -10 -8 -16a66 66 0 0 1 38 -120z'), on ? C.yellow : '#fff', on ? '#f5a800' : '#ffc9de', -12, -6)}${gloss(66, 48)}${face(100, 84, on ? { mood: 'laugh' } : { mood: 'flat', look: [3, -4] })}`;
+save('bulb-off', 220, 220, at(10, 22, 1, bulb(false)));
+save('bulb-on', 220, 220, at(10, 22, 1, bulb(true)));
+save('game-riddle', 240, 240, `${at(14, 24, 1.06, bulb(true), 9)}<g fill="none" stroke="${C.ink}" stroke-width="13" stroke-linecap="round"><path d="M22 74q-2 -30 24 -30t20 26q-2 14 -20 20v12"/></g><circle cx="46" cy="122" r="8.500" fill="${C.ink}"/>`);
+
+const bubble = (x, y, s, fill, f, tail = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M${50 + tail * 20} 88l${tail * 34} 40l${tail * -2} -52z" fill="${fill}"/><circle cx="60" cy="56" r="54" fill="${fill}"/>${face(60, 48, { s: 1.1, gap: 40, ...f })}</g>`;
+save('game-emoji', 240, 240, `${bubble(112, 18, 0.92, C.pink, { mood: 'wow' })}${bubble(10, 46, 0.98, '#fff', { mood: 'laugh' })}${bubble(98, 112, 1, C.purple, { mood: 'tongue' })}`);
+
+save('game-flag', 240, 240, `<rect x="40" y="22" width="13" height="212" rx="6.500" fill="${C.ink}"/><circle cx="46.500" cy="22" r="13" fill="${C.yellow}"/>${solid(path('M53 40q44 -22 84 0t84 0v112q-44 22 -84 0t-84 0z'), '#fff', '#c9d4ff', 0, -10, `<path d="M53 40q44 -22 84 0t84 0v34q-44 22 -84 0t-84 0z" fill="${C.pink}"/>`)}${face(138, 104, { s: 1.15, mood: 'grin' })}`);
+
+/** 皇冠樱桃：说了算的那位。 */
+const crown = `<path d="M44 74l-10 -62l36 26l30 -38l30 38l36 -26l-10 62z" fill="${C.yellow}" stroke="${C.yellow}" stroke-width="8" stroke-linejoin="round"/><path d="M42 62h116l-2 14h-112z" fill="#f5a800"/><circle cx="100" cy="46" r="8" fill="${C.pink}"/>`;
+const boss = (f) => `${at(0, 26, 1, M.berry({ mood: 'smirk', look: [3, 1], ...f }))}${at(2, -6, 0.98, crown, -6)}`;
+save('mate-boss', 200, 236, at(0, 14, 1, boss()));
+save('game-boss', 240, 240, `${at(120, 118, 0.6, M.ice({ mood: 'wow', look: [-4, -3] }))}${at(-6, 36, 0.98, boss())}`);
+
+// 转盘盘面：八格，第一格中心在正上方，转盘上的字由页面写
+const slice = (i, fill) => { const p = (a) => `${(200 + 196 * Math.sin(a)).toFixed(1)} ${(200 - 196 * Math.cos(a)).toFixed(1)}`; const q = Math.PI / 8; return `<path d="M200 200L${p((2 * i - 1) * q)}A196 196 0 0 1 ${p((2 * i + 1) * q)}Z" fill="${fill}"/>`; };
+const WHEEL = [C.yellow, '#fff', C.lime, C.pink, C.yellow, '#fff', C.lime, C.pink];
+const disc = `<circle cx="200" cy="200" r="200" fill="${C.ink}"/>${WHEEL.map((c, i) => slice(i, c)).join('')}`;
+save('wheel', 400, 400, disc);
+save('wheel-hub', 200, 212, at(0, 12, 1, `<path d="M100 -6l26 46h-52z" fill="${C.ink}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/><circle cx="100" cy="106" r="84" fill="${C.ink}"/>${solid(el('circle', 'cx="100" cy="106" r="70"'), '#fff', '#c9d4ff', -8, -8)}${face(100, 98, { s: 1.2, mood: 'laugh' })}`));
+save('game-wheel', 240, 240, `<g transform="translate(14 22) scale(.53)">${disc}</g><path d="M120 44l-15 -30h30z" fill="${C.ink}" stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"/><circle cx="120" cy="128" r="40" fill="#fff"/>${face(120, 121, { s: 0.74, mood: 'laugh' })}`);
+/** 躺着转的酒瓶，瓶口朝上。 */
+save('bottle', 160, 440, `${solid(path('M56 10h48v110q44 26 44 84v196a32 32 0 0 1 -32 32h-72a32 32 0 0 1 -32 -32v-196q0 -58 44 -84z'), '#18b56b', '#0b7a45', -14, 0)}<rect x="50" y="4" width="60" height="38" rx="12" fill="${C.red}"/><rect x="12" y="236" width="136" height="124" fill="#fff"/><path d="M36 190q4 -30 20 -42" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".6"/>${face(80, 288, { s: 1.15, mood: 'wow', look: [0, -4] })}`);
+
+save('game-sign', 240, 240, `${solid(el('rect', 'x="22" y="12" width="196" height="108" rx="26" transform="rotate(-5 120 66)"'), '#fff', '#dfe3ec', 0, -10)}<g transform="rotate(-5 120 66)" fill="${C.ink}"><path d="M52 44h54v14h-54zM52 72h36v14h-36z"/>${burst(166, 66, 16, 32, 8, C.red)}</g><path d="M62 118l10 50M178 108l-6 60" stroke="${C.ink}" stroke-width="13" stroke-linecap="round"/>${at(38, 96, 0.82, M.fizz({ mood: 'laugh', look: [0, -4] }))}`);
+
 // ---------------------------------------------------------------- 其他场景
 save('ticket', 220, 180, `<g transform="rotate(-9 110 90)">${solid(path('M26 30h168a14 14 0 0 1 14 14v24a22 22 0 0 0 0 44v24a14 14 0 0 1 -14 14h-168a14 14 0 0 1 -14 -14v-24a22 22 0 0 0 0 -44v-24a14 14 0 0 1 14 -14z'), '#fff', '#ffe58a', 0, -10)}<path d="M154 46v88" stroke="${C.ink}" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/>${face(88, 82, { s: 1.05, mood: 'smile' })}</g>`);
 save('chat', 220, 190, `${solid(path('M60 14h100a46 46 0 0 1 46 46v36a46 46 0 0 1 -46 46h-44l-44 40v-40h-12a46 46 0 0 1 -46 -46v-36a46 46 0 0 1 46 -46z'), '#fff', '#c9d4ff', -4, -12)}${face(110, 68, { s: 1.15, mood: 'laugh' })}`);

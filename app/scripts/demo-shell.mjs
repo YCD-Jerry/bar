@@ -77,7 +77,7 @@ const shell = `<style id="shell-css">
       }
       P.forEach(function (p, i) { var b = document.createElement('button'); b.innerHTML = p[0] + '<small>' + p[7] + '</small>'; b.onclick = function () { show(i); }; list.append(b); });
       // 状态栏黑字还是白字，跟 pages.json 里每页的设置一致
-      setInterval(function () { try { var h = ph.querySelector('iframe').contentWindow.location.hash; ph.querySelector('.sh-bar').classList.toggle('light', /^(#\\/?|#\\/pages\\/index\\/.*|#\\/minigames\\/(dice|fuse|truth).*|)$/.test(h)); } catch (e) {} }, 200);
+      setInterval(function () { try { var h = ph.querySelector('iframe').contentWindow.location.hash; ph.querySelector('.sh-bar').classList.toggle('light', /^(#\\/?|#\\/pages\\/index\\/.*|#\\/minigames\\/(dice|fuse|truth|flag|boss|wheel).*|)$/.test(h)); } catch (e) {} }, 200);
       window.addEventListener('resize', size);
       window.addEventListener('message', function (e) { if (e.data === 'zuju-ready') ok = true; });
       show(0);

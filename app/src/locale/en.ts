@@ -106,9 +106,12 @@ export const EN: Record<string, Entry> = {
   田子坊: 'Tianzifang', 卢浦大桥: 'Lupu Bridge', 南浦大桥: 'Nanpu Bridge', 苏州河: 'Suzhou Creek', 中山公园: 'Zhongshan Park', 巨鹿路: 'Julu Road', 世博滨江: 'Expo Waterfront',
 
   // 游戏厅
-  玩一把: 'Game on', '一台手机放桌上，七个游戏随便开。': 'One phone, seven games.', '理性饮酒，未成年人请勿饮酒，喝酒不开车。': 'Drink responsibly. 18+ only. Never drink and drive.',
+  玩一把: 'Game on', '一台手机放桌上，{n} 个游戏随便开。': 'One phone, {n} games.', 动手: 'Hands on', 开口: 'Speak up', 抢答: 'Think fast', 帮手: 'Tools', '理性饮酒，未成年人请勿饮酒，喝酒不开车。': 'Drink responsibly. 18+ only. Never drink and drive.',
   抓手指: 'Finger Trap', 骰盅: 'Dice Cup', 数字炸弹: 'Number Bomb', 定时炸弹: 'Pass the Bomb', 真心话大冒险: 'Truth or Dare', 谁是卧底: 'Spot the Spy', 手速干杯: 'Beer Tap',
-  '3–8 人': '3–8 players', '2 人起': '2+ players', '3 人起': '3+ players', '4 人起': '4+ players', '4–12 人': '4–12 players', 单人: 'Solo',
+  谁最有可能: 'Most Likely', 敢不敢: 'Dare You', 逛三园: 'On the Beat', 脑筋急转弯: 'Bar Riddles', 表情猜词: 'Emoji Says', 猜国旗: 'Flag Quiz', 听我的: 'Yes, Boss', 大转盘: 'Spin It', 举牌: 'Big Sign',
+  '3–8 人': '3–8 players', '2 人起': '2+ players', '3 人起': '3+ players', '4 人起': '4+ players', '4–12 人': '4–12 players', 单人: 'Solo', '2 人': '2 players', 几个人都行: 'Any size', 一个人就行: 'Just you',
+  '倒数三二一，一起指一个人': '3, 2, 1, everybody point.', '做到了加注，认罚的全喝': 'Do it and raise the stakes. Chicken out and drink them.', '跟着节拍说，越说越快': 'Name one on the beat. It only gets faster.', '猜拳赢的人，说了算': 'Win the hand, call the shots.',
+  '几个表情，猜一个词': 'A few emoji, one saying.', 十秒认一面国旗: 'One flag, ten seconds.', '谁先喊对，谁点人喝': 'First to get it picks who drinks.', '罚什么、罚谁，转了算': 'Who drinks, and how? Spin for it.', '太吵了，用手机喊话': 'Too loud? Let your phone shout.',
   '口令一亮，掌心抓、手指逃': 'Hear the word, grab a finger. Or lose one.', '摇一摇，吹牛比大小都能玩': "Shake it for Liar's Dice or high roll", '范围越猜越小，踩雷的喝': 'The range shrinks. Hit the bomb, drink.',
   '答完快传，炸在谁手里谁喝': "Answer, pass, don't be holding it", '三档尺度，从破冰到上头': 'Three levels, from polite to wild', '一桌人里藏着拿错词的人': "Someone here has a different word", '20 秒点酒杯，冲全服榜单': '20 seconds, tap every beer, climb the board',
 
