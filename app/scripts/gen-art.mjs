@@ -194,4 +194,4 @@ const I = {
 for (const [k, v] of Object.entries(I)) icon(k, v);
 
 // 酒鬼地图的画在 gen-map.mjs，共用这里的画法
-export { face, solid, el, path, gloss, save, at, burst, cupPath, M };
+export { face, solid, el, path, gloss, save, at, burst, cupPath, cap, M };
