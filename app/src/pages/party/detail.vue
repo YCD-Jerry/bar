@@ -72,13 +72,14 @@ async function join() {
 </script>
 
 <style lang="scss" scoped>
-.title { font-size: 36rpx; font-weight: 800; }
+.title { font-size: 44rpx; font-weight: 900; letter-spacing: -1rpx; }
 .line { margin-top: 14rpx; }
 .desc { margin-top: 20rpx; line-height: 1.6; }
 .members { display: flex; flex-wrap: wrap; margin-top: 20rpx; }
-.avatar { width: 72rpx; height: 72rpx; border-radius: 50%; background: $line; display: flex; align-items: center; justify-content: center; margin: 0 16rpx 16rpx 0; }
-.guarantee view { margin-top: 8rpx; }
-.footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom)); background: $card; }
-.big { font-size: 44rpx; }
+.avatar { width: 72rpx; height: 72rpx; border-radius: 50%; background: $pink; color: $ink; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 16rpx 16rpx 0; }
+.guarantee { background: $teal; color: $white; .muted { color: rgba(255, 255, 255, .85); } }
+.guarantee view { margin-top: 8rpx; font-weight: 800; }
+.footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom)); background: $card; box-shadow: 0 -8rpx 30rpx rgba(17, 17, 20, .06); }
+.big { font-size: 56rpx; font-weight: 900; }
 .join { margin: 0; padding: 0 60rpx; }
 </style>

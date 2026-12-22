@@ -30,8 +30,8 @@ const navigate = () =>
 </script>
 
 <style lang="scss" scoped>
-.title { font-size: 36rpx; font-weight: 800; }
+.title { font-size: 44rpx; font-weight: 900; }
 .line { margin-top: 12rpx; }
 .nav { margin-top: 20rpx; }
-.sec { padding: 10rpx 32rpx 0; font-weight: 700; }
+.sec { padding: 10rpx 32rpx 0; font-weight: 900; font-size: 34rpx; }
 </style>

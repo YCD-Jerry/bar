@@ -56,7 +56,7 @@ async function submit() {
 
 <style lang="scss" scoped>
 .label { margin: 24rpx 0 12rpx; }
-.input { background: $bg; border-radius: 12rpx; min-height: 88rpx; line-height: 88rpx; padding: 0 24rpx; color: $text; }
+.input { background: $paper; border-radius: 20rpx; min-height: 88rpx; line-height: 88rpx; padding: 0 24rpx; color: $text; }
 .area { line-height: 1.5; padding: 20rpx 24rpx; height: 200rpx; width: auto; }
 .two > view, .two > picker { flex: 1; margin-right: 16rpx; &:last-child { margin-right: 0; } }
 .submit { margin: 0 24rpx 60rpx; }

@@ -1,14 +1,14 @@
 <template>
-  <div>
-    <el-button type="primary" style="margin-bottom: 12px" @click="edit()">新增酒吧</el-button>
+  <div class="panel">
+    <div class="toolbar"><el-button type="primary" :icon="Plus" round @click="edit()">新增酒吧</el-button></div>
     <el-table :data="list" stripe>
       <el-table-column prop="id" label="ID" width="70" />
       <el-table-column prop="name" label="名称" />
       <el-table-column prop="district" label="区" width="80" />
       <el-table-column prop="address" label="地址" />
-      <el-table-column label="标签"><template #default="{ row }"><el-tag v-for="t in row.tags || []" :key="t" size="small" style="margin-right: 4px">{{ t }}</el-tag></template></el-table-column>
-      <el-table-column label="入驻" width="70"><template #default="{ row }">{{ row.partnered ? '是' : '否' }}</template></el-table-column>
-      <el-table-column label="上地图" width="70"><template #default="{ row }">{{ row.showOnMap ? '是' : '否' }}</template></el-table-column>
+      <el-table-column label="标签"><template #default="{ row }"><span v-for="t in row.tags || []" :key="t" class="badge" data-hue="purple" style="margin-right: 4px">{{ t }}</span></template></el-table-column>
+      <el-table-column label="入驻" width="90"><template #default="{ row }"><span class="badge" :data-hue="row.partnered ? 'green' : 'purple'">{{ row.partnered ? '是' : '否' }}</span></template></el-table-column>
+      <el-table-column label="上地图" width="90"><template #default="{ row }"><span class="badge" :data-hue="row.showOnMap ? 'blue' : 'purple'">{{ row.showOnMap ? '是' : '否' }}</span></template></el-table-column>
       <el-table-column label="操作" width="80"><template #default="{ row }"><el-button link type="primary" @click="edit(row)">编辑</el-button></template></el-table-column>
     </el-table>
 
@@ -38,6 +38,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { get, post, put } from '@/api/http';
+import { Plus } from '@element-plus/icons-vue';
 
 const DISTRICTS = ['静安', '黄浦', '徐汇', '长宁', '浦东', '虹口', '杨浦', '普陀', '闵行'];
 const TAGS = ['清吧', '夜店', 'Livehouse', '精酿', '威士忌', '露天'];
@@ -64,5 +65,5 @@ onMounted(load);
 </script>
 
 <style scoped>
-.tip { color: #999; font-size: 12px; width: 100%; }
+.tip { color: var(--mute); font-size: 12px; width: 100%; }
 </style>

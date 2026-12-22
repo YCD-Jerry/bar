@@ -35,10 +35,11 @@ const logout = () => userStore.logout();
 </script>
 
 <style lang="scss" scoped>
-.head { display: flex; align-items: center; }
-.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: $line; display: flex; align-items: center; justify-content: center; font-size: 44rpx; margin-right: 28rpx; }
-.name { font-size: 34rpx; font-weight: 700; margin-bottom: 6rpx; }
+.head { display: flex; align-items: center; background: $pink; }
+.avatar { width: 110rpx; height: 110rpx; border-radius: 50%; background: $ink; color: $white; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 44rpx; margin-right: 28rpx; }
+.name { font-size: 40rpx; font-weight: 900; margin-bottom: 6rpx; }
+.head .muted { color: rgba(17, 17, 20, .65); }
 .menu { padding: 0 28rpx; }
-.item { padding: 32rpx 0; border-bottom: 1px solid $line; &:last-child { border-bottom: none; } }
+.item { padding: 34rpx 0; font-weight: 800; border-bottom: 1px solid $line; &:last-child { border-bottom: none; } }
 .logout { margin: 40rpx 24rpx; }
 </style>

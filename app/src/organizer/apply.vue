@@ -46,6 +46,6 @@ async function submit() {
 <style lang="scss" scoped>
 .title { font-size: 36rpx; font-weight: 800; margin-bottom: 12rpx; }
 .label { margin: 24rpx 0 12rpx; }
-.input { background: $bg; border-radius: 12rpx; height: 88rpx; line-height: 88rpx; padding: 0 24rpx; color: $text; }
+.input { background: $paper; border-radius: 20rpx; height: 88rpx; line-height: 88rpx; padding: 0 24rpx; color: $text; }
 .submit { margin: 0 24rpx; }
 </style>
