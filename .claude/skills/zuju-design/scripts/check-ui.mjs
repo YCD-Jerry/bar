@@ -62,9 +62,11 @@ for (const name of readdirSync(SRC, { recursive: true })) {
 
   const emoji = new Set(text.match(/\p{Extended_Pictographic}/gu));
   emoji.delete('©'); // 地图数据署名要用
+  // 表情猜词的题目本身就是表情，交给系统字体显示，只查文字
+  if (name.endsWith('quiz-bank.js')) emoji.clear();
   if (emoji.size) problems.push(`${where}：有 emoji ${[...emoji].join(' ')}，换成 static/art 里的插画或图标`);
 
-  const missing = new Set([...text].filter((c) => c.codePointAt(0) > 0x7f && !have.has(c.codePointAt(0)) && !KNOWN_MISSING.has(c) && !emoji.has(c)));
+  const missing = new Set([...text].filter((c) => c.codePointAt(0) > 0x7f && !have.has(c.codePointAt(0)) && !KNOWN_MISSING.has(c) && !/[\p{Extended_Pictographic}\u200d\u20e3\ufe0f]/u.test(c)));
   if (missing.size) problems.push(`${where}：标题字库缺字 ${[...missing].join('')}，重新生成字体`);
 
   for (const [, art] of text.matchAll(/\/static\/art\/([\w-]+\.svg)/g))

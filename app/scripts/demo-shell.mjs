@@ -18,7 +18,7 @@ for (const f of readdirSync(`${dir}assets`)) {
 
 // 2. 拆成两页：app.html 是 App 本身，index.html 是外壳
 const TITLE = '组局试玩版';
-const html = readFileSync(`${dir}index.html`, 'utf8').replace(/<title>.*?<\/title>/, `<title>${TITLE}</title>\n    <meta name="claude:search" content="酒吧组局 App 试玩版：首页、报名流程、上海酒鬼地图和七个酒桌小游戏，示例数据">`);
+const html = readFileSync(`${dir}index.html`, 'utf8').replace(/<title>.*?<\/title>/, `<title>${TITLE}</title>\n    <meta name="claude:search" content="酒吧组局 App 试玩版：首页、报名流程、上海酒鬼地图和16 个酒桌小游戏，示例数据">`);
 const boot = `<script>
       (function () { // 手机模型传进来的安全区和开孔
         var q = new URLSearchParams(location.search), r = document.documentElement.style;
@@ -77,7 +77,7 @@ const shell = `<style id="shell-css">
       }
       P.forEach(function (p, i) { var b = document.createElement('button'); b.innerHTML = p[0] + '<small>' + p[7] + '</small>'; b.onclick = function () { show(i); }; list.append(b); });
       // 状态栏黑字还是白字，跟 pages.json 里每页的设置一致
-      setInterval(function () { try { var h = ph.querySelector('iframe').contentWindow.location.hash; ph.querySelector('.sh-bar').classList.toggle('light', /^(#\\/?|#\\/pages\\/index\\/.*|#\\/minigames\\/(dice|fuse|truth).*|)$/.test(h)); } catch (e) {} }, 200);
+      setInterval(function () { try { var h = ph.querySelector('iframe').contentWindow.location.hash; ph.querySelector('.sh-bar').classList.toggle('light', /^(#\\/?|#\\/pages\\/index\\/.*|#\\/minigames\\/(dice|fuse|truth|flag|boss|wheel).*|)$/.test(h)); } catch (e) {} }, 200);
       window.addEventListener('resize', size);
       window.addEventListener('message', function (e) { if (e.data === 'zuju-ready') ok = true; });
       show(0);

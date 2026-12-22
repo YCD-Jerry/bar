@@ -30,7 +30,16 @@
         { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
         { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
         { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationStyle": "custom" } },
-        { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯", "navigationStyle": "custom" } }
+        { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯", "navigationStyle": "custom" } },
+        { "path": "likely", "style": { "navigationBarTitleText": "谁最有可能", "navigationStyle": "custom" } },
+        { "path": "dare", "style": { "navigationBarTitleText": "敢不敢", "navigationStyle": "custom" } },
+        { "path": "garden", "style": { "navigationBarTitleText": "逛三园", "navigationStyle": "custom" } },
+        { "path": "riddle", "style": { "navigationBarTitleText": "脑筋急转弯", "navigationStyle": "custom" } },
+        { "path": "emoji", "style": { "navigationBarTitleText": "表情猜词", "navigationStyle": "custom" } },
+        { "path": "flag", "style": { "navigationBarTitleText": "猜国旗", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
+        { "path": "boss", "style": { "navigationBarTitleText": "听我的", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
+        { "path": "wheel", "style": { "navigationBarTitleText": "大转盘", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
+        { "path": "sign", "style": { "navigationBarTitleText": "举牌", "navigationStyle": "custom" } }
       ]
     }
   ],
