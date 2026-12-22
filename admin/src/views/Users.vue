@@ -5,12 +5,12 @@
     </div>
     <el-table :data="list" stripe>
       <el-table-column prop="id" label="ID" width="70" />
-      <el-table-column prop="nickname" label="昵称" />
+      <el-table-column label="昵称"><template #default="{ row }"><span class="u"><i :style="{ background: mateOf(row.id).bg }"><img :src="mateOf(row.id).src" alt="" /></i>{{ row.nickname }}</span></template></el-table-column>
       <el-table-column prop="phone" label="手机号" />
       <el-table-column label="角色" width="110"><template #default="{ row }"><span class="badge" :data-hue="ROLE[row.role][1]">{{ ROLE[row.role][0] }}</span></template></el-table-column>
       <el-table-column label="注册时间" width="170"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
       <el-table-column label="最近活跃" width="170"><template #default="{ row }">{{ dt(row.lastActiveAt) }}</template></el-table-column>
-      <el-table-column label="状态" width="80"><template #default="{ row }"><span class="badge" :data-hue="row.banned ? 'red' : 'green'">{{ row.banned ? '封禁' : '正常' }}</span></template></el-table-column>
+      <el-table-column label="状态" width="80"><template #default="{ row }"><span class="badge" :data-hue="row.banned ? 'red' : 'gray'">{{ row.banned ? '封禁' : '正常' }}</span></template></el-table-column>
       <el-table-column label="操作" width="160">
         <template #default="{ row }">
           <el-button link type="primary" @click="open(row.id)">详情</el-button>
@@ -28,7 +28,7 @@
           <el-descriptions-item label="使用次数（埋点事件）">{{ d.usageCount }}</el-descriptions-item>
           <el-descriptions-item label="累计消费">{{ yuan(d.spent) }}</el-descriptions-item>
           <el-descriptions-item label="订单数">{{ d.orders.length }}</el-descriptions-item>
-          <el-descriptions-item label="组局人">{{ d.organizer ? `${d.organizer.realName} · ${d.organizer.bar?.name}` : '否' }}</el-descriptions-item>
+          <el-descriptions-item label="组局人">{{ d.organizer ? `${d.organizer.realName}，${d.organizer.bar?.name}` : '否' }}</el-descriptions-item>
         </el-descriptions>
         <h4>订单</h4>
         <el-table :data="d.orders" size="small">
@@ -55,8 +55,9 @@ import { ElMessageBox } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 import { dt, get, put, session, yuan } from '@/api/http';
 import { ORDER_STATUS } from '@/utils';
+import { mateOf } from '@/mates';
 
-const ROLE: Record<string, [string, string]> = { user: ['用户', 'purple'], organizer: ['组局人', 'blue'], admin: ['管理员', 'pink'] };
+const ROLE: Record<string, [string, string]> = { user: ['用户', 'gray'], organizer: ['组局人', 'blue'], admin: ['管理员', 'pink'] };
 const list = ref<any[]>([]);
 const total = ref(0);
 const keyword = ref('');
@@ -81,5 +82,8 @@ onMounted(load);
 </script>
 
 <style scoped>
-h4 { margin: 20px 0 8px; }
+h4 { margin: 24px 0 8px; font-family: var(--font-display); font-size: 20px; }
+.u { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.u i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.u img { width: 27px; }
 </style>

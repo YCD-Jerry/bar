@@ -5,7 +5,7 @@
       <text class="disp-dyn title">{{ p.title }}</text>
       <text v-if="p.description" class="desc">{{ p.description }}</text>
     </view>
-    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" />
+    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :label="['open', 'full'].includes(p.status) ? '' : PARTY_STATUS[p.status]" />
 
     <view class="sheet">
       <view class="info">

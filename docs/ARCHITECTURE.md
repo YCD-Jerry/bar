@@ -160,6 +160,6 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 
 ### 9.4 后台视觉
 
-主题叫「Matchday」：白底、黑色粗字、高饱和平涂色块（蓝 / 红 / 绿 / 黄 / 粉 / 紫），数字用 Anton 高窄粗体。
+与小程序共用一套视觉语言（色板、标题字体、酒搭子角色），规则见 `docs/DESIGN.md`。
 刻意避开夜店风，走年轻、运动赛事感的方向。所有颜色和字体变量在 `admin/src/styles/theme.css`，图表配色在 `admin/src/charts.ts`。
-英文字体通过 npm 包 `@fontsource/*` 打包进项目，不依赖境外 CDN。中文标题字体见 `admin/public/fonts/README.md`。
+字体和插画直接引用 `app/src/static`，全部随项目打包，不依赖境外 CDN。

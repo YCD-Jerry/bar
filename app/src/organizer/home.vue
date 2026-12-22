@@ -1,16 +1,29 @@
 <template>
-  <view>
-    <view class="card earn">
-      <view class="muted">待结算（活动结束后可提现）</view>
-      <view class="big price">¥{{ yuan(earn.pending) }}</view>
-      <view class="row muted"><text>可提现 ¥{{ yuan(earn.available) }}</text><text>已提现 ¥{{ yuan(earn.withdrawn) }}</text></view>
+  <view class="page">
+    <view class="top">
+      <TopBar title="组局人工作台" back />
+      <view class="money">
+        <text class="lab">待结算</text>
+        <text class="disp big">¥{{ yuan(earn.pending) }}</text>
+        <text class="lab">活动结束后就能提现</text>
+      </view>
+      <image class="art" src="/static/art/mate-shaker.svg" mode="aspectFit" />
     </view>
-    <button class="btn create" @click="create">＋ 发布新局</button>
-    <view class="sec">我发布的局</view>
-    <view v-for="p in list" :key="p.id">
-      <PartyCard :party="p" organizer />
+    <view class="facts">
+      <view class="fact"><text class="f-l">可提现</text><text class="disp f-v">¥{{ yuan(earn.available) }}</text></view>
+      <view class="fact"><text class="f-l">已提现</text><text class="disp f-v">¥{{ yuan(earn.withdrawn) }}</text></view>
     </view>
-    <view v-if="loaded && !list.length" class="empty">还没有发布过局</view>
+    <button class="btn create" @click="create">发新局</button>
+
+    <template v-if="list.length">
+      <text class="disp sec">我发的局</text>
+      <PartyCard v-for="p in list" :key="p.id" :party="p" organizer />
+    </template>
+    <view v-else-if="loaded" class="none">
+      <Mate :index="9" :size="240" />
+      <text class="disp none-h">还没开过局</text>
+      <text class="none-p">发一桌试试，人没凑齐自动退款。</text>
+    </view>
   </view>
 </template>
 
@@ -19,8 +32,10 @@ import { ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Party } from '@/api/types';
-import { yuan } from '@/utils/format';
+import Mate from '@/components/Mate.vue';
 import PartyCard from '@/components/PartyCard.vue';
+import TopBar from '@/components/TopBar.vue';
+import { yuan } from '@/utils/format';
 
 const list = ref<Party[]>([]);
 const earn = ref({ pending: 0, available: 0, withdrawn: 0 });
@@ -34,8 +49,19 @@ const create = () => uni.navigateTo({ url: '/organizer/create' });
 </script>
 
 <style lang="scss" scoped>
-.earn { background: $yellow; .muted { color: rgba(17, 17, 20, .6); } }
-.big { font-size: 80rpx; margin: 12rpx 0; display: block; color: $ink; }
-.create { margin: 0 24rpx; }
-.sec { padding: 30rpx 32rpx 0; font-weight: 900; font-size: 34rpx; }
+.page { min-height: 100vh; padding-bottom: 40rpx; box-sizing: border-box; background: $paper; color: $ink; }
+.top { position: relative; overflow: hidden; padding-bottom: 104rpx; border-radius: 0 0 60rpx 60rpx; background: $lime; }
+.money { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 30rpx 40rpx 0; }
+.lab { font-size: 30rpx; font-weight: 700; }
+.big { font-size: 128rpx; line-height: 1.12; letter-spacing: -4rpx; }
+.art { position: absolute; right: -24rpx; bottom: 20rpx; width: 270rpx; height: 270rpx; }
+.facts { position: relative; z-index: 1; display: flex; justify-content: space-between; margin-top: -60rpx; padding: 0 24rpx; }
+.fact { box-sizing: border-box; width: calc(50% - 10rpx); padding: 26rpx 32rpx; border-radius: 44rpx; background: $white; display: flex; flex-direction: column; }
+.f-l { font-size: 26rpx; font-weight: 700; opacity: .6; }
+.f-v { font-size: 48rpx; line-height: 1.25; }
+.create { margin: 24rpx 24rpx 0; height: 116rpx; line-height: 116rpx; font-size: 44rpx; }
+.sec { display: block; padding: 48rpx 36rpx 26rpx; font-size: 48rpx; }
+.none { display: flex; flex-direction: column; align-items: center; padding: 70rpx 0; }
+.none-h { margin-top: 20rpx; font-size: 52rpx; }
+.none-p { margin-top: 8rpx; font-weight: 600; opacity: .65; }
 </style>

@@ -7,7 +7,7 @@
       </el-select>
     </div>
     <el-table :data="list" stripe>
-      <el-table-column prop="orderNo" label="订单号" width="210" />
+      <el-table-column prop="orderNo" label="订单号" width="236" />
       <el-table-column label="用户"><template #default="{ row }">{{ row.user?.nickname }} {{ row.user?.phone }}</template></el-table-column>
       <el-table-column label="局"><template #default="{ row }">{{ row.party?.title }}</template></el-table-column>
       <el-table-column label="实付" width="90"><template #default="{ row }"><span class="num">{{ yuan(row.amount) }}</span></template></el-table-column>

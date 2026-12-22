@@ -15,11 +15,13 @@
 |---|---|
 | 用户头像 | `<Mate :index="user.id" :size="88" ring />` |
 | 局的上座情况 | `<PartyTable :joined :max :min :seed="party.id" large />` |
+| 桌上写别的字（已成局、坐满 ¥1000） | `<PartyTable label="" />`；组局人自己看时加 `:invite="false"`，不出现「你」 |
 | 局卡片 | `<PartyCard :party />`，底色由 `partyTone(id)` 定，列表和详情一致 |
 | 页面顶部 | `<TopBar title="" back />`，页面要设 `navigationStyle: custom` |
 | 写死的大字 | `class="disp"` |
 | 局名、昵称等动态大字 | `class="disp-dyn"` |
 | 主按钮 / 次按钮 | `class="btn"` / `class="btn-ghost"` |
+| 表单 | 页面样式里 `@import '@/styles/form.scss'`，用 `field` / `label` / `input` / `hint` / `pair` |
 | 图标 | `/static/art/i-*.svg`，不要用系统 emoji |
 
 ## 颜色
@@ -38,6 +40,10 @@
 - `src/styles/font.scss`：只含界面和题库用到的字，约 113 KB，内嵌进样式，小程序也能用。**新增界面文字后要重新跑 `npm run font`**，否则新字会掉回系统字体。
 - `src/static/h5/zuju-full.woff2`：GB2312 全字库，给动态文字用。H5 直接用；小程序和 APP 需要把它传到自己的 CDN，再配 `VITE_FONT_URL`。没配时动态标题用系统粗体。
 
+## 管理后台
+
+变量在 `admin/src/styles/theme.css`。字体、插画、角色顺序直接引用 `app/`，不另存一份，所以构建后台时要有完整仓库。彩色徽章只给需要注意的状态，正常状态一律用灰色（`data-hue="gray"`）。图表颜色用蓝、红、`--chart-teal`，已检查过色觉障碍下能分清。
+
 ## 动效
 
 一屏只有一个主要动作：首页是酒搭子从桌沿后面探头，局详情是依次入座，游戏是摇盅、掀盅、炸弹变慌、翻牌、全屏结果。系统开了"减弱动态效果"时在 H5 上自动关闭。
@@ -54,4 +60,4 @@
 
 ## 待落地
 
-登录、订单、酒吧详情、地图和组局人端还是旧版式，照上面的组件改。
+酒鬼地图的手绘底图。目前地图页用腾讯原生地图，点位图标由 `gen-art.mjs` 画、`gen-tabs.sh` 转成 `static/map/*.png`。

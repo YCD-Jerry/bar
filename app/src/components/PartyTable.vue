@@ -6,11 +6,11 @@
       <text class="small">{{ joined }} / {{ max }} 人</text>
     </view>
     <view
-      v-for="(s, i) in seats" :key="i" class="seat" :class="{ vacant: i >= joined, next: i === joined && open }"
+      v-for="(s, i) in seats" :key="i" class="seat" :class="{ vacant: i >= joined, next: i === joined && open && invite }"
       :style="{ left: s.x + 'rpx', top: s.y + 'rpx', width: box.seat + 'rpx', height: box.seat + 'rpx', animationDelay: i * 45 + 'ms' }"
     >
       <Mate v-if="i < joined" :index="seed + i * 5" :size="box.seat" />
-      <text v-else-if="i === joined && open" class="disp you" :class="{ lg: large }">你</text>
+      <text v-else-if="i === joined && open && invite" class="disp you" :style="{ fontSize: box.seat * 0.48 + 'rpx' }">你</text>
     </view>
   </view>
 </template>
@@ -19,15 +19,18 @@
 import { computed } from 'vue';
 import Mate from './Mate.vue';
 
-const props = withDefaults(defineProps<{ joined: number; max: number; min: number; seed?: number; large?: boolean; open?: boolean }>(), { seed: 0, large: false, open: true });
+const props = withDefaults(defineProps<{ joined: number; max: number; min: number; seed?: number; large?: boolean; open?: boolean; label?: string; invite?: boolean }>(), { seed: 0, large: false, open: true, label: '', invite: true });
 
 // 座位排在一条跑道形的线上：直边长 L，两端半圆半径 R
 const box = computed(() => {
-  const [L, R, seat] = props.large ? [250, 158, 116] : [310, 118, 90];
-  return { L, R, seat, w: L + 2 * R + seat, h: 2 * R + seat };
+  const [L, R, full] = props.large ? [250, 158, 116] : [310, 118, 90];
+  // 人多时座位自动缩小，避免叠在一起
+  const seat = Math.min(full, Math.floor((2 * L + 2 * Math.PI * R) / props.max));
+  return { L, R, seat, full, w: L + 2 * R + full, h: 2 * R + full };
 });
 const seats = computed(() => {
-  const { L, R, seat } = box.value;
+  const { L, R, seat, full } = box.value;
+  const pad = (full - seat) / 2;
   const total = 2 * L + 2 * Math.PI * R;
   return Array.from({ length: props.max }, (_, i) => {
     let d = (i / props.max) * total;
@@ -36,14 +39,15 @@ const seats = computed(() => {
     else if ((d -= L) < Math.PI * R) { x = R + L + R * Math.sin(d / R); y = R - R * Math.cos(d / R); }
     else if ((d -= Math.PI * R) < L) { x = R + L - d; y = 2 * R; }
     else { d -= L; x = R - R * Math.sin(d / R); y = R + R * Math.cos(d / R); }
-    return { x: Math.round(x), y: Math.round(y), seat };
+    return { x: Math.round(x + pad), y: Math.round(y + pad) };
   });
 });
 const topStyle = computed(() => {
-  const inset = box.value.seat + 6;
+  const inset = box.value.full + 6;
   return { left: inset + 'rpx', top: inset + 'rpx', right: inset + 'rpx', bottom: inset + 'rpx' };
 });
 const headline = computed(() => {
+  if (props.label) return props.label; // 已成局、已取消等
   if (!props.open) return '满座';
   if (props.joined < props.min) return `差 ${props.min - props.joined} 人成局`;
   return props.joined < props.max ? `还剩 ${props.max - props.joined} 座` : '满座';
@@ -59,7 +63,7 @@ const headline = computed(() => {
 .seat { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: sit .42s cubic-bezier(.2, 1.7, .4, 1) backwards; }
 .vacant { background: rgba(17, 17, 20, .13); transform: scale(.8); animation: none; }
 .next { background: $ink; color: $white; animation: call 1.6s ease-in-out infinite; }
-.you { font-size: 44rpx; line-height: 1; &.lg { font-size: 56rpx; } }
+.you { line-height: 1; }
 @keyframes sit { from { transform: translateY(-40rpx) scale(.3); opacity: 0; } }
 @keyframes call { 0%, 100% { transform: scale(.86); } 50% { transform: scale(1.04); } }
 </style>

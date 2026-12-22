@@ -1,23 +1,23 @@
 {
   "pages": [
     { "path": "pages/index/index", "style": { "navigationBarTitleText": "今晚组局", "navigationStyle": "custom", "enablePullDownRefresh": true, "navigationBarTextStyle": "white", "backgroundColor": "#2f5bff" } },
-    { "path": "pages/map/map", "style": { "navigationBarTitleText": "上海酒鬼地图" } },
+    { "path": "pages/map/map", "style": { "navigationBarTitleText": "上海酒鬼地图", "navigationStyle": "custom" } },
     { "path": "pages/games/games", "style": { "navigationBarTitleText": "游戏厅", "navigationStyle": "custom" } },
     { "path": "pages/mine/mine", "style": { "navigationBarTitleText": "我的", "navigationStyle": "custom" } },
-    { "path": "pages/login/login", "style": { "navigationBarTitleText": "登录" } },
+    { "path": "pages/login/login", "style": { "navigationBarTitleText": "登录", "navigationStyle": "custom" } },
     { "path": "pages/party/detail", "style": { "navigationBarTitleText": "局详情", "navigationStyle": "custom" } },
-    { "path": "pages/bar/detail", "style": { "navigationBarTitleText": "酒吧" } },
-    { "path": "pages/order/list", "style": { "navigationBarTitleText": "我的订单" } },
-    { "path": "pages/order/detail", "style": { "navigationBarTitleText": "订单详情" } }
+    { "path": "pages/bar/detail", "style": { "navigationBarTitleText": "酒吧", "navigationStyle": "custom" } },
+    { "path": "pages/order/list", "style": { "navigationBarTitleText": "我的订单", "navigationStyle": "custom" } },
+    { "path": "pages/order/detail", "style": { "navigationBarTitleText": "订单详情", "navigationStyle": "custom" } }
   ],
   "subPackages": [
     {
       "root": "organizer",
       "pages": [
-        { "path": "home", "style": { "navigationBarTitleText": "组局人工作台" } },
-        { "path": "apply", "style": { "navigationBarTitleText": "成为组局人" } },
-        { "path": "create", "style": { "navigationBarTitleText": "发布新局" } },
-        { "path": "detail", "style": { "navigationBarTitleText": "局管理" } }
+        { "path": "home", "style": { "navigationBarTitleText": "组局人工作台", "navigationStyle": "custom" } },
+        { "path": "apply", "style": { "navigationBarTitleText": "成为组局人", "navigationStyle": "custom" } },
+        { "path": "create", "style": { "navigationBarTitleText": "发布新局", "navigationStyle": "custom" } },
+        { "path": "detail", "style": { "navigationBarTitleText": "局管理", "navigationStyle": "custom" } }
       ]
     },
     {

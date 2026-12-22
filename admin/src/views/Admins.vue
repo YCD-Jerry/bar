@@ -1,7 +1,7 @@
 <template>
   <div>
     <section class="panel">
-      <div class="panel-title">任命管理员 <span class="en">APPOINT</span></div>
+      <div class="panel-title">任命管理员</div>
       <div class="bar">
         <el-input-number v-model="userId" :min="1" placeholder="用户 ID" controls-position="right" />
         <el-select v-model="role" style="width: 160px">
@@ -13,7 +13,7 @@
     </section>
 
     <section class="panel">
-      <div class="panel-title">当前管理员 <span class="en">TEAM</span></div>
+      <div class="panel-title">当前管理员</div>
       <el-table :data="list">
         <el-table-column prop="id" label="用户ID" width="80" />
         <el-table-column prop="nickname" label="昵称" />
@@ -32,7 +32,7 @@
     </section>
 
     <section class="panel">
-      <div class="panel-title">角色权限一览 <span class="en">PERMISSIONS</span></div>
+      <div class="panel-title">角色权限一览</div>
       <el-table :data="permRows" size="small">
         <el-table-column prop="label" label="权限" width="200" />
         <el-table-column v-for="r in roles" :key="r.role" :label="r.label" align="center">

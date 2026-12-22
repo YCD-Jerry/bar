@@ -6,9 +6,9 @@
       <el-table-column prop="name" label="名称" />
       <el-table-column prop="district" label="区" width="80" />
       <el-table-column prop="address" label="地址" />
-      <el-table-column label="标签"><template #default="{ row }"><span v-for="t in row.tags || []" :key="t" class="badge" data-hue="purple" style="margin-right: 4px">{{ t }}</span></template></el-table-column>
-      <el-table-column label="入驻" width="90"><template #default="{ row }"><span class="badge" :data-hue="row.partnered ? 'green' : 'purple'">{{ row.partnered ? '是' : '否' }}</span></template></el-table-column>
-      <el-table-column label="上地图" width="90"><template #default="{ row }"><span class="badge" :data-hue="row.showOnMap ? 'blue' : 'purple'">{{ row.showOnMap ? '是' : '否' }}</span></template></el-table-column>
+      <el-table-column label="标签"><template #default="{ row }"><span v-for="t in row.tags || []" :key="t" class="badge" data-hue="gray" style="margin-right: 4px">{{ t }}</span></template></el-table-column>
+      <el-table-column label="入驻" width="90"><template #default="{ row }"><span class="badge" :data-hue="row.partnered ? 'green' : 'gray'">{{ row.partnered ? '是' : '否' }}</span></template></el-table-column>
+      <el-table-column label="上地图" width="90"><template #default="{ row }"><span class="badge" :data-hue="row.showOnMap ? 'blue' : 'gray'">{{ row.showOnMap ? '是' : '否' }}</span></template></el-table-column>
       <el-table-column label="操作" width="80"><template #default="{ row }"><el-button link type="primary" @click="edit(row)">编辑</el-button></template></el-table-column>
     </el-table>
 

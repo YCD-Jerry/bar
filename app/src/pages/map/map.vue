@@ -1,29 +1,36 @@
 <template>
   <!-- 演示版没有地图 Key，先放占位 -->
-  <view v-if="demo" class="soon"><Mate :index="7" :size="300" /><text class="disp soon-h">酒鬼地图画着呢</text><text class="soon-p">手绘上海地图素材到位后上线。</text></view>
-  <view v-else class="wrap">
-    <!-- 微信小程序 / APP 原生地图；H5 需在 manifest.json h5.sdkConfigs.maps.qqmap.key 配置腾讯地图 Key -->
-    <map
-      class="map"
-      :latitude="center.lat"
-      :longitude="center.lng"
-      :scale="13"
-      :markers="markers"
-      show-location
-      @markertap="onMarker"
-      @regionchange="onRegion"
-      id="barMap"
-    />
-    <view class="filters">
+  <view v-if="demo" class="soon">
+    <Mate :index="7" :size="340" />
+    <text class="disp soon-h">酒鬼地图画着呢</text>
+    <text class="soon-p">手绘上海地图素材到位后上线。</text>
+  </view>
+  <view v-else class="page">
+    <TopBar title="酒鬼地图" />
+    <scroll-view scroll-x :show-scrollbar="false" class="filters">
       <text v-for="t in tags" :key="t" class="chip" :class="{ on: tag === t }" @click="pickTag(t)">{{ t || '全部' }}</text>
-    </view>
-    <view v-if="selected" class="card sheet" @click="goBar">
-      <view class="row">
-        <text class="name">{{ selected.name }}</text>
-        <text class="tag" v-if="selected.openParties">{{ selected.openParties }} 个局招募中</text>
+    </scroll-view>
+    <view class="stage">
+      <!-- 微信小程序 / APP 原生地图；H5 需在 manifest.json h5.sdkConfigs.maps.qqmap.key 配置腾讯地图 Key -->
+      <map
+        class="map"
+        :latitude="center.lat"
+        :longitude="center.lng"
+        :scale="13"
+        :markers="markers"
+        show-location
+        @markertap="onMarker"
+        @regionchange="onRegion"
+        id="barMap"
+      />
+      <view v-if="selected" class="pop" :style="{ background: selected.openParties ? '#ffd400' : '#ffffff' }" hover-class="pressed" @click="goBar">
+        <view class="col">
+          <text class="disp-dyn name">{{ selected.name }}</text>
+          <text class="soft">{{ selected.district }}，{{ selected.address }}</text>
+          <text class="strong">{{ selected.openParties ? `${selected.openParties} 桌在等人` : '还没人开局' }}，人均 ¥{{ yuan(selected.avgPrice) }}</text>
+        </view>
+        <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
       </view>
-      <view class="muted">{{ selected.district }} · {{ selected.address }} · 人均 ¥{{ yuan(selected.avgPrice) }}</view>
-      <view><text v-for="t in selected.tags || []" :key="t" class="tag">{{ t }}</text></view>
     </view>
   </view>
 </template>
@@ -32,6 +39,7 @@
 import { computed, ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import Mate from '@/components/Mate.vue';
+import TopBar from '@/components/TopBar.vue';
 import { api } from '@/api';
 import type { Bar } from '@/api/types';
 import { yuan } from '@/utils/format';
@@ -51,10 +59,10 @@ const markers = computed(() =>
     latitude: b.lat,
     longitude: b.lng,
     title: b.name,
-    width: 28,
-    height: 28,
-    iconPath: '/static/logo.png', // TODO: UI 精修时替换为自定义点位图标（有局 / 无局两种）
-    callout: { content: b.openParties ? `${b.name} · ${b.openParties}局` : b.name, display: 'BYCLICK', padding: 6, borderRadius: 6 },
+    ...(b.openParties
+      ? { iconPath: '/static/map/pin-on.png', width: 48, height: 60 }
+      : { iconPath: '/static/map/pin.png', width: 30, height: 38 }),
+    callout: { content: b.openParties ? `${b.name}，${b.openParties} 桌在等人` : b.name, display: 'BYCLICK', padding: 8, borderRadius: 14 },
   })),
 );
 
@@ -83,14 +91,19 @@ onShow(() => {
 </script>
 
 <style lang="scss" scoped>
-.soon { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.soon-h { font-size: 64rpx; margin-top: 24rpx; }
-.soon-p { margin-top: 10rpx; font-weight: 600; opacity: .65; }
-.wrap { position: relative; height: 100vh; }
+.soon { min-height: calc(100vh - var(--window-bottom, 0px)); box-sizing: border-box; padding-bottom: 60rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; background: $teal; color: $ink; }
+.soon-h { font-size: 72rpx; margin-top: 24rpx; }
+.soon-p { margin-top: 10rpx; font-size: 30rpx; font-weight: 600; }
+.page { height: calc(100vh - var(--window-bottom, 0px)); display: flex; flex-direction: column; background: $teal; color: $ink; }
+.filters { flex: none; width: 100%; box-sizing: border-box; white-space: nowrap; padding: 8rpx 0 26rpx 28rpx; }
+.chip { display: inline-block; padding: 14rpx 32rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; font-size: 28rpx; font-weight: 700; &.on { background: $ink; color: $white; } }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 52rpx 52rpx 0 0; background: $line; }
 .map { width: 100%; height: 100%; }
-.filters { position: absolute; top: 20rpx; left: 20rpx; right: 20rpx; white-space: nowrap; overflow-x: auto; }
-.chip { display: inline-block; padding: 10rpx 24rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; color: $ink; font-weight: 800; box-shadow: 0 6rpx 20rpx rgba(17, 17, 20, .12); &.on { background: $ink; color: $white; } }
-.sheet { position: absolute; left: 0; right: 0; bottom: 20rpx; }
-.name { font-size: 34rpx; font-weight: 900; }
-.sheet { box-shadow: 0 12rpx 40rpx rgba(17, 17, 20, .15); }
+.pop { position: absolute; left: 24rpx; right: 24rpx; bottom: 24rpx; display: flex; align-items: center; padding: 34rpx; border-radius: 44rpx; box-shadow: 0 12rpx 40rpx rgba(17, 17, 20, .16); transition: transform .15s; }
+.pressed { transform: scale(.975); }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.name { font-size: 48rpx; line-height: 1.15; }
+.soft { margin-top: 8rpx; font-size: 26rpx; font-weight: 600; opacity: .7; }
+.strong { margin-top: 8rpx; font-size: 30rpx; font-weight: 800; }
+.go { flex: none; width: 36rpx; height: 36rpx; margin-left: 20rpx; }
 </style>
