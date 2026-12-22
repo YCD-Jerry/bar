@@ -1,22 +1,22 @@
 <template>
   <GameShell id="number" ref="shell">
-    <text class="mg-label">炸弹藏在</text>
+    <image :key="mood" class="bomb" :class="mood" :src="`/static/art/bomb-${mood}.svg`" mode="aspectFit" />
     <view class="range">
-      <text class="pop num">{{ state.low + 1 }}</text>
-      <text class="sep">到</text>
-      <text class="pop num">{{ state.high - 1 }}</text>
+      <text :key="'l' + state.low" class="pop num">{{ state.low + 1 }}</text>
+      <view class="track"><view class="fill" :style="{ left: ((state.low / max) * 100) + '%', right: (100 - ((state.high - 1) / max) * 100) + '%' }" /></view>
+      <text :key="'h' + state.high" class="pop num">{{ state.high - 1 }}</text>
     </view>
     <text class="mg-hint">{{ status }}</text>
-    <text class="entry" :class="{ bad }">{{ entry || '_' }}</text>
     <view class="pad">
-      <view v-for="d in 9" :key="d" class="key" hover-class="mg-btn-hover" @click="type(String(d))">{{ d }}</view>
-      <view class="key" hover-class="mg-btn-hover" @click="entry = entry.slice(0, -1)">⌫</view>
-      <view class="key" hover-class="mg-btn-hover" @click="type('0')">0</view>
-      <view class="key ok" hover-class="mg-btn-hover" @click="submit">猜</view>
+      <view class="entry pop" :class="{ bad, idle: !entry }">{{ entry || '猜几？' }}</view>
+      <view v-for="d in 9" :key="d" class="key pop" hover-class="mg-btn-hover" @click="type(String(d))">{{ d }}</view>
+      <view class="key pop small" hover-class="mg-btn-hover" @click="entry = entry.slice(0, -1)">删</view>
+      <view class="key pop" hover-class="mg-btn-hover" @click="type('0')">0</view>
+      <view class="key pop ok" hover-class="mg-btn-hover" @click="submit">猜</view>
     </view>
     <template #dock>
       <view class="mg-seg" style="align-self: center">
-        <view v-for="m in sizes" :key="m" class="mg-seg-item" :class="{ on: m === max }" @click="setMax(m)">1–{{ m }}</view>
+        <view v-for="m in sizes" :key="m" class="mg-seg-item" :class="{ on: m === max }" @click="setMax(m)">到 {{ m }}</view>
       </view>
       <view class="mg-btn" hover-class="mg-btn-hover" @click="reset">重开</view>
     </template>
@@ -38,10 +38,15 @@ const entry = ref('');
 const bad = ref(false);
 const invalidMsg = ref('');
 
+// 范围越小，炸弹越慌
+const mood = computed(() => {
+  const r = remaining(state.value) / max.value;
+  return r > 0.4 ? 'calm' : r > 0.12 ? 'nervous' : 'panic';
+});
 const status = computed(() => {
   if (invalidMsg.value) return invalidMsg.value;
   const left = remaining(state.value);
-  return left === 1 ? '只剩一个数了，轮到谁谁认命。' : `第 ${state.value.turns + 1} 位来猜，还剩 ${left} 个数。`;
+  return left === 1 ? '只剩一个数了，轮到谁谁认命。' : `炸弹就在这 ${left} 个数里。`;
 });
 
 function type(d: string) {
@@ -64,7 +69,7 @@ function submit() {
   state.value = next;
   if (result === 'boom') {
     thud();
-    shell.value?.flash({ title: said, hue: 'coral', lines: ['炸了！这位喝', `一共猜了 ${next.turns} 次`], onClose: reset });
+    shell.value?.flash({ title: said, hue: 'coral', art: 'bomb-panic', lines: ['炸了，这位喝', `第 ${next.turns} 次就踩中`], onClose: reset });
   }
 }
 function reset() {
@@ -80,16 +85,14 @@ function setMax(m: number) {
 </script>
 
 <style lang="scss" scoped>
-.range { display: flex; align-items: baseline; justify-content: center; margin: 16rpx 0 20rpx; }
-.num { font-size: 170rpx; font-weight: 900; line-height: 1; letter-spacing: -4rpx; }
-.sep { opacity: .6; font-size: 40rpx; font-weight: 800; margin: 0 28rpx; }
-.entry { height: 110rpx; line-height: 110rpx; font-size: 84rpx; font-weight: 900; letter-spacing: 8rpx;
-  &.bad { opacity: .35; }
-}
-.pad { display: flex; flex-wrap: wrap; width: 660rpx; }
-.key { width: 200rpx; height: 108rpx; margin: 10rpx; border-radius: 36rpx; background: #fff; color: #111114; display: flex; align-items: center; justify-content: center; font-size: 52rpx; font-weight: 900; box-sizing: border-box;
-  &.ok { background: #111114; color: #fff; font-size: 38rpx; }
-}
+.bomb { width: 300rpx; height: 272rpx; margin-top: -30rpx; animation: mg-pop .35s cubic-bezier(.2, 1.7, .4, 1); &.panic { animation: mg-shake .12s linear infinite alternate; } }
+.range { display: flex; align-items: center; justify-content: space-between; width: 670rpx; }
+.num { font-size: 150rpx; line-height: 1.05; letter-spacing: -4rpx; animation: mg-in .25s ease-out; }
+.track { position: relative; flex: 1; height: 22rpx; margin: 0 26rpx; border-radius: 22rpx; background: rgba(17, 17, 20, .14); overflow: hidden; }
+.fill { position: absolute; top: 0; bottom: 0; min-width: 22rpx; border-radius: 22rpx; background: #111114; transition: left .35s, right .35s; }
+.pad { display: flex; flex-wrap: wrap; justify-content: space-between; width: 670rpx; margin-top: 14rpx; }
+.entry { width: 100%; height: 116rpx; line-height: 116rpx; margin-bottom: 14rpx; font-size: 84rpx; &.idle { font-size: 48rpx; opacity: .4; } &.bad { opacity: .4; } }
+.key { width: 214rpx; height: 104rpx; margin-bottom: 14rpx; border-radius: 36rpx; background: #fff; color: #111114; display: flex; align-items: center; justify-content: center; font-size: 58rpx; transition: transform .1s; &.small { font-size: 42rpx; } &.ok { background: #111114; color: #fff; font-size: 48rpx; } }
 </style>
 
 <style lang="scss">

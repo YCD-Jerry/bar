@@ -46,6 +46,7 @@ export function flush() {
 }
 
 export function track(event: string, props?: Record<string, unknown>, page?: string) {
+  if (import.meta.env.VITE_DEMO) return; // 演示版不上报
   queue.push({ event, page: page ?? currentPage(), props });
   if (queue.length >= 20) flush();
   else if (!timer) timer = setTimeout(flush, 5000);

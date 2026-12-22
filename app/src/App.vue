@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onHide, onLaunch } from '@dcloudio/uni-app';
 import { userStore } from '@/store/user';
+import { loadFullFont } from '@/utils/font';
 import { flush, track } from '@/utils/track';
 
 onLaunch(() => {
+  loadFullFont();
   userStore.load();
   track('app_launch');
 });
@@ -12,7 +14,13 @@ onHide(flush);
 </script>
 
 <style lang="scss">
-/* 全局样式：明亮、粗字体、大色块。UI 精修时可整体替换 */
+@import '@/styles/font.scss';
+/* #ifdef H5 */
+@font-face { font-family: 'ZujuFull'; src: url('@/static/h5/zuju-full.woff2') format('woff2'); font-display: swap; }
+/* #endif */
+/* 标题字体。disp 用于写死的界面文字；disp-dyn 用于局名、昵称等动态文字（字库更全，没加载到时整段用系统粗体，不会混排） */
+.disp { font-family: 'ZujuDisplay', 'ZujuFull', 'PingFang SC', sans-serif; font-weight: 700; }
+.disp-dyn { font-family: 'ZujuFull', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', sans-serif; font-weight: 700; }
 page {
   background: $bg;
   color: $text;
@@ -31,12 +39,16 @@ page {
 .h-title { font-size: 40rpx; font-weight: 900; letter-spacing: -1rpx; }
 /* 主按钮：黑色胶囊 */
 .btn {
+  font-family: 'ZujuDisplay', 'PingFang SC', sans-serif;
   background: $ink;
   color: $white;
   border-radius: 999rpx;
-  font-weight: 900;
-  font-size: 32rpx;
+  font-weight: 700;
+  font-size: 36rpx;
+  letter-spacing: 1rpx;
   border: none;
+  transition: transform .12s;
+  &:active { transform: scale(.96); }
   &::after { border: none; }
   &[disabled] { background: #c9cad1 !important; color: $white !important; }
 }
@@ -61,4 +73,10 @@ page {
 }
 .row { display: flex; align-items: center; justify-content: space-between; }
 .empty { text-align: center; color: $muted; padding: 120rpx 0; font-weight: 700; }
+</style>
+
+<style>
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
 </style>

@@ -1,11 +1,11 @@
 {
   "pages": [
-    { "path": "pages/index/index", "style": { "navigationBarTitleText": "今晚组局" } },
+    { "path": "pages/index/index", "style": { "navigationBarTitleText": "今晚组局", "navigationStyle": "custom", "enablePullDownRefresh": true, "navigationBarTextStyle": "white", "backgroundColor": "#2f5bff" } },
     { "path": "pages/map/map", "style": { "navigationBarTitleText": "上海酒鬼地图" } },
-    { "path": "pages/games/games", "style": { "navigationBarTitleText": "游戏厅", "navigationBarBackgroundColor": "#f4f5f7", "navigationBarTextStyle": "black", "backgroundColor": "#f4f5f7" } },
-    { "path": "pages/mine/mine", "style": { "navigationBarTitleText": "我的" } },
+    { "path": "pages/games/games", "style": { "navigationBarTitleText": "游戏厅", "navigationStyle": "custom" } },
+    { "path": "pages/mine/mine", "style": { "navigationBarTitleText": "我的", "navigationStyle": "custom" } },
     { "path": "pages/login/login", "style": { "navigationBarTitleText": "登录" } },
-    { "path": "pages/party/detail", "style": { "navigationBarTitleText": "局详情" } },
+    { "path": "pages/party/detail", "style": { "navigationBarTitleText": "局详情", "navigationStyle": "custom" } },
     { "path": "pages/bar/detail", "style": { "navigationBarTitleText": "酒吧" } },
     { "path": "pages/order/list", "style": { "navigationBarTitleText": "我的订单" } },
     { "path": "pages/order/detail", "style": { "navigationBarTitleText": "订单详情" } }
@@ -23,13 +23,13 @@
     {
       "root": "minigames",
       "pages": [
-        { "path": "grab", "style": { "navigationBarTitleText": "抓手指", "navigationBarBackgroundColor": "#ff5fa2", "navigationBarTextStyle": "black", "backgroundColor": "#ff5fa2" } },
-        { "path": "dice", "style": { "navigationBarTitleText": "骰盅", "navigationBarBackgroundColor": "#2f5bff", "navigationBarTextStyle": "white", "backgroundColor": "#2f5bff" } },
-        { "path": "number", "style": { "navigationBarTitleText": "数字炸弹", "navigationBarBackgroundColor": "#ffd400", "navigationBarTextStyle": "black", "backgroundColor": "#ffd400" } },
-        { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationBarBackgroundColor": "#ff4b2b", "navigationBarTextStyle": "white", "backgroundColor": "#ff4b2b" } },
-        { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationBarBackgroundColor": "#7a4dff", "navigationBarTextStyle": "white", "backgroundColor": "#7a4dff" } },
-        { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationBarBackgroundColor": "#c6f432", "navigationBarTextStyle": "black", "backgroundColor": "#c6f432" } },
-        { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯" } }
+        { "path": "grab", "style": { "navigationBarTitleText": "抓手指", "navigationStyle": "custom" } },
+        { "path": "dice", "style": { "navigationBarTitleText": "骰盅", "navigationStyle": "custom" } },
+        { "path": "number", "style": { "navigationBarTitleText": "数字炸弹", "navigationStyle": "custom" } },
+        { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationStyle": "custom" } },
+        { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationStyle": "custom" } },
+        { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationStyle": "custom" } },
+        { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯", "navigationStyle": "custom" } }
       ]
     }
   ],
@@ -37,7 +37,10 @@
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "组局",
     "navigationBarBackgroundColor": "#f4f5f7",
-    "backgroundColor": "#f4f5f7"
+    "backgroundColor": "#f4f5f7",
+    "maxWidth": 480,
+    "rpxCalcMaxDeviceWidth": 480,
+    "rpxCalcBaseDeviceWidth": 390
   },
   "tabBar": {
     "color": "#8a8a96",
@@ -45,10 +48,10 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/index/index", "text": "组局" },
-      { "pagePath": "pages/map/map", "text": "地图" },
-      { "pagePath": "pages/games/games", "text": "游戏" },
-      { "pagePath": "pages/mine/mine", "text": "我的" }
+      { "pagePath": "pages/index/index", "iconPath": "static/tab/party.png", "selectedIconPath": "static/tab/party-on.png", "text": "组局" },
+      { "pagePath": "pages/map/map", "iconPath": "static/tab/map.png", "selectedIconPath": "static/tab/map-on.png", "text": "地图" },
+      { "pagePath": "pages/games/games", "iconPath": "static/tab/game.png", "selectedIconPath": "static/tab/game-on.png", "text": "游戏" },
+      { "pagePath": "pages/mine/mine", "iconPath": "static/tab/mine.png", "selectedIconPath": "static/tab/mine-on.png", "text": "我的" }
     ]
   }
 }

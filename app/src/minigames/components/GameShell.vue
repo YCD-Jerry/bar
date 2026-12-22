@@ -1,41 +1,43 @@
 <template>
   <view class="mg-page" :style="style">
-    <view class="mg-top">
-      <text class="mg-en">{{ game.en }}</text>
-      <view class="mg-pill" @click="rulesOpen = true">玩法</view>
-    </view>
+    <TopBar back :title="game.name"><view class="mg-rules pop" @click="rulesOpen = true">?</view></TopBar>
     <view class="mg-stage"><slot /></view>
     <view class="mg-dock"><slot name="dock" /></view>
+    <slot name="after" />
 
     <view v-if="rulesOpen" class="mg-mask" @click="rulesOpen = false">
       <view class="mg-sheet" @click.stop>
-        <view class="mg-sheet-title">{{ game.name }} · 玩法</view>
+        <view class="mg-sheet-title">怎么玩</view>
         <view v-for="(r, i) in rules" :key="i" class="mg-rule">
           <text class="mg-rule-no">{{ i + 1 }}</text><text>{{ r }}</text>
         </view>
-        <view class="mg-btn main" style="margin: 24rpx 0 0" @click="rulesOpen = false">知道了</view>
+        <view class="mg-btn main" style="margin: 28rpx 0 0" @click="rulesOpen = false">知道了</view>
       </view>
     </view>
 
     <view v-if="flashState" class="mg-flash" :style="flashStyle" @click="closeFlash">
-      <text class="mg-flash-title">{{ flashState.title }}</text>
+      <image class="mg-rays" src="/static/art/rays.svg" mode="aspectFit" />
+      <image class="mg-confetti" src="/static/art/confetti.svg" mode="aspectFill" />
+      <image v-if="flashState.art" class="mg-flash-art" :src="`/static/art/${flashState.art}.svg`" mode="aspectFit" />
+      <text class="mg-flash-title" :class="{ long: flashState.title.length > 3 }">{{ flashState.title }}</text>
       <text v-for="(l, i) in flashState.lines" :key="i" class="mg-flash-line">{{ l }}</text>
-      <text class="mg-flash-tip">点任意位置继续</text>
+      <text class="mg-flash-tip">点一下继续</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-// 小游戏通用外壳：玩法弹层 + 全屏闪爆 + 舞台 / 底部按钮两个插槽。
+// 小游戏通用外壳：导航栏、玩法弹层、全屏结果、舞台和底部按钮插槽。
 import { computed, ref } from 'vue';
-import { GAMES, hueStyle } from '@/utils/minigame-catalog.js';
-import { RULES } from '../content.js';
+import TopBar from '@/components/TopBar.vue';
+import { GAMES, RANKED_GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 import { track } from '@/utils/track';
-
-interface FlashOptions { title: string; lines?: string[]; hue?: string; onClose?: () => void }
+import { RULES } from '../content.js';
+import type { FlashOptions } from '../fx';
 
 const props = defineProps<{ id: string }>();
-const game = computed(() => GAMES.find((g) => g.id === props.id) || GAMES[0]);
+const all = [...GAMES, ...RANKED_GAMES];
+const game = computed(() => all.find((g) => g.id === props.id) || all[0]);
 const rules = computed<string[]>(() => (RULES as Record<string, string[]>)[props.id] || []);
 const style = computed(() => hueStyle(game.value.hue));
 
@@ -47,10 +49,10 @@ let shownAt = 0;
 function flash(options: FlashOptions) {
   shownAt = Date.now();
   flashState.value = options;
-  track('game_play', { game: props.id }); // 一局结束记一次，进数据看板
+  if (!options.midway) track('game_play', { game: props.id, ...options.stats }); // 一局结束记一次，进数据看板
 }
 function closeFlash() {
-  if (Date.now() - shownAt < 500) return; // 防止手快误触直接跳过
+  if (Date.now() - shownAt < 600) return; // 防止手快误触直接跳过
   const cb = flashState.value?.onClose;
   flashState.value = null;
   cb?.();

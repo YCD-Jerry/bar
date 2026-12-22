@@ -1,16 +1,31 @@
 <template>
-  <view>
+  <view class="page">
     <view class="hero">
-      <view class="blob b1" /><view class="blob b2" />
-      <view class="hero-kicker">今晚一起喝</view>
-      <view class="hero-price"><text class="yen">¥</text><text class="num">138</text><text class="per">/人</text></view>
-      <view class="hero-sub">全城统一价 · 不经局头 · 不成局全额退</view>
+      <TopBar />
+      <view class="words">
+        <text class="disp h">今晚这桌</text>
+        <text class="disp h">就缺你</text>
+        <text class="sub">138 元一位，人没凑齐全额退。</text>
+      </view>
+      <!-- 一排酒搭子从桌沿后面探出头，中间空一个位子 -->
+      <view class="crew">
+        <view v-for="(m, i) in crew" :key="i" class="peek" :style="{ animationDelay: `${i * 90}ms, ${600 + i * 330}ms` }"><image v-if="m" class="peek-i" :src="`/static/art/mate-${m}.svg`" mode="aspectFit" /></view>
+        <view class="you"><text class="disp">你</text></view>
+      </view>
     </view>
-    <scroll-view scroll-x :show-scrollbar="false" class="filters">
-      <text v-for="d in districts" :key="d" class="chip" :class="{ on: district === d }" @click="pick(d)">{{ d || '全部' }}</text>
-    </scroll-view>
-    <PartyCard v-for="p in list" :key="p.id" :party="p" />
-    <view v-if="!loading && !list.length" class="empty">今晚还没有局，晚点再来看看～</view>
+
+    <view class="sheet">
+      <scroll-view scroll-x :show-scrollbar="false" class="filters">
+        <text v-for="d in districts" :key="d" class="chip" :class="{ on: district === d }" @click="pick(d)">{{ d || '全上海' }}</text>
+      </scroll-view>
+      <PartyCard v-for="p in list" :key="p.id" :party="p" />
+      <view v-if="!loading && !list.length" class="none">
+        <Mate :index="5" :size="220" />
+        <text class="disp none-h">这儿还没人开局</text>
+        <text class="none-p">换个区看看，或者先去玩两把游戏。</text>
+        <button class="btn none-b" @click="toGames">去玩游戏</button>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -19,12 +34,15 @@ import { ref } from 'vue';
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Party } from '@/api/types';
+import Mate from '@/components/Mate.vue';
 import PartyCard from '@/components/PartyCard.vue';
+import TopBar from '@/components/TopBar.vue';
 
+const crew = ['cherry', 'lemon', '', 'beer', 'berry'];
 const districts = ['', '静安', '黄浦', '徐汇', '长宁', '浦东'];
 const district = ref('');
 const list = ref<Party[]>([]);
-const loading = ref(false);
+const loading = ref(true);
 
 async function load() {
   loading.value = true;
@@ -39,21 +57,29 @@ function pick(d: string) {
   district.value = d;
   load();
 }
+const toGames = () => uni.switchTab({ url: '/pages/games/games' });
 onShow(load);
 onPullDownRefresh(load);
 </script>
 
 <style lang="scss" scoped>
-.hero { position: relative; overflow: hidden; margin: 24rpx; padding: 40rpx 36rpx 36rpx; border-radius: 40rpx; background: $blue; color: $white; }
-.blob { position: absolute; border-radius: 50%; }
-.b1 { width: 300rpx; height: 300rpx; right: -80rpx; top: -90rpx; background: $yellow; }
-.b2 { width: 160rpx; height: 160rpx; right: 30rpx; bottom: -110rpx; background: $pink; }
-.hero-kicker { position: relative; display: inline-block; font-size: 24rpx; font-weight: 900; background: $ink; color: $white; padding: 6rpx 20rpx; border-radius: 999rpx; }
-.hero-price { position: relative; margin-top: 14rpx; line-height: 1; }
-.hero-price .yen { font-size: 48rpx; font-weight: 900; }
-.hero-price .num { font-size: 150rpx; font-weight: 900; letter-spacing: -4rpx; }
-.hero-price .per { font-size: 32rpx; font-weight: 900; margin-left: 6rpx; }
-.hero-sub { position: relative; margin-top: 14rpx; font-size: 26rpx; font-weight: 800; }
-.filters { white-space: nowrap; padding: 4rpx 24rpx 0; }
-.chip { display: inline-block; padding: 14rpx 32rpx; margin-right: 14rpx; border-radius: 999rpx; background: $card; color: $ink; font-weight: 800; &.on { background: $ink; color: $white; } }
+.page { min-height: 100vh; background: $paper; }
+.hero { position: relative; overflow: hidden; height: 700rpx; background: $blue; color: $white; }
+.words { padding: 8rpx 40rpx 0; display: flex; flex-direction: column; }
+.h { font-size: 148rpx; line-height: 1.04; letter-spacing: -4rpx; }
+.sub { margin-top: 18rpx; font-size: 30rpx; font-weight: 700; }
+.crew { position: absolute; left: -26rpx; right: -26rpx; bottom: 0; display: flex; justify-content: space-between; }
+.peek { width: 224rpx; height: 224rpx; margin: 0 -14rpx; animation: up .5s cubic-bezier(.2, 1.6, .4, 1) backwards, bob 2.600s ease-in-out infinite; }
+.peek-i { width: 100%; height: 100%; }
+.you { position: absolute; left: 50%; bottom: 80rpx; width: 156rpx; height: 156rpx; margin-left: -78rpx; border-radius: 50%; background: $yellow; color: $ink; display: flex; align-items: center; justify-content: center; font-size: 84rpx; line-height: 1; animation: call 1.600s ease-in-out infinite; }
+.sheet { position: relative; margin-top: -48rpx; padding-top: 34rpx; border-radius: 52rpx 52rpx 0 0; background: $paper; }
+.filters { white-space: nowrap; padding: 0 0 28rpx 24rpx; box-sizing: border-box; }
+.chip { display: inline-block; padding: 16rpx 32rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; font-size: 28rpx; font-weight: 700; &.on { background: $ink; color: $white; } }
+.none { display: flex; flex-direction: column; align-items: center; padding: 60rpx 40rpx 100rpx; text-align: center; }
+.none-h { font-size: 52rpx; margin-top: 24rpx; }
+.none-p { margin: 8rpx 0 36rpx; font-weight: 600; opacity: .65; }
+.none-b { padding: 0 70rpx; }
+@keyframes up { from { transform: translateY(200rpx); } }
+@keyframes bob { 0%, 100% { transform: none; } 50% { transform: translateY(-14rpx) rotate(3deg); } }
+@keyframes call { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.06); } }
 </style>

@@ -1,28 +1,29 @@
 <template>
   <view class="hall">
+    <TopBar />
     <view class="head">
-      <text class="kicker">FREE · 免费玩</text>
-      <text class="title">今晚<text class="title-alt">玩什么</text></text>
-      <view class="dots"><view v-for="g in games" :key="g.id" class="dot" :style="hueStyle(g.hue)" /></view>
-      <text class="sub">一台手机就能开局的酒桌游戏。</text>
+      <text class="disp title">玩一把</text>
+      <image class="d1" src="/static/art/mate-ice.svg" mode="aspectFit" />
+      <image class="d2" src="/static/art/mate-olive.svg" mode="aspectFit" />
     </view>
+    <text class="sub">一台手机放桌上，七个游戏随便开。</text>
 
     <view class="wall">
-      <view v-for="(g, i) in games" :key="g.id" class="tile" :class="{ wide: i === 0 }" :style="hueStyle(g.hue)" hover-class="mg-btn-hover" @click="open(g.id)">
-        <text class="tile-no">{{ String(i + 1).padStart(2, '0') }}</text>
-        <text class="tile-en">{{ g.en }}</text>
-        <text class="tile-name" :class="{ long: g.name.length > 4 }">{{ g.name }}</text>
-        <text class="tile-blurb">{{ g.blurb }}</text>
-        <view class="chips"><text class="chip">{{ g.tag }}</text><text class="chip">{{ g.players }}</text></view>
+      <view v-for="(g, i) in games" :key="g.id" class="tile" :class="{ wide: i === 0 }" :style="hueStyle(g.hue) + `animation-delay:${i * 50}ms`" hover-class="pressed" @click="open(g.id)">
+        <text class="disp name">{{ g.name }}</text>
+        <text v-if="i === 0" class="blurb">{{ g.blurb }}</text>
+        <text class="people">{{ g.players }}</text>
+        <image class="art" :src="`/static/art/game-${g.id}.svg`" mode="aspectFit" />
       </view>
     </view>
 
-    <text class="foot">理性饮酒 · 未成年人请勿饮酒 · 喝酒不开车</text>
+    <text class="foot">理性饮酒，未成年人请勿饮酒，喝酒不开车。</text>
   </view>
 </template>
 
 <script setup lang="ts">
-// 游戏厅首页：一面撞色色块墙。具体游戏在 minigames 分包里，不占主包体积。
+// 游戏厅首页。具体游戏在 minigames 分包里，不占主包体积。
+import TopBar from '@/components/TopBar.vue';
 import { GAMES, RANKED_GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 
 const games = [...GAMES, ...RANKED_GAMES];
@@ -30,32 +31,25 @@ const open = (id: string) => uni.navigateTo({ url: `/minigames/${id}` });
 </script>
 
 <style lang="scss" scoped>
-$ink: #111114;
-.hall { min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px)); box-sizing: border-box; display: flex; flex-direction: column; padding: 40rpx 28rpx; background: #f4f5f7; color: $ink; }
-.head { display: flex; flex-direction: column; padding: 0 8rpx 40rpx; }
-.kicker { font-size: 24rpx; font-weight: 900; letter-spacing: 8rpx; font-style: italic; }
-.title { font-size: 120rpx; font-weight: 900; line-height: 1.1; letter-spacing: -6rpx; margin-top: 8rpx; }
-.title-alt { color: #ff4b2b; }
-.dots { display: flex; margin: 20rpx 0 16rpx; }
-.dot { width: 28rpx; height: 28rpx; border-radius: 50%; margin-right: 12rpx; background: var(--hue); }
-.sub { font-size: 28rpx; font-weight: 600; opacity: .65; }
-.wall { display: flex; flex-wrap: wrap; justify-content: space-between; }
-.tile {
-  position: relative; overflow: hidden;
-  width: 336rpx; min-height: 330rpx; box-sizing: border-box; margin-bottom: 22rpx; padding: 32rpx 30rpx;
-  display: flex; flex-direction: column; border-radius: 48rpx;
-  background: var(--hue); color: var(--on);
-  &.wide { width: 100%; min-height: 300rpx; }
-}
-/* 压在角落里的超大序号 */
-.tile-no { position: absolute; right: -10rpx; bottom: -56rpx; font-size: 240rpx; font-weight: 900; font-style: italic; line-height: 1; letter-spacing: -12rpx; opacity: .16; }
-.wide .tile-no { font-size: 340rpx; bottom: -84rpx; }
-.tile-en { font-size: 24rpx; font-weight: 900; letter-spacing: 6rpx; font-style: italic; opacity: .75; }
-.tile-name { font-size: 52rpx; font-weight: 900; line-height: 1.15; margin: 12rpx 0 10rpx; letter-spacing: -1rpx; }
-.tile-name.long { font-size: 44rpx; }
-.wide .tile-name { font-size: 96rpx; letter-spacing: -4rpx; }
-.tile-blurb { font-size: 24rpx; font-weight: 600; opacity: .8; flex: 1; position: relative; }
-.chips { display: flex; flex-wrap: wrap; margin-top: 18rpx; position: relative; }
-.chip { font-size: 22rpx; font-weight: 800; padding: 6rpx 20rpx; margin-right: 10rpx; border-radius: 999rpx; background: $ink; color: #fff; }
-.foot { margin-top: auto; padding: 24rpx 0; text-align: center; font-size: 22rpx; font-weight: 600; opacity: .5; letter-spacing: 3rpx; }
+.hall { min-height: calc(100vh - var(--window-bottom, 0px)); box-sizing: border-box; padding-bottom: 30rpx; background: $paper; color: $ink; }
+.head { position: relative; padding: 0 40rpx; }
+.title { font-size: 190rpx; line-height: 1; letter-spacing: -8rpx; }
+.d1, .d2 { position: absolute; width: 130rpx; height: 130rpx; animation: hop 2.400s ease-in-out infinite; }
+.d1 { right: 30rpx; bottom: -56rpx; }
+.d2 { right: 16rpx; bottom: 84rpx; width: 112rpx; height: 112rpx; animation-delay: -1s; }
+.sub { display: block; padding: 14rpx 40rpx 34rpx; font-size: 30rpx; font-weight: 600; }
+.wall { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 24rpx; }
+.tile { position: relative; overflow: hidden; box-sizing: border-box; width: 340rpx; height: 410rpx; margin-bottom: 22rpx; padding: 30rpx; border-radius: 52rpx; background: var(--hue); color: var(--on); display: flex; flex-direction: column; animation: rise .45s cubic-bezier(.2, 1.3, .4, 1) backwards; transition: transform .15s; }
+.pressed { transform: scale(.96); }
+.name { font-size: 48rpx; line-height: 1.1; white-space: nowrap; }
+.people { margin-top: 8rpx; font-size: 26rpx; font-weight: 700; opacity: .85; }
+.art { position: absolute; right: 26rpx; bottom: 0; width: 290rpx; height: 290rpx; }
+.wide { width: 100%; height: 400rpx; padding: 40rpx; }
+.wide .name { font-size: 104rpx; letter-spacing: -4rpx; }
+.wide .blurb { width: 280rpx; margin-top: 14rpx; font-size: 28rpx; font-weight: 600; line-height: 1.45; }
+.wide .people { margin-top: 14rpx; }
+.wide .art { right: 6rpx; width: 372rpx; height: 400rpx; }
+.foot { display: block; text-align: center; padding: 20rpx 0; font-size: 24rpx; font-weight: 500; opacity: .55; }
+@keyframes hop { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-34rpx) rotate(-14deg); } 88% { transform: translateY(0) rotate(4deg); } }
+@keyframes rise { from { transform: translateY(80rpx) scale(.92); } }
 </style>

@@ -1,35 +1,38 @@
 <template>
   <GameShell id="grab" ref="shell">
-    <text class="mg-label">本轮口令</text>
-    <text class="pop target">{{ set.trigger }}</text>
-    <view class="mg-gap" />
-    <text :key="wordKey" class="mg-big pop word">{{ word }}</text>
-    <view class="mg-gap" />
-    <text class="mg-hint">{{ running ? '盯紧了，别被假口令骗到。' : '手机放桌子中间。口令出现，掌心抓、手指逃。' }}</text>
-    <view class="mg-gap" />
-    <view class="mg-seg" :style="{ visibility: running ? 'hidden' : 'visible' }">
-      <view v-for="s in sets" :key="s.trigger" class="mg-seg-item" :class="{ on: s.trigger === set.trigger }" @click="set = s">{{ s.trigger }}</view>
+    <view class="hand" :class="{ ready: running }"><image class="hand-i" src="/static/art/hand.svg" mode="aspectFit" /></view>
+    <view class="mid">
+      <text v-if="!running" class="mg-label">看到这个词就抓</text>
+      <text v-else class="mg-label">等「{{ set.trigger }}」</text>
+      <text :key="wordKey" class="mg-big pop word" :class="{ long: shown.length > 2 }">{{ shown }}</text>
+      <view v-if="!running" class="mg-seg">
+        <view v-for="s in sets" :key="s.trigger" class="mg-seg-item" :class="{ on: s.trigger === set.trigger }" @click="set = s">{{ s.trigger }}</view>
+      </view>
+    </view>
+    <view class="fingers">
+      <image v-for="(f, i) in ['b', 'a', 'c']" :key="f" class="finger" :class="{ nervous: running }" :src="`/static/art/finger-${f}.svg`" mode="aspectFit" :style="{ animationDelay: `-${i * 130}ms` }" />
     </view>
     <template #dock>
-      <view class="mg-btn" :class="{ off: running }" hover-class="mg-btn-hover" @click="randomSet">随机口令</view>
-      <view class="mg-btn main" hover-class="mg-btn-hover" @click="toggle">{{ running ? '停' : '开始' }}</view>
+      <view class="mg-btn main" hover-class="mg-btn-hover" @click="toggle">{{ running ? '停' : '手放好，开始' }}</view>
     </template>
   </GameShell>
 </template>
 
 <script setup lang="ts">
 // 抓手指：手机当庄家蹦词，口令词一出全屏闪爆。
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onHide, onUnload } from '@dcloudio/uni-app';
 import GameShell from './components/GameShell.vue';
-import { buildRound, pick } from './core/index.js';
+import { buildRound } from './core/index.js';
 import { GRAB_SETS, GRAB_FILLERS } from './content.js';
 import { tap, thud, type ShellRef } from './fx';
 
 const sets = GRAB_SETS;
 const shell = ref<ShellRef>();
 const set = ref(sets[0]);
-const word = ref('准备');
+const word = ref('');
+// 没开始时大字就是口令本身，开始后是正在念的词
+const shown = computed(() => (running.value ? word.value : set.value.trigger));
 const wordKey = ref(0);
 const running = ref(false);
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -38,13 +41,9 @@ function show(text: string) {
   word.value = text;
   wordKey.value++; // 换 key 重新触发入场动画
 }
-function randomSet() {
-  set.value = pick(Math.random, sets);
-}
 function stop() {
   clearTimeout(timer);
   running.value = false;
-  show('准备');
 }
 function toggle() {
   if (running.value) return stop();
@@ -64,7 +63,7 @@ function toggle() {
         thud();
         running.value = false;
         show(item.word);
-        shell.value?.flash({ title: item.word, lines: ['抓！被抓住的喝', '一个没抓到，掌心喝'], onClose: () => show('再来') });
+        shell.value?.flash({ title: item.word, art: 'game-grab', lines: ['被抓住的手指喝', '一个都没抓到，掌心喝'] });
       } else {
         show(item.word);
         tap();
@@ -80,8 +79,13 @@ onUnload(() => clearTimeout(timer));
 </script>
 
 <style lang="scss" scoped>
-.target { font-size: 48rpx; letter-spacing: 8rpx; margin-top: 12rpx; padding: 6rpx 36rpx; border-radius: 999rpx; background: #111114; color: #fff; }
-.word { min-height: 200rpx; animation: mg-in .16s ease-out; }
+.hand { height: 330rpx; margin-top: -40rpx; transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); &.ready { transform: translateY(-46rpx) rotate(-3deg); } }
+.hand-i { width: 380rpx; height: 440rpx; margin-top: -90rpx; }
+.mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.word { line-height: 1.2; animation: mg-in .16s ease-out; margin-bottom: 14rpx; &.long { font-size: 180rpx; } }
+.fingers { display: flex; justify-content: center; height: 300rpx; margin-bottom: -24rpx; overflow: hidden; }
+.finger { flex: none; width: 330rpx; height: 330rpx; margin: 0 -62rpx; &.nervous { animation: jitter .34s ease-in-out infinite alternate; } }
+@keyframes jitter { from { transform: translateY(0); } to { transform: translateY(16rpx); } }
 </style>
 
 <style lang="scss">

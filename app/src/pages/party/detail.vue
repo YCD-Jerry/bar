@@ -1,46 +1,57 @@
 <template>
-  <view v-if="p">
-    <view class="card">
-      <view class="title">{{ p.title }}</view>
-      <view class="muted line" @click="goBar">📍 {{ p.bar?.name }} · {{ p.bar?.address }} ›</view>
-      <view class="muted line">🕙 {{ time(p.startAt) }} 开场 · {{ time(p.deadlineAt) }} 截止报名</view>
-      <view class="muted line">🛋 {{ p.tableType }} · {{ p.minPeople }} 人成局 · 最多 {{ p.maxPeople }} 人</view>
-      <view class="desc" v-if="p.description">{{ p.description }}</view>
+  <view v-if="p" class="page" :style="{ background: tone }">
+    <TopBar back />
+    <view class="head">
+      <text class="disp-dyn title">{{ p.title }}</text>
+      <text v-if="p.description" class="desc">{{ p.description }}</text>
     </view>
+    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" />
 
-    <view class="card">
-      <view class="row"><text>已报名</text><text class="muted">{{ p.paidCount }} 人已付款 / 剩 {{ p.seatsLeft }} 座</text></view>
-      <view class="members">
-        <view v-for="(m, i) in p.members" :key="i" class="avatar">{{ (m.nickname || '酒')[0] }}</view>
+    <view class="sheet">
+      <view class="info">
+        <view class="ico" style="background: #ffd400"><image src="/static/art/i-clock.svg" mode="aspectFit" /></view>
+        <view class="col"><text class="strong">{{ when(p.startAt) }} 开场</text><text class="soft">{{ when(p.deadlineAt) }} 截止报名</text></view>
+      </view>
+      <view class="info" @click="goBar">
+        <view class="ico" style="background: #ff8fbf"><image src="/static/art/i-pin.svg" mode="aspectFit" /></view>
+        <view class="col"><text class="strong">{{ p.bar?.name }}</text><text class="soft">{{ p.bar?.district }}，{{ p.bar?.address }}</text></view>
+        <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
+      </view>
+      <view class="info">
+        <view class="ico" style="background: #c6f432"><image src="/static/art/i-sofa.svg" mode="aspectFit" /></view>
+        <view class="col"><text class="strong">{{ p.tableType }}，最多坐 {{ p.maxPeople }} 人</text><text class="soft">满 {{ p.minPeople }} 人成局</text></view>
+      </view>
+
+      <view class="safe">
+        <image class="safe-art" src="/static/art/umbrella.svg" mode="aspectFit" />
+        <text class="disp safe-h">没凑齐，钱原路退</text>
+        <text class="safe-p">截止前不想去了，随时取消，全额退。</text>
+        <text class="safe-p">到了没座位，或者跟说的不一样，直接找我们售后。</text>
       </view>
     </view>
 
-    <view class="card guarantee">
-      <view>🛡 平台保障</view>
-      <view class="muted">· 截止前未成局，全额原路退款</view>
-      <view class="muted">· 截止前可随时取消，全额退款</view>
-      <view class="muted">· 到场无座/货不对板，可发起售后</view>
-    </view>
-
     <view class="footer">
-      <view><text class="price big">¥{{ yuan(p.userPrice) }}</text><text class="muted"> /人</text></view>
+      <view class="pay"><text class="disp yen">¥</text><text class="disp amt">{{ yuan(p.userPrice) }}</text><text class="per">一位</text></view>
       <button class="btn join" :disabled="p.status !== 'open' || busy" @click="join">{{ p.status === 'open' ? '立即报名' : PARTY_STATUS[p.status] }}</button>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Party } from '@/api/types';
-import { PARTY_STATUS, time, yuan } from '@/utils/format';
+import PartyTable from '@/components/PartyTable.vue';
+import TopBar from '@/components/TopBar.vue';
+import { PARTY_STATUS, partyTone, when, yuan } from '@/utils/format';
 import { payOrder } from '@/utils/pay';
 import { requireLogin } from '@/store/user';
 import { track } from '@/utils/track';
 
 const p = ref<Party>();
 const busy = ref(false);
+const tone = computed(() => partyTone(p.value?.id ?? 0));
 let id = 0;
 
 const load = async () => (p.value = await api.party(id));
@@ -72,14 +83,25 @@ async function join() {
 </script>
 
 <style lang="scss" scoped>
-.title { font-size: 44rpx; font-weight: 900; letter-spacing: -1rpx; }
-.line { margin-top: 14rpx; }
-.desc { margin-top: 20rpx; line-height: 1.6; }
-.members { display: flex; flex-wrap: wrap; margin-top: 20rpx; }
-.avatar { width: 72rpx; height: 72rpx; border-radius: 50%; background: $pink; color: $ink; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 16rpx 16rpx 0; }
-.guarantee { background: $teal; color: $white; .muted { color: rgba(255, 255, 255, .85); } }
-.guarantee view { margin-top: 8rpx; font-weight: 800; }
-.footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom)); background: $card; box-shadow: 0 -8rpx 30rpx rgba(17, 17, 20, .06); }
-.big { font-size: 56rpx; font-weight: 900; }
-.join { margin: 0; padding: 0 60rpx; }
+.page { min-height: 100vh; color: $ink; display: flex; flex-direction: column; }
+.head { padding: 12rpx 40rpx 40rpx; display: flex; flex-direction: column; }
+.title { font-size: 92rpx; line-height: 1.08; letter-spacing: -2rpx; }
+.desc { margin-top: 14rpx; font-size: 30rpx; font-weight: 600; line-height: 1.5; opacity: .8; }
+.sheet { flex: 1; margin-top: 48rpx; padding: 26rpx 24rpx calc(210rpx + env(safe-area-inset-bottom)); border-radius: 52rpx 52rpx 0 0; background: $paper; }
+.info { display: flex; align-items: center; padding: 18rpx 14rpx; }
+.ico { flex: none; width: 92rpx; height: 92rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center; margin-right: 26rpx; image { width: 46rpx; height: 46rpx; } }
+.col { flex: 1; display: flex; flex-direction: column; }
+.strong { font-size: 34rpx; font-weight: 800; }
+.soft { font-size: 26rpx; font-weight: 500; opacity: .6; margin-top: 2rpx; }
+.go { width: 32rpx; height: 32rpx; }
+.safe { position: relative; overflow: hidden; margin-top: 26rpx; padding: 40rpx 270rpx 40rpx 36rpx; border-radius: 52rpx; background: $blue; color: $white; display: flex; flex-direction: column; }
+.safe-art { position: absolute; right: 4rpx; bottom: -20rpx; width: 270rpx; height: 270rpx; }
+.safe-h { font-size: 46rpx; line-height: 1.15; }
+.safe-p { margin-top: 14rpx; font-size: 26rpx; font-weight: 600; line-height: 1.5; }
+.footer { position: fixed; z-index: 5; left: var(--window-left, 0); right: var(--window-right, 0); bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 22rpx 28rpx calc(22rpx + env(safe-area-inset-bottom)) 40rpx; background: $white; border-radius: 44rpx 44rpx 0 0; }
+.pay { line-height: 1; }
+.yen { font-size: 38rpx; }
+.amt { font-size: 84rpx; letter-spacing: -2rpx; }
+.per { font-size: 26rpx; font-weight: 700; opacity: .6; margin-left: 8rpx; }
+.join { margin: 0; height: 108rpx; line-height: 108rpx; padding: 0 76rpx; font-size: 42rpx; }
 </style>

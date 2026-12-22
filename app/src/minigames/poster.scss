@@ -8,7 +8,7 @@ $mg-white: #ffffff;
 .mg-page {
   position: relative;
   overflow: hidden;
-  min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px));
+  min-height: 100vh;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -16,34 +16,27 @@ $mg-white: #ffffff;
   color: var(--on);
   font-weight: 600;
 }
-/* 背景里的大几何图形：一个圆、一道弧 */
-.mg-page::before, .mg-page::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
-.mg-page::before { width: 620rpx; height: 620rpx; right: -240rpx; top: -200rpx; background: rgba(255, 255, 255, .16); }
-.mg-page::after { width: 520rpx; height: 520rpx; left: -300rpx; bottom: 120rpx; border: 56rpx solid rgba(17, 17, 20, .07); }
-.mg-top, .mg-stage, .mg-dock { position: relative; z-index: 1; }
-
-.mg-top { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 32rpx 0; }
-.mg-en { font-size: 30rpx; font-weight: 900; letter-spacing: 6rpx; font-style: italic; }
-.mg-pill { padding: 12rpx 34rpx; border-radius: 999rpx; background: $mg-ink; color: $mg-white; font-size: 26rpx; font-weight: 800; }
 .mg-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24rpx 40rpx; text-align: center; }
 .mg-stage > .mg-gap { height: 40rpx; }
 .mg-dock { display: flex; padding: 16rpx 28rpx calc(40rpx + env(safe-area-inset-bottom)); }
 .mg-btn {
-  flex: 1; margin: 0 10rpx; height: 116rpx; border-radius: 999rpx;
+  flex: 1; margin: 0 10rpx; height: 124rpx; border-radius: 999rpx; transition: transform .12s;
   display: flex; align-items: center; justify-content: center;
-  font-size: 38rpx; font-weight: 900; letter-spacing: 4rpx; white-space: nowrap;
+  font-size: 44rpx; white-space: nowrap;
   background: $mg-white; color: $mg-ink;
   &.main { background: $mg-ink; color: $mg-white; }
   &.off { opacity: .35; pointer-events: none; }
 }
 .mg-btn-hover { transform: scale(.96); }
 
-.pop { font-weight: 900; }
+/* 大字统一用标题字体 */
+.pop, .mg-btn, .mg-big, .mg-mid, .mg-stepper-val, .mg-flash-title, .mg-sheet-title { font-family: 'ZujuDisplay', 'ZujuFull', 'PingFang SC', sans-serif; font-weight: 700; }
+.mg-rules { width: 76rpx; height: 76rpx; border-radius: 50%; background: $mg-white; color: $mg-ink; display: flex; align-items: center; justify-content: center; font-size: 42rpx; }
 .block { background: $mg-white; color: $mg-ink; border-radius: 48rpx; }
-.mg-label { font-size: 26rpx; font-weight: 800; letter-spacing: 8rpx; opacity: .7; }
-.mg-hint { font-size: 28rpx; max-width: 560rpx; line-height: 1.5; opacity: .8; }
-.mg-big { font-size: 200rpx; font-weight: 900; line-height: 1.1; letter-spacing: -4rpx; }
-.mg-mid { font-size: 60rpx; font-weight: 900; line-height: 1.3; }
+.mg-label { font-size: 30rpx; font-weight: 700; }
+.mg-hint { font-size: 30rpx; font-weight: 600; max-width: 600rpx; line-height: 1.5; }
+.mg-big { font-size: 230rpx; line-height: 1.1; letter-spacing: -4rpx; }
+.mg-mid { font-size: 68rpx; line-height: 1.25; }
 
 .mg-seg { display: inline-flex; padding: 8rpx; border-radius: 999rpx; background: rgba(17, 17, 20, .14); }
 .mg-seg-item { padding: 16rpx 32rpx; border-radius: 999rpx; font-size: 28rpx; font-weight: 800;
@@ -51,20 +44,26 @@ $mg-white: #ffffff;
 }
 .mg-stepper { display: flex; align-items: center; }
 .mg-round { width: 96rpx; height: 96rpx; border-radius: 50%; background: $mg-white; color: $mg-ink; display: flex; align-items: center; justify-content: center; font-size: 52rpx; font-weight: 900; }
-.mg-stepper-val { min-width: 160rpx; font-size: 96rpx; font-weight: 900; line-height: 1; }
+.mg-stepper-val { min-width: 160rpx; padding: 0 30rpx; white-space: nowrap; font-size: 110rpx; line-height: 1; }
 
 .mg-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; background: rgba(17, 17, 20, .6); display: flex; align-items: flex-end; }
 .mg-sheet { width: 100%; box-sizing: border-box; background: $mg-white; color: $mg-ink; border-radius: 56rpx 56rpx 0 0; padding: 48rpx 44rpx calc(44rpx + env(safe-area-inset-bottom)); text-align: left; }
-.mg-sheet-title { font-size: 48rpx; font-weight: 900; margin-bottom: 28rpx; }
+.mg-sheet-title { font-size: 60rpx; margin-bottom: 28rpx; }
 .mg-rule { display: flex; margin-bottom: 22rpx; font-size: 30rpx; line-height: 1.5; }
 .mg-rule-no { flex: none; width: 48rpx; height: 48rpx; margin-right: 20rpx; border-radius: 50%; background: var(--hue); color: var(--on); font-weight: 900; font-size: 26rpx; text-align: center; line-height: 48rpx; }
 
-/* 全屏结果：黑底，大字用游戏色 */
-.mg-flash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48rpx; text-align: center; background: $mg-ink; color: $mg-white; animation: mg-pop .28s cubic-bezier(.2, 1.6, .4, 1); }
-.mg-flash-title { font-size: 230rpx; font-weight: 900; line-height: 1.1; letter-spacing: -6rpx; color: var(--hue); }
-.mg-flash-line { font-size: 38rpx; font-weight: 800; margin-top: 16rpx; }
-.mg-flash-tip { font-size: 26rpx; opacity: .6; margin-top: 44rpx; }
+/* 全屏结果：游戏色铺满，光芒慢转，角色蹦出来 */
+.mg-flash { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 30; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48rpx; text-align: center; background: var(--hue); color: var(--on); animation: mg-wipe .36s cubic-bezier(.3, .9, .3, 1); }
+.mg-rays { position: absolute; left: 50%; top: 40%; width: 2200rpx; height: 2200rpx; margin: -1100rpx 0 0 -1100rpx; animation: mg-spin 40s linear infinite; }
+.mg-confetti { position: absolute; left: 0; right: 0; top: 60rpx; width: 100%; height: 600rpx; animation: mg-fall .9s cubic-bezier(.2, .8, .4, 1); }
+.mg-flash-art { position: relative; width: 420rpx; height: 420rpx; animation: mg-pop .5s .08s cubic-bezier(.2, 1.8, .4, 1) backwards; }
+.mg-flash-title { position: relative; font-size: 210rpx; line-height: 1.1; letter-spacing: -6rpx; white-space: nowrap; animation: mg-pop .45s .16s cubic-bezier(.2, 1.8, .4, 1) backwards; &.long { font-size: 150rpx; } }
+.mg-flash-line { position: relative; font-size: 38rpx; font-weight: 800; margin-top: 14rpx; }
+.mg-flash-tip { position: relative; font-size: 28rpx; font-weight: 600; margin-top: 52rpx; opacity: .7; }
 
+@keyframes mg-wipe { from { clip-path: circle(0 at 50% 60%); } to { clip-path: circle(140% at 50% 60%); } }
+@keyframes mg-spin { to { transform: rotate(360deg); } }
+@keyframes mg-fall { from { transform: translateY(-600rpx); } }
 @keyframes mg-pop { from { transform: scale(.7); opacity: 0; } }
 @keyframes mg-in { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
 @keyframes mg-shake { from { transform: translate(-8rpx, 6rpx) rotate(-14deg); } to { transform: translate(8rpx, -6rpx) rotate(14deg); } }

@@ -1,17 +1,15 @@
 <template>
   <GameShell id="fuse" ref="shell">
-    <view :key="tickKey" class="bomb block" :class="{ tick: burning }"><text class="bomb-text pop">{{ burning ? '!' : '?' }}</text></view>
-    <view class="mg-gap" />
-    <text class="mg-label">本轮题目</text>
-    <text class="mg-mid topic">{{ topic }}</text>
-    <text class="mg-hint">{{ burning ? '说完马上传给下一位！' : '点燃后，说一个答案就把手机传下去。' }}</text>
+    <view class="phone" :class="{ burning }"><view :key="tickKey" class="beat" :class="{ on: burning }"><image class="phone-i" :src="`/static/art/phone-${burning ? 'panic' : 'calm'}.svg`" mode="aspectFit" /></view></view>
+    <text :key="topic" class="mg-mid topic">{{ topic }}</text>
+    <text class="mg-hint">{{ burning ? '说完马上传给下一位' : '点燃后轮流说一个，说完就把手机传下去。' }}</text>
     <view class="mg-gap" />
     <view class="mg-seg" :style="{ visibility: burning ? 'hidden' : 'visible' }">
       <view v-for="p in presets" :key="p.value" class="mg-seg-item" :class="{ on: p.value === preset }" @click="preset = p.value">{{ p.label }}</view>
     </view>
     <template #dock>
       <view class="mg-btn" :class="{ off: burning }" hover-class="mg-btn-hover" @click="topic = deck.draw()">换题</view>
-      <view class="mg-btn main" :class="{ off: burning }" hover-class="mg-btn-hover" @click="light">{{ burning ? '燃烧中' : '点燃' }}</view>
+      <view class="mg-btn main" :class="{ off: burning }" hover-class="mg-btn-hover" @click="light">{{ burning ? '快传' : '点燃' }}</view>
     </template>
   </GameShell>
 </template>
@@ -52,19 +50,19 @@ function tick() {
 function explode() {
   thud();
   burning.value = false;
-  shell.value?.flash({ title: '嘭', lines: ['炸在谁手里，谁喝'], onClose: () => (topic.value = deck.draw()) });
+  shell.value?.flash({ title: '炸了', hue: 'amber', art: 'bomb-panic', lines: ['手机在谁手里，谁喝'], onClose: () => (topic.value = deck.draw()) });
 }
 
 onUnload(() => clearTimeout(timer));
 </script>
 
 <style lang="scss" scoped>
-.bomb.block { width: 360rpx; height: 360rpx; border-radius: 50%; background: #fff; color: #111114; display: flex; align-items: center; justify-content: center;
-  &.tick { animation: tick .14s ease-out; }
-}
-.bomb-text { font-size: 180rpx; font-weight: 900; }
-.topic { margin: 20rpx 0; max-width: 620rpx; }
-@keyframes tick { from { transform: scale(1.08); } }
+.phone { &.burning { animation: sway .5s ease-in-out infinite alternate; } }
+.beat.on { animation: beat .16s ease-out; }
+.phone-i { width: 430rpx; height: 470rpx; }
+.topic { margin: 26rpx 0 14rpx; max-width: 640rpx; animation: mg-in .22s ease-out; }
+@keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes beat { from { transform: scale(1.1); } }
 </style>
 
 <style lang="scss">

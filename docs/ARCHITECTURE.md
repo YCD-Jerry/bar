@@ -93,6 +93,7 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 
 - 接口全部集中在 `src/api/index.ts`，页面不直接写 URL。
 - 支付统一走 `src/utils/pay.ts`，自动区分 mock / 小程序 / APP。
+- 设计语言、组件和插画用法见 [DESIGN.md](DESIGN.md)。
 - 主题色在 `src/uni.scss`，UI 精修从这里和各页面 `<style>` 开始。
 - 用户端和组局人端在同一个应用里，组局人页面放在分包里，不影响小程序主包体积。以后要拆成两个小程序，把 `organizer/` 拿出去即可。
 
