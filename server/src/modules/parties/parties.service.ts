@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, LessThan, MoreThan, Repository } from 'typeorm';
 import { Organizer, Party, User } from '../../entities';
 import { OrderStatus, OrganizerStatus, PartyStatus, UserRole } from '../../common/enums';
+import { publicParty } from '../../common/public-view';
 import { BizException, ErrorCode } from '../../common/biz.exception';
 import { OrdersService } from '../orders/orders.service';
 import { LedgerService } from '../settlements/ledger.service';
@@ -55,9 +56,7 @@ export class PartiesService {
 
   /** C 端不暴露营销成本与到手价 */
   private toPublic(p: Party) {
-    const { tableCost, organizerPrice, version, ...rest } = p;
-    void tableCost; void organizerPrice; void version;
-    return { ...rest, seatsLeft: p.maxPeople - p.joinedCount };
+    return { ...publicParty(p), seatsLeft: p.maxPeople - p.joinedCount };
   }
 
   // ---------------- B 端（组局人） ----------------
@@ -146,8 +145,9 @@ export class PartiesService {
     if ([PartyStatus.CANCELLED, PartyStatus.FINISHED].includes(p.status)) return p;
     await this.parties.update(p.id, { status: PartyStatus.CANCELLED });
     for (const o of await this.orders.byParty(p.id)) {
-      if (o.status === OrderStatus.PENDING) await this.orders.releaseSeat(o, OrderStatus.CANCELLED, reason);
-      else await this.orders.refundOne(o, reason, false);
+      // 释放失败说明用户刚好在这一刻付了款，改走退款
+      const released = o.status === OrderStatus.PENDING && (await this.orders.releaseSeat(o, OrderStatus.CANCELLED, reason));
+      if (!released) await this.orders.refundOne(o, reason, false);
     }
     return this.parties.findOneByOrFail({ id: p.id });
   }
@@ -175,8 +175,8 @@ export class PartiesService {
       await this.parties.manager.transaction(async (em) => {
         await em.update(Party, p.id, { status: PartyStatus.FINISHED });
         await this.ledger.release(em, p.id);
+        await this.orders.completeParty(em, p.id);
       });
-      await this.orders.completeParty(p.id);
     }
     return due.length;
   }

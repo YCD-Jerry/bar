@@ -9,6 +9,8 @@ export interface Range {
 }
 
 const PAID = [OrderStatus.PAID, OrderStatus.COMPLETED];
+/** 返回 'YYYY-MM-DD' 文本。不能直接用 DATE()：MySQL 驱动会转成 Date 对象，再换算时区会差一天 */
+const DAY = (col: string) => `CAST(DATE(${col}) AS CHAR)`;
 const num = (v: unknown) => Number(v ?? 0);
 
 /**
@@ -83,19 +85,17 @@ export class StatsService {
     const r = [from, to];
     const [usage, users, orders] = await Promise.all([
       this.q(
-        `SELECT DATE(createdAt) AS day, COUNT(DISTINCT deviceId) AS dau,
+        `SELECT ${DAY('createdAt')} AS day, COUNT(DISTINCT deviceId) AS dau,
                 SUM(CASE WHEN event = 'app_launch' THEN 1 ELSE 0 END) AS launches,
                 SUM(CASE WHEN event = 'page_view' THEN 1 ELSE 0 END) AS pageViews
-         FROM analytics_events WHERE createdAt >= ? AND createdAt < ? GROUP BY DATE(createdAt)`, r),
-      this.q(`SELECT DATE(createdAt) AS day, COUNT(*) AS newUsers FROM users WHERE createdAt >= ? AND createdAt < ? GROUP BY DATE(createdAt)`, r),
+         FROM analytics_events WHERE createdAt >= ? AND createdAt < ? GROUP BY ${DAY('createdAt')}`, r),
+      this.q(`SELECT ${DAY('createdAt')} AS day, COUNT(*) AS newUsers FROM users WHERE createdAt >= ? AND createdAt < ? GROUP BY ${DAY('createdAt')}`, r),
       this.q(
-        `SELECT DATE(paidAt) AS day, COUNT(*) AS paidOrders, SUM(amount) AS gmv, SUM(platformAmount) AS platformRevenue
-         FROM orders WHERE paidAt >= ? AND paidAt < ? AND status IN ('${PAID.join("','")}') GROUP BY DATE(paidAt)`, r),
+        `SELECT ${DAY('paidAt')} AS day, COUNT(*) AS paidOrders, SUM(amount) AS gmv, SUM(platformAmount) AS platformRevenue
+         FROM orders WHERE paidAt >= ? AND paidAt < ? AND status IN ('${PAID.join("','")}') GROUP BY ${DAY('paidAt')}`, r),
     ]);
     const days = new Map<string, Record<string, number | string>>();
-    const key = (d: unknown) => (d instanceof Date ? d.toISOString() : String(d)).slice(0, 10);
-    const row = (d: unknown) => {
-      const k = key(d);
+    const row = (k: string) => {
       if (!days.has(k)) days.set(k, { day: k, dau: 0, launches: 0, pageViews: 0, newUsers: 0, paidOrders: 0, gmv: 0, platformRevenue: 0 });
       return days.get(k)!;
     };
@@ -128,7 +128,7 @@ export class StatsService {
       this.one(`SELECT COUNT(DISTINCT deviceId) AS n FROM analytics_events WHERE createdAt >= ? AND createdAt < ?`, r),
       this.one(`SELECT COUNT(DISTINCT deviceId) AS n FROM analytics_events WHERE event = 'page_view' AND page = 'pages/party/detail' AND createdAt >= ? AND createdAt < ?`, r),
       this.one(`SELECT COUNT(DISTINCT userId) AS n FROM orders WHERE createdAt >= ? AND createdAt < ?`, r),
-      this.one(`SELECT COUNT(DISTINCT userId) AS n FROM orders WHERE paidAt >= ? AND paidAt < ? AND status IN ('${PAID.join("','")}', '${OrderStatus.REFUNDED}')`, r),
+      this.one(`SELECT COUNT(DISTINCT userId) AS n FROM orders WHERE paidAt >= ? AND paidAt < ? AND status IN ('${PAID.join("','")}', '${OrderStatus.REFUNDING}', '${OrderStatus.REFUNDED}')`, r),
     ]);
     return [
       { step: '访问', value: num(visit.n) },

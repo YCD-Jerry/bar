@@ -1,5 +1,5 @@
 export type PartyStatus = 'open' | 'full' | 'confirmed' | 'cancelled' | 'finished';
-export type OrderStatus = 'pending' | 'paid' | 'cancelled' | 'refunded' | 'completed';
+export type OrderStatus = 'pending' | 'paid' | 'cancelled' | 'refunding' | 'refunded' | 'completed';
 
 export interface Bar {
   id: number;

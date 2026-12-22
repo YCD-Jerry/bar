@@ -1,19 +1,15 @@
 /**
  * 端到端：组局人发局 → 用户报名 → 模拟支付 → 满员/防超卖 → 退款 → 截止成局 → 结算。
- * 使用内存 SQLite，无需 MySQL/Redis。
+ * 默认用内存 SQLite；npm run test:e2e:mysql 会改用真实 MySQL + Redis（见 test/env.ts）。
  */
-process.env.DB_TYPE = 'better-sqlite3';
-process.env.DB_NAME = ':memory:';
-process.env.REDIS_URL = '';
-process.env.PAY_PROVIDER = 'mock';
-process.env.NODE_ENV = 'test';
-
+import './env';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { setupApp } from '../src/bootstrap';
+import { resetStores } from './env';
 import { Bar, Party } from '../src/entities';
 import { PartiesService } from '../src/modules/parties/parties.service';
 
@@ -34,6 +30,7 @@ describe('组局主流程', () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = setupApp(mod.createNestApplication());
     await app.init();
+    await resetStores(app);
     http = request(app.getHttpServer());
   });
   afterAll(() => app.close());
@@ -144,6 +141,7 @@ describe('管理后台：埋点、统计、权限', () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = setupApp(mod.createNestApplication());
     await app.init();
+    await resetStores(app);
     http = request(app.getHttpServer());
     ds = app.get(DataSource);
   });

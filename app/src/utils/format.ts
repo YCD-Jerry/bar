@@ -12,5 +12,5 @@ export const PARTY_STATUS: Record<string, string> = {
   open: '招募中', full: '已满员', confirmed: '已成局', cancelled: '已取消', finished: '已结束',
 };
 export const ORDER_STATUS: Record<string, string> = {
-  pending: '待支付', paid: '已支付', cancelled: '已取消', refunded: '已退款', completed: '已完成',
+  pending: '待支付', paid: '已支付', cancelled: '已取消', refunding: '退款中', refunded: '已退款', completed: '已完成',
 };

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { LedgerEntry, Order, Party } from '../../entities';
-import { LedgerStatus, LedgerType } from '../../common/enums';
+import { LedgerStatus, LedgerType, PartyStatus } from '../../common/enums';
 
 /**
  * 营销收入账本。
@@ -18,7 +18,9 @@ export class LedgerService {
   }
 
   reversal(em: EntityManager, order: Order, party: Party) {
-    return em.save(LedgerEntry, { organizerId: party.organizerId, orderId: order.id, partyId: party.id, amount: -order.organizerAmount, type: LedgerType.REVERSAL });
+    return em.save(LedgerEntry, { organizerId: party.organizerId, orderId: order.id, partyId: party.id, amount: -order.organizerAmount, type: LedgerType.REVERSAL,
+      // 活动已结束时收入已解冻，冲回也要从可提现余额里扣，否则营销能多提这笔钱
+      status: party.status === PartyStatus.FINISHED ? LedgerStatus.AVAILABLE : LedgerStatus.PENDING });
   }
 
   release(em: EntityManager, partyId: number) {
