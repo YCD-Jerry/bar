@@ -39,14 +39,14 @@ const open = (id: string) => uni.navigateTo({ url: `/minigames/${id}` });
 .d2 { right: 16rpx; bottom: 84rpx; width: 112rpx; height: 112rpx; animation-delay: -1s; }
 .sub { display: block; padding: 14rpx 40rpx 34rpx; font-size: 30rpx; font-weight: 600; }
 .wall { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 0 24rpx; }
-.tile { position: relative; overflow: hidden; box-sizing: border-box; width: 340rpx; height: 410rpx; margin-bottom: 22rpx; padding: 30rpx; border-radius: 52rpx; background: var(--hue); color: var(--on); display: flex; flex-direction: column; animation: rise .45s cubic-bezier(.2, 1.3, .4, 1) backwards; transition: transform .15s; }
+.tile { position: relative; overflow: hidden; box-sizing: border-box; width: calc(50% - 11rpx); height: 410rpx; margin-bottom: 22rpx; padding: 30rpx; border-radius: 52rpx; background: var(--hue); color: var(--on); display: flex; flex-direction: column; animation: rise .45s cubic-bezier(.2, 1.3, .4, 1) backwards; transition: transform .15s; }
 .pressed { transform: scale(.96); }
 .name { font-size: 48rpx; line-height: 1.1; white-space: nowrap; }
 .people { margin-top: 8rpx; font-size: 26rpx; font-weight: 700; opacity: .85; }
 .art { position: absolute; right: 26rpx; bottom: 0; width: 290rpx; height: 290rpx; }
 .wide { width: 100%; height: 400rpx; padding: 40rpx; }
 .wide .name { font-size: 104rpx; letter-spacing: -4rpx; }
-.wide .blurb { width: 280rpx; margin-top: 14rpx; font-size: 28rpx; font-weight: 600; line-height: 1.45; }
+.wide .blurb { width: 300rpx; margin-top: 14rpx; font-size: 28rpx; font-weight: 600; line-height: 1.45; }
 .wide .people { margin-top: 14rpx; }
 .wide .art { right: 6rpx; width: 372rpx; height: 400rpx; }
 .foot { display: block; text-align: center; padding: 20rpx 0; font-size: 24rpx; font-weight: 500; opacity: .55; }

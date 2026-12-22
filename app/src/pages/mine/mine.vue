@@ -78,7 +78,7 @@ const logout = () => userStore.logout();
 .hero-mate { flex: none; width: 330rpx; height: 330rpx; }
 .pop { animation: pop .38s cubic-bezier(.2, 1.7, .4, 1); }
 .tiles { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 24rpx; }
-.tile { position: relative; overflow: hidden; box-sizing: border-box; width: 340rpx; height: 340rpx; margin-bottom: 22rpx; padding: 32rpx; border-radius: 52rpx; transition: transform .15s; }
+.tile { position: relative; overflow: hidden; box-sizing: border-box; width: calc(50% - 11rpx); height: 340rpx; margin-bottom: 22rpx; padding: 32rpx; border-radius: 52rpx; transition: transform .15s; }
 .pressed { transform: scale(.96); }
 .wide { width: 100%; height: 260rpx; }
 .t { display: block; font-size: 48rpx; line-height: 1.1; }
