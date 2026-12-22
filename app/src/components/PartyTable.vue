@@ -3,19 +3,20 @@
   <view class="wrap" :style="{ width: box.w + 'rpx', height: box.h + 'rpx' }">
     <view class="top" :style="topStyle">
       <text class="disp big" :class="{ lg: large }">{{ headline }}</text>
-      <text class="small">{{ joined }} / {{ max }} 人</text>
+      <text class="small">{{ t('{a} / {b} 人', { a: joined, b: max }) }}</text>
     </view>
     <view
       v-for="(s, i) in seats" :key="i" class="seat" :class="{ vacant: i >= joined, next: i === joined && open && invite }"
       :style="{ left: s.x + 'rpx', top: s.y + 'rpx', width: box.seat + 'rpx', height: box.seat + 'rpx', animationDelay: i * 45 + 'ms' }"
     >
       <Mate v-if="i < joined" :index="seed + i * 5" :size="box.seat" />
-      <text v-else-if="i === joined && open && invite" class="disp you" :style="{ fontSize: box.seat * 0.48 + 'rpx' }">你</text>
+      <text v-else-if="i === joined && open && invite" class="disp you" :style="{ fontSize: box.seat * (lang === 'zh' ? 0.48 : 0.36) + 'rpx' }">{{ t('你') }}</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { lang, t } from '@/utils/i18n';
 import { computed } from 'vue';
 import Mate from './Mate.vue';
 
@@ -48,9 +49,9 @@ const topStyle = computed(() => {
 });
 const headline = computed(() => {
   if (props.label) return props.label; // 已成局、已取消等
-  if (!props.open) return '满座';
-  if (props.joined < props.min) return `差 ${props.min - props.joined} 人成局`;
-  return props.joined < props.max ? `还剩 ${props.max - props.joined} 座` : '满座';
+  if (!props.open) return t('满座');
+  if (props.joined < props.min) return t('差 {n} 人成局', { n: props.min - props.joined });
+  return props.joined < props.max ? t('还剩 {n} 座', { n: props.max - props.joined }) : t('满座');
 });
 </script>
 

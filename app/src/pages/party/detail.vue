@@ -5,39 +5,40 @@
       <text class="disp-dyn title">{{ p.title }}</text>
       <text v-if="p.description" class="desc">{{ p.description }}</text>
     </view>
-    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :label="['open', 'full'].includes(p.status) ? '' : PARTY_STATUS[p.status]" />
+    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :label="['open', 'full'].includes(p.status) ? '' : t(PARTY_STATUS[p.status])" />
 
     <view class="sheet">
       <view class="info">
         <view class="ico" style="background: #ffd400"><image src="/static/art/i-clock.svg" mode="aspectFit" /></view>
-        <view class="col"><text class="strong">{{ when(p.startAt) }} 开场</text><text class="soft">{{ when(p.deadlineAt) }} 截止报名</text></view>
+        <view class="col"><text class="strong">{{ t('{t} 开场', { t: when(p.startAt) }) }}</text><text class="soft">{{ t('{t} 截止报名', { t: when(p.deadlineAt) }) }}</text></view>
       </view>
       <view class="info" @click="goBar">
         <view class="ico" style="background: #ff8fbf"><image src="/static/art/i-pin.svg" mode="aspectFit" /></view>
-        <view class="col"><text class="strong">{{ p.bar?.name }}</text><text class="soft">{{ p.bar?.district }}，{{ p.bar?.address }}</text></view>
+        <view class="col"><text class="strong">{{ p.bar?.name }}</text><text class="soft">{{ p.bar && where(p.bar) }}</text></view>
         <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
       </view>
       <view class="info">
         <view class="ico" style="background: #c6f432"><image src="/static/art/i-sofa.svg" mode="aspectFit" /></view>
-        <view class="col"><text class="strong">{{ p.tableType }}，最多坐 {{ p.maxPeople }} 人</text><text class="soft">满 {{ p.minPeople }} 人成局</text></view>
+        <view class="col"><text class="strong">{{ t('{type}，最多坐 {n} 人', { type: t(p.tableType), n: p.maxPeople }) }}</text><text class="soft">{{ t('满 {n} 人成局', { n: p.minPeople }) }}</text></view>
       </view>
 
       <view class="safe">
         <image class="safe-art" src="/static/art/umbrella.svg" mode="aspectFit" />
-        <text class="disp safe-h">没凑齐，钱原路退</text>
-        <text class="safe-p">截止前不想去了，随时取消，全额退。</text>
-        <text class="safe-p">到了没座位，或者跟说的不一样，直接找我们售后。</text>
+        <text class="disp safe-h">{{ t('没凑齐，钱原路退') }}</text>
+        <text class="safe-p">{{ t('成局前不想去了，随时取消，全额退。') }}</text>
+        <text class="safe-p">{{ t('到了没座位，或者跟说的不一样，直接找我们售后。') }}</text>
       </view>
     </view>
 
     <view class="footer">
-      <view class="pay"><text class="disp yen">¥</text><text class="disp amt">{{ yuan(p.userPrice) }}</text><text class="per">一位</text></view>
-      <button class="btn join" :disabled="p.status !== 'open' || busy" @click="join">{{ p.status === 'open' ? '立即报名' : PARTY_STATUS[p.status] }}</button>
+      <view class="pay"><text class="disp yen">¥</text><text class="disp amt">{{ yuan(p.userPrice) }}</text><text class="per">{{ t('一位') }}</text></view>
+      <button class="btn join" :disabled="p.status !== 'open' || busy" @click="join">{{ t(p.status === 'open' ? '立即报名' : PARTY_STATUS[p.status]) }}</button>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import { say } from '@/utils/screen';
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
@@ -45,7 +46,7 @@ import { api } from '@/api';
 import type { Party } from '@/api/types';
 import PartyTable from '@/components/PartyTable.vue';
 import TopBar from '@/components/TopBar.vue';
-import { PARTY_STATUS, partyTone, when, yuan } from '@/utils/format';
+import { PARTY_STATUS, partyTone, when, where, yuan } from '@/utils/format';
 import { payOrder } from '@/utils/pay';
 import { requireLogin } from '@/store/user';
 import { track } from '@/utils/track';
@@ -71,9 +72,9 @@ async function join() {
     const order = await api.createOrder(id);
     try {
       await payOrder(order.orderNo);
-      say('你坐上这桌了', { note: `${when(p.value!.startAt)} 见` });
+      say(t('你坐上这桌了'), { note: t('{t} 见', { t: when(p.value!.startAt) }) });
     } catch {
-      say('还没付成', { note: '座位给你留 15 分钟', art: 'mate-peanut' });
+      say(t('还没付成'), { note: t('座位给你留 15 分钟'), art: 'mate-peanut' });
     }
     uni.navigateTo({ url: `/pages/order/detail?no=${order.orderNo}` });
   } finally {

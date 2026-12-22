@@ -135,6 +135,8 @@ const I = {
   pin: '<path fill-rule="evenodd" d="M24 3a17 17 0 0 1 17 17c0 12 -11 19 -17 26c-6 -7 -17 -14 -17 -26a17 17 0 0 1 17 -17zm0 10a7 7 0 1 0 0 14a7 7 0 0 0 0 -14z"/>',
   clock: '<path fill-rule="evenodd" d="M24 3a21 21 0 1 1 0 42a21 21 0 0 1 0 -42zm-3 9v13.500l9 6.500l3.500 -4.800l-6.500 -4.700v-10.500z"/>',
   sofa: '<path d="M10 8h28a5 5 0 0 1 5 5v5a7 7 0 0 0 -7 7v3h-24v-3a7 7 0 0 0 -7 -7v-5a5 5 0 0 1 5 -5zM5 21a4 4 0 0 1 4 4v7h30v-7a4 4 0 0 1 8 0v10a5 5 0 0 1 -5 5v3h-6v-3h-24v3h-6v-3a5 5 0 0 1 -5 -5v-10a4 4 0 0 1 4 -4z"/>',
+  // 齿轮：八个圆头齿
+  gear: `${Array.from({ length: 4 }, (_, i) => `<rect x="18.500" y="2" width="11" height="44" rx="4" transform="rotate(${i * 45} 24 24)"/>`).join('')}<path fill-rule="evenodd" d="M24 8a16 16 0 0 1 0 32a16 16 0 0 1 0 -32z"/><circle cx="24" cy="24" r="7" fill="#fff"/>`,
   back: '<path d="M30 8L14 24l16 16" fill="none" stroke="#111114" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
   x: '<path d="M10 10l28 28M38 10l-28 28" fill="none" stroke="#111114" stroke-width="8" stroke-linecap="round"/>',
   go: '<path d="M18 8l16 16l-16 16" fill="none" stroke="#111114" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',

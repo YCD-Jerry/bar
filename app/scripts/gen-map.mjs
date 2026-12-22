@@ -80,8 +80,16 @@ const label = (t, x, y, s = 30) => {
   let px = x - w.reduce((q, [, a]) => q + a, 0) / 2;
   return w.map(([c, a]) => { px += a; return glyph(c, px - a / 2, y, s); }).join('');
 };
-/** 路名：找到离锚点最近的那段同名路，把字一个个排在路上；路太陡时字保持竖直往下念。 */
-const roadName = ([t, lng, lat, s = 21, gap = 1.5]) => {
+/** 沿路走 s，走过头就顺着头尾那一段延长。 */
+const walker = (pts) => (s) => {
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], l = Math.hypot(x1 - x0, y1 - y0) || 1;
+    if (s <= l || i === pts.length - 1) return [x0 + ((x1 - x0) * s) / l, y0 + ((y1 - y0) * s) / l];
+    s -= l;
+  }
+};
+/** 离锚点最近的那段同名路，s 是锚点在这段路上走了多远。 */
+const nearest = (t, lng, lat) => {
   const [ax, ay] = project(lng, lat);
   let best = null;
   for (const r of roads) {
@@ -94,19 +102,19 @@ const roadName = ([t, lng, lat, s = 21, gap = 1.5]) => {
       acc += l;
     }
   }
-  if (!best || best.d > 60) { console.error(t, '离锚点太远', Math.round(best?.d ?? -1)); if (!best) return ''; }
+  if (!best || best.d > 60) { console.error(t, '离锚点太远', Math.round(best?.d ?? -1)); }
+  return best;
+};
+/** 路名：找到离锚点最近的那段同名路，把字一个个排在路上；路太陡时字保持竖直往下念。 */
+const roadName = ([t, lng, lat, s = 21, gap = 1.5]) => {
+  const best = nearest(t, lng, lat);
+  if (!best) return '';
   let pts = best.r.pts;
-  const at = (s) => { // 沿路走 s，到头就顺着最后一段延长
-    for (let i = 1; i < pts.length; i++) {
-      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], l = Math.hypot(x1 - x0, y1 - y0) || 1;
-      if (s <= l || i === pts.length - 1) return [x0 + ((x1 - x0) * s) / l, y0 + ((y1 - y0) * s) / l];
-      s -= l;
-    }
-  };
+  let at = walker(pts);
   const chars = [...t], step = s * gap, half = ((chars.length - 1) * step) / 2;
   let [p0, p1] = [at(best.s - half), at(best.s + half)];
   const steep = Math.abs(p1[1] - p0[1]) > Math.abs(p1[0] - p0[0]) * 1.2;
-  if (steep ? p1[1] < p0[1] : p1[0] < p0[0]) { pts = [...pts].reverse(); best.s = pts.reduce((q, p, i) => (i ? q + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0) - best.s; }
+  if (steep ? p1[1] < p0[1] : p1[0] < p0[0]) { pts = [...pts].reverse(); best.s = pts.reduce((q, p, i) => (i ? q + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0) - best.s; at = walker(pts); }
   return chars.map((c, i) => {
     const d = best.s - half + i * step, [x, y] = at(d), [xa, ya] = at(d - step / 2), [xb, yb] = at(d + step / 2);
     const a = (Math.atan2(yb - ya, xb - xa) * 180) / Math.PI;
@@ -287,11 +295,46 @@ const afloat = [
   put(121.4958, 31.2305, 0.55, ferry), put(121.5025, 31.2205, 0.62, swim(M.orange({ mood: 'zen', blink: false }))), put(121.5000, 31.2490, 0.6, swim(M.ice({ mood: 'smile', blink: false }))),
   put(121.4835, 31.1938, 0.55, swim(M.lemon({ mood: 'tongue', blink: false }))), put(121.4650, 31.1870, 0.5, ferry),
 ].join('');
-const words = [
+const spot = ([t, lng, lat, dx, dy, s = 28]) => { const [x, y] = project(lng, lat); return [t, x + dx, y + dy, s]; };
+const zhWords = () => [
   halo(ROADS.map(roadName).join(''), 24),
-  halo(PLACES.map(([t, lng, lat, dx, dy, s = 28]) => { const [x, y] = project(lng, lat); return label(t, x + dx, y + dy, s); }).join(''), 26),
+  halo(PLACES.map((p) => label(...spot(p))).join(''), 26),
   `<g fill="#a85b00">${[['黄', 121.4893, 31.2400], ['浦', 121.4899, 31.2375], ['江', 121.4912, 31.2350], ['黄', 121.5040, 31.2170], ['浦', 121.5046, 31.2135], ['江', 121.5044, 31.2100]].map(([c, lng, lat]) => { const [x, y] = project(lng, lat); word(c); return glyph(c, x, y, 34, 0); }).join('')}</g>`,
-  halo(label('苏州河', ...project(121.4660, 31.2437).map((v, i) => v + (i ? 0 : 0)), 22), 24),
+  halo(label('苏州河', ...project(121.4660, 31.2437), 22), 24),
+].join('');
+
+// 英文版只换字。路名照上海路牌的写法：东南西北中写成 (E) (S) (W) (N) (M)，拿着手机能和路牌对上。
+const EN_ROADS = {
+  延安高架路: "Yan'an Elevated Rd", 南北高架路: 'North-South Elevated Rd', 内环高架路: 'Inner Ring Elevated Rd', 南京西路: 'Nanjing Rd (W)', 南京路步行街: 'Nanjing Rd Pedestrian St', 北京西路: 'Beijing Rd (W)', 淮海中路: 'Huaihai Rd (M)',
+  巨鹿路: 'Julu Rd', 长乐路: 'Changle Rd', 富民路: 'Fumin Rd', 复兴中路: 'Fuxing Rd (M)', 衡山路: 'Hengshan Rd', 华山路: 'Huashan Rd', 常熟路: 'Changshu Rd', 陕西南路: 'Shaanxi Rd (S)', 瑞金二路: 'Ruijin Rd (No.2)',
+  西藏中路: 'Xizang Rd (M)', 西藏南路: 'Xizang Rd (S)', 河南南路: 'Henan Rd (S)', 福州路: 'Fuzhou Rd', 人民路: 'Renmin Rd', 中华路: 'Zhonghua Rd', 徐家汇路: 'Xujiahui Rd', 肇嘉浜路: 'Zhaojiabang Rd', 思南路: 'Sinan Rd', 马当路: 'Madang Rd',
+  黄陂南路: 'Huangpi Rd (S)', 建国西路: 'Jianguo Rd (W)', 永嘉路: 'Yongjia Rd', 安福路: 'Anfu Rd', 万航渡路: 'Wanhangdu Rd', 江苏路: 'Jiangsu Rd', 愚园路: 'Yuyuan Rd', 新闸路: 'Xinzha Rd', 世纪大道: 'Century Ave', 浦东南路: 'Pudong Rd (S)',
+  陆家浜路: 'Lujiabang Rd', 中山南路: 'Zhongshan Rd (S)', 斜土路: 'Xietu Rd',
+};
+const EN_PLACES = {
+  静安寺: "Jing'an Temple", 展览中心: 'Exhibition Center', 武康大楼: 'Wukang Mansion', 徐家汇: 'Xujiahui', 大剧院: 'Grand Theatre', 上海博物馆: 'Shanghai Museum', 新天地: 'Xintiandi', 豫园: 'Yu Garden', 外滩: 'The Bund', 外白渡桥: 'Waibaidu Bridge',
+  陆家嘴: 'Lujiazui', 东方明珠: 'Oriental Pearl', 卢浦大桥: 'Lupu Bridge', 南浦大桥: 'Nanpu Bridge', 梅奔中心: 'Mercedes-Benz Arena', 当代艺术博物馆: 'Power Station of Art', 田子坊: 'Tianzifang',
+};
+/** 英文比中文长，个别地名要挪开：[dx, dy] 加在中文的位置上。 */
+const EN_NUDGE = { 静安寺: [-34, 0], 大剧院: [-22, 2], 外白渡桥: [-22, -16] };
+/** 键是 ROADS 里的序号，值是换一个锚点。 */
+const EN_ROAD_AT = { 12: [121.4467, 31.2199], 14: [121.4778, 31.2196] };
+/** 一行英文顺着折线走，按字母宽度排，角度取前后一段的平均，转弯处不会散架。 */
+const along = (t, pts, mid, s) => {
+  if (pts[0][0] > pts[pts.length - 1][0]) { pts = [...pts].reverse(); mid = pts.reduce((q, p, i) => (i ? q + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0) - mid; }
+  const go = walker(pts), w = word(t).map(([c, a]) => [c, (a * s) / 100]), total = w.reduce((q, [, a]) => q + a, 0);
+  let d = mid - total / 2;
+  return w.map(([c, a]) => {
+    const [x, y] = go(d + a / 2), [xa, ya] = go(d + a / 2 - s * 1.4), [xb, yb] = go(d + a / 2 + s * 1.4);
+    d += a;
+    return c === ' ' ? '' : glyph(c, x, y, s, (Math.atan2(yb - ya, xb - xa) * 180) / Math.PI);
+  }).join('');
+};
+const enWords = () => [
+  halo(ROADS.map(([t, lng, lat, s = 21], i) => { const [a, b] = EN_ROAD_AT[i] ?? [lng, lat], hit = nearest(t, a, b); return hit ? along(EN_ROADS[t], hit.r.pts, hit.s, s + 1) : ''; }).join(''), 24),
+  halo(PLACES.map((p) => { const [t, x, y, s] = spot(p), [dx, dy] = EN_NUDGE[t] ?? [0, 0]; return label(EN_PLACES[t], x + dx, y + dy, s); }).join(''), 26),
+  `<g fill="#a85b00">${[[[121.4888, 31.2415], [121.4896, 31.2385], [121.4910, 31.2355], [121.4930, 31.2325]], [[121.5038, 31.2200], [121.5050, 31.2165], [121.5053, 31.2130], [121.5048, 31.2095]]].map((r) => { const pts = r.map(xy), l = pts.reduce((q, p, i) => (i ? q + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0); return along('Huangpu River', pts, l / 2, 34); }).join('')}</g>`,
+  halo(label('Suzhou Creek', ...project(121.4660, 31.2437), 22), 24),
 ].join('');
 // ---------------------------------------------------------------- 店：每家一张 200×220，页面上会晃、能点。只画名字让人想到的东西，不用店家的标志
 const big = (c, x, y, s, fill) => { word(c); return `<path d="${GLYPHS[c]?.[1] ?? ''}" fill="${fill}" transform="translate(${x} ${y})scale(${s / 100})"/>`; };
@@ -346,7 +389,12 @@ const BAR_ART = {
 };
 for (const [k, body] of Object.entries(BAR_ART)) save(`bar-${k}`, 200, 220, `${/#t\d/.test(body) ? `<defs>${TREES}</defs>` : ''}${body}`);
 
-if (NEED.size) { console.error(`地图上有新字，先跑：python3 scripts/map-data/glyphs.py ${[...new Set([...Object.keys(GLYPHS), ...NEED])].join('')}`); process.exit(1); }
-const defs = `<defs>${[...used].map((c) => `<path id="g${c.codePointAt(0).toString(36)}" d="${GLYPHS[c][1]}"/>`).join('')}${TREES}${HOUSES}</defs>`;
 const dots = MAP_BARS.map((b) => { const [x, y] = project(b.lng, b.lat); return `<path d="M${n(x)} ${n(y)}L${n(b.x)} ${n(b.y - 8)}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><circle cx="${n(x)}" cy="${n(y)}" r="10" fill="${C.ink}"/><circle cx="${n(x)}" cy="${n(y)}" r="4" fill="#fff"/>`; }).join('');
-save('map', W, H, defs + base + standing + lupu + nanpu + afloat + words + dots);
+// 底图一张，字单独两张，页面上按语言叠一张：两种语言不用各存一份底图
+save('map', W, H, `<defs>${TREES}${HOUSES}</defs>${base}${standing}${lupu}${nanpu}${afloat}${dots}`);
+for (const [lang, draw] of [['zh', zhWords], ['en', enWords]]) {
+  used.clear();
+  const body = draw();
+  if (NEED.size) { console.error(`地图上有新字，先跑：python3 scripts/map-data/glyphs.py "${[...new Set([...Object.keys(GLYPHS), ...NEED])].join('')}"`); process.exit(1); }
+  save(`map-${lang}`, W, H, `<defs>${[...used].map((c) => `<path id="g${c.codePointAt(0).toString(36)}" d="${GLYPHS[c][1]}"/>`).join('')}</defs>${body}`);
+}

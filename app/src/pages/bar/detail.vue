@@ -9,26 +9,27 @@
 
     <view class="facts">
       <view class="fact wide" style="background: #ffd400" hover-class="pressed" @click="navigate">
-        <text class="disp f-h">带我过去</text>
-        <text class="f-p">{{ bar.district }}，{{ bar.address }}</text>
+        <text class="disp f-h">{{ t('带我过去') }}</text>
+        <text class="f-p">{{ where(bar) }}</text>
         <image class="f-i" src="/static/art/i-pin.svg" mode="aspectFit" />
       </view>
-      <view v-if="bar.openHours" class="fact"><text class="f-l">营业</text><text class="disp f-v">{{ bar.openHours }}</text></view>
-      <view v-if="bar.avgPrice" class="fact"><text class="f-l">人均</text><text class="disp f-v">¥{{ yuan(bar.avgPrice) }}</text></view>
+      <view v-if="bar.openHours" class="fact"><text class="f-l">{{ t('营业') }}</text><text class="disp f-v">{{ hours(bar.openHours) }}</text></view>
+      <view v-if="bar.avgPrice" class="fact"><text class="f-l">{{ t('人均') }}</text><text class="disp f-v">¥{{ yuan(bar.avgPrice) }}</text></view>
     </view>
 
     <template v-if="bar.parties.length">
-      <text class="disp sec">这儿有 {{ bar.parties.length }} 桌在等人</text>
+      <text class="disp sec">{{ t('这儿有 {n} 桌在等人', { n: bar.parties.length }) }}</text>
       <PartyCard v-for="p in bar.parties" :key="p.id" :party="{ ...p, bar }" />
     </template>
     <view v-else class="none">
       <Mate :index="8" :size="220" />
-      <text class="disp none-h">这家还没人开局</text>
+      <text class="disp none-h">{{ t('这家还没人开局') }}</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import { ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
@@ -36,7 +37,7 @@ import type { Bar, Party } from '@/api/types';
 import Mate from '@/components/Mate.vue';
 import PartyCard from '@/components/PartyCard.vue';
 import TopBar from '@/components/TopBar.vue';
-import { yuan } from '@/utils/format';
+import { hours, where, yuan } from '@/utils/format';
 
 const bar = ref<Bar & { parties: Party[] }>();
 onLoad(async (q) => (bar.value = await api.bar(Number(q?.id))));

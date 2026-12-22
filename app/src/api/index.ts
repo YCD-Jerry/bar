@@ -9,6 +9,7 @@ export const api = {
   smsLogin: (phone: string, code: string) => http.post<{ token: string; user: User }>('/auth/sms/login', { phone, code }),
   refreshToken: () => http.post<{ token: string; user: User }>('/auth/refresh'),
   me: () => http.get<User>('/users/me'),
+  updateMe: (body: { nickname: string }) => http.put<User>('/users/me', body),
 
   // C 端
   parties: (q: { barId?: number; district?: string; date?: string; page?: number } = {}) => http.get<Party[]>('/parties', q),

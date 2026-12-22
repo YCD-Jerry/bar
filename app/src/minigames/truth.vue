@@ -6,32 +6,33 @@
     <text class="mg-hint" style="margin-top: 16rpx">{{ levelHint }}</text>
 
     <view v-if="!kind" class="fan">
-      <view class="card pinkish l" @click="draw('truth')"><image class="mark" src="/static/art/lips.svg" mode="aspectFit" /><text class="pop back-t">真心话</text></view>
-      <view class="card r" @click="draw('dare')"><image class="mark" src="/static/art/bolt.svg" mode="aspectFit" /><text class="pop back-t">大冒险</text></view>
+      <view class="card pinkish l" @click="draw('truth')"><image class="mark" src="/static/art/lips.svg" mode="aspectFit" /><text class="pop back-t">{{ t('真心话') }}</text></view>
+      <view class="card r" @click="draw('dare')"><image class="mark" src="/static/art/bolt.svg" mode="aspectFit" /><text class="pop back-t">{{ t('大冒险') }}</text></view>
     </view>
     <view v-else :key="cardKey" class="card face" :class="{ pinkish: kind === 'truth' }">
       <image class="corner" :src="`/static/art/${kind === 'truth' ? 'lips' : 'bolt'}.svg`" mode="aspectFit" />
       <text class="mg-mid text">{{ text }}</text>
-      <text class="skip">不想来？喝一口跳过。</text>
+      <text class="skip">{{ t('不想来？喝一口跳过。') }}</text>
     </view>
     <template #dock>
-      <view class="mg-btn" hover-class="mg-btn-hover" @click="draw('truth')">真心话</view>
-      <view class="mg-btn main" hover-class="mg-btn-hover" @click="draw('dare')">大冒险</view>
+      <view class="mg-btn" hover-class="mg-btn-hover" @click="draw('truth')">{{ t('真心话') }}</view>
+      <view class="mg-btn main" hover-class="mg-btn-hover" @click="draw('dare')">{{ t('大冒险') }}</view>
     </template>
   </GameShell>
 </template>
 
 <script setup lang="ts">
 // 真心话大冒险：三档尺度，抽完一轮才会重复。
+import { t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
 import GameShell from './components/GameShell.vue';
 import { createDeck } from './core/index.js';
-import { TD_LEVELS, TD_CARDS } from './content.js';
+import { content } from './content-pick.js';
 import { tap } from './fx';
 
 type Kind = 'truth' | 'dare';
 type Deck = ReturnType<typeof createDeck>;
-const levels = TD_LEVELS;
+const { TD_LEVELS: levels, TD_CARDS } = content();
 const cards = TD_CARDS as Record<string, Record<Kind, string[]>>;
 const decks: Record<string, Deck> = {};
 

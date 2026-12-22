@@ -3,16 +3,17 @@
     <!-- 地图铺满整个屏幕，状态栏、刘海、灵动岛都压在地图上 -->
     <PanZoom ref="pan" :w="size.w" :h="size.h" :vw="stage.w" :vh="stage.h" :min="min" :max="2" :eye="eye" @rest="onRest">
       <image class="paper" src="/static/art/map.svg" />
+      <image class="paper" :src="`/static/art/map-${lang}.svg`" />
         <view
           v-for="(b, i) in MAP_BARS" :key="b.key" class="shop" :class="{ on: at === i }"
           :style="{ left: b.x * k + 'px', top: b.y * k + 'px', width: b.w * k + 'px' }" @click="tap(i)"
         >
           <image class="shop-i" :src="`/static/art/${b.art}.svg`" :style="{ height: b.w * k * 1.1 + 'px', animationDelay: `-${i * 0.4}s` }" />
-          <text class="disp shop-n">{{ b.name }}</text>
+          <text class="disp shop-n">{{ t(b.name) }}</text>
         </view>
     </PanZoom>
 
-    <view class="top"><view class="lid" :style="{ height: screen.top + 'px' }" /><TopBar /><text class="disp h">酒鬼地图</text></view>
+    <view class="top"><view class="lid" :style="{ height: screen.top + 'px' }" /><TopBar /><text class="disp h">{{ t('酒鬼地图') }}</text></view>
 
     <view class="dock">
       <view class="tools">
@@ -26,15 +27,15 @@
             <view class="info">
               <image class="pic" :src="`/static/art/${b.art}.svg`" mode="aspectFit" />
               <view class="col">
-                <text class="disp name">{{ b.name }}</text>
-                <text class="blurb">{{ b.blurb }}</text>
-                <text class="soft">{{ b.district }}，{{ b.address }}</text>
-                <text v-if="b.openHours" class="soft">{{ b.openHours }}</text>
+                <text class="disp name">{{ t(b.name) }}</text>
+                <text class="blurb">{{ t(b.blurb) }}</text>
+                <text class="soft">{{ t('{district}，{address}', { district: t(b.district), address: t(b.address) }) }}</text>
+                <text v-if="b.openHours" class="soft">{{ hours(t(b.openHours)) }}</text>
               </view>
             </view>
             <view class="acts">
-              <button class="btn act" @click.stop="navigate(b)">带我过去</button>
-              <button v-if="live(b)" class="btn-ghost act" @click.stop="goBar(b)">{{ live(b)!.openParties ? `${live(b)!.openParties} 桌在等人` : '看看这家' }}</button>
+              <button class="btn act" @click.stop="navigate(b)">{{ t('带我过去') }}</button>
+              <button v-if="live(b)" class="btn-ghost act" @click.stop="goBar(b)">{{ live(b)!.openParties ? t('{n} 桌在等人', { n: live(b)!.openParties! }) : t('看看这家') }}</button>
             </view>
           </view>
         </swiper-item>
@@ -44,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import { lang, t } from '@/utils/i18n';
 import { computed, nextTick, ref, watch } from 'vue';
 import { onReady, onShow } from '@dcloudio/uni-app';
 import PanZoom from '@/components/PanZoom.vue';
@@ -52,6 +54,7 @@ import { api } from '@/api';
 import type { Bar } from '@/api/types';
 import { MAP_BARS, MAP_STOPS, type MapBar } from '@/utils/drunk-map';
 import { MAP_H, MAP_W } from '@/utils/map-projection';
+import { hours } from '@/utils/format';
 import { say, screen } from '@/utils/screen';
 import { track } from '@/utils/track';
 
@@ -86,7 +89,7 @@ function onRest() {
     if (near.name === stop || far(near) > 260) return;
     stop = near.name;
     const shops = MAP_BARS.filter((b) => far(b) < 330).length;
-    say(`${near.name}到了`, { note: shops ? `附近有 ${shops} 家能去` : '附近还没标店', art: 'mate-beer', ms: 1800 });
+    say(t('{s}到了', { s: t(near.name) }), { note: shops ? t('附近有 {n} 家能去', { n: shops }) : t('附近还没标店'), art: 'mate-beer', ms: 1800 });
   }, 500);
 }
 
@@ -102,8 +105,9 @@ onReady(() => {
 });
 
 const goBar = (b: MapBar) => uni.navigateTo({ url: `/pages/bar/detail?id=${live(b)!.id}` });
+// 复制的永远是中文地址，给司机看、贴进国内地图都用得上
 const copyAddress = (b: MapBar) =>
-  uni.setClipboardData({ data: `上海市${b.district}区${b.address}`, showToast: false, success: () => say('地址复制好了', { note: '贴到地图或者打车软件里', art: b.art }) });
+  uni.setClipboardData({ data: `上海市${b.district}区${b.address}`, showToast: false, success: () => say(t('地址复制好了'), { note: t('贴到地图或者打车软件里'), art: b.art }) });
 function navigate(b: MapBar) {
   // #ifdef H5
   // 有的内嵌页面不许弹新窗口，打不开就复制地址

@@ -2,57 +2,58 @@
   <view class="page">
     <!-- 上半屏就是这张桌子：改人数，座位跟着变 -->
     <view class="top">
-      <TopBar title="发新局" back />
-      <PartyTable class="table" large :joined="0" :max="maxPeople" :min="minPeople" :invite="false" :label="`坐满 ¥${maxPeople * 100}`" />
-      <text class="sum">{{ breakEven ? `坐 ${breakEven} 位就回本` : '坐满时你能到手这么多' }}</text>
+      <TopBar :title="t('发新局')" back />
+      <PartyTable class="table" large :joined="0" :max="maxPeople" :min="minPeople" :invite="false" :label="t('坐满 ¥{n}', { n: maxPeople * 100 })" />
+      <text class="sum">{{ breakEven ? t('坐 {n} 位就回本', { n: breakEven }) : t('坐满时你能到手这么多') }}</text>
     </view>
 
     <view class="form">
       <view class="pair">
         <view class="half step">
-          <text class="step-l">几人成局</text>
+          <text class="step-l">{{ t('几人成局') }}</text>
           <view class="step-r"><text class="disp op" @click="setMin(-1)">-</text><text class="disp n">{{ minPeople }}</text><text class="disp op" @click="setMin(1)">+</text></view>
         </view>
         <view class="half step">
-          <text class="step-l">最多几人</text>
+          <text class="step-l">{{ t('最多几人') }}</text>
           <view class="step-r"><text class="disp op" @click="setMax(-1)">-</text><text class="disp n">{{ maxPeople }}</text><text class="disp op" @click="setMax(1)">+</text></view>
         </view>
       </view>
 
       <view class="field">
-        <text class="label">给这桌起个名字</text>
-        <input class="input" v-model="form.title" placeholder="比如：周六电音卡座" maxlength="64" />
+        <text class="label">{{ t('给这桌起个名字') }}</text>
+        <input class="input" v-model="form.title" :placeholder="t('比如：周六电音卡座')" maxlength="64" />
       </view>
       <view class="field">
-        <text class="label">什么时候开场</text>
+        <text class="label">{{ t('什么时候开场') }}</text>
         <view class="pair">
-          <picker class="half" mode="date" :value="date" :start="today" @change="(e: any) => (date = e.detail.value)"><view class="input" :class="{ ph: !date }">{{ date || '选日期' }}</view></picker>
+          <picker class="half" mode="date" :value="date" :start="today" @change="(e: any) => (date = e.detail.value)"><view class="input" :class="{ ph: !date }">{{ date || t('选日期') }}</view></picker>
           <picker class="half" mode="time" :value="clock" @change="(e: any) => (clock = e.detail.value)"><view class="input">{{ clock }}</view></picker>
         </view>
-        <text class="hint">开场前 2 小时停止报名。到时付款人数不够，自动全额退款。</text>
+        <text class="hint">{{ t('开场前 2 小时停止报名。到时付款人数不够，自动全额退款。') }}</text>
       </view>
       <view class="field">
-        <text class="label">坐哪儿</text>
+        <text class="label">{{ t('坐哪儿') }}</text>
         <view class="pair">
-          <text v-for="t in types" :key="t" class="pick" :class="{ on: form.tableType === t }" @click="form.tableType = t">{{ t }}</text>
+          <text v-for="x in types" :key="x" class="pick" :class="{ on: form.tableType === x }" @click="form.tableType = x">{{ t(x) }}</text>
         </view>
       </view>
       <view class="field">
-        <text class="label">卡座成本</text>
-        <input class="input" v-model="cost" type="digit" placeholder="多少元，选填" />
-        <text class="hint">只有你自己看得到，用来算回本。</text>
+        <text class="label">{{ t('卡座成本') }}</text>
+        <input class="input" v-model="cost" type="digit" :placeholder="t('多少元，选填')" />
+        <text class="hint">{{ t('只有你自己看得到，用来算回本。') }}</text>
       </view>
       <view class="field">
-        <text class="label">还有什么要说的</text>
-        <textarea class="input area" v-model="form.description" placeholder="酒水套餐、着装要求" />
+        <text class="label">{{ t('还有什么要说的') }}</text>
+        <textarea class="input area" v-model="form.description" :placeholder="t('酒水套餐、着装要求')" />
       </view>
-      <button class="btn submit" :disabled="!form.title || !date || busy" @click="submit">发出去</button>
-      <text class="hint mid">客人统一付 138 元一位，你每位到手 100 元。</text>
+      <button class="btn submit" :disabled="!form.title || !date || busy" @click="submit">{{ t('发出去') }}</button>
+      <text class="hint mid">{{ t('客人统一付 138 元一位，你每位到手 100 元。') }}</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import { say } from '@/utils/screen';
 import { computed, reactive, ref } from 'vue';
 import { api } from '@/api';
@@ -60,7 +61,7 @@ import PartyTable from '@/components/PartyTable.vue';
 import TopBar from '@/components/TopBar.vue';
 
 const LIMIT = 50; // 与后端一致
-const types = ['卡座', '散台', '包厢'];
+const types = ['卡座', '散台', '包厢']; // 存进数据库的是中文，显示时再翻
 const form = reactive({ title: '', tableType: '卡座', description: '' });
 const minPeople = ref(6);
 const maxPeople = ref(10);
@@ -92,7 +93,7 @@ async function submit() {
       maxPeople: maxPeople.value,
       startAt: new Date(`${date.value}T${clock.value}:00+08:00`).toISOString(),
     });
-    say('局发出去了', { note: '等人来坐满这一桌' });
+    say(t('局发出去了'), { note: t('等人来坐满这一桌') });
     uni.redirectTo({ url: `/organizer/detail?id=${p.id}` });
   } finally {
     busy.value = false;

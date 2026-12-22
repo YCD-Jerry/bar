@@ -1,28 +1,29 @@
 <template>
-  <view class="hall">
+  <view class="hall" :class="lang">
     <TopBar peek="cherry" />
     <view class="head">
-      <text class="disp title">玩一把</text>
+      <text class="disp title">{{ t('玩一把') }}</text>
       <image class="d1" src="/static/art/mate-ice.svg" mode="aspectFit" />
       <image class="d2" src="/static/art/mate-olive.svg" mode="aspectFit" />
     </view>
-    <text class="sub">一台手机放桌上，七个游戏随便开。</text>
+    <text class="sub">{{ t('一台手机放桌上，七个游戏随便开。') }}</text>
 
     <view class="wall">
       <view v-for="(g, i) in games" :key="g.id" class="tile" :class="{ wide: i === 0 }" :style="hueStyle(g.hue) + `animation-delay:${i * 50}ms`" hover-class="pressed" @click="open(g.id)">
-        <text class="disp name">{{ g.name }}</text>
-        <text v-if="i === 0" class="blurb">{{ g.blurb }}</text>
-        <text class="people">{{ g.players }}</text>
+        <text class="disp name">{{ t(g.name) }}</text>
+        <text v-if="i === 0" class="blurb">{{ t(g.blurb) }}</text>
+        <text class="people">{{ t(g.players) }}</text>
         <image class="art" :src="`/static/art/game-${g.id}.svg`" mode="aspectFit" />
       </view>
     </view>
 
-    <text class="foot">理性饮酒，未成年人请勿饮酒，喝酒不开车。</text>
+    <text class="foot">{{ t('理性饮酒，未成年人请勿饮酒，喝酒不开车。') }}</text>
   </view>
 </template>
 
 <script setup lang="ts">
 // 游戏厅首页。具体游戏在 minigames 分包里，不占主包体积。
+import { lang, t } from '@/utils/i18n';
 import TopBar from '@/components/TopBar.vue';
 import { GAMES, RANKED_GAMES, hueStyle } from '@/utils/minigame-catalog.js';
 
@@ -34,6 +35,7 @@ const open = (id: string) => uni.navigateTo({ url: `/minigames/${id}` });
 .hall { min-height: calc(100vh - var(--window-bottom, 0px)); box-sizing: border-box; padding-bottom: 30rpx; background: $paper; color: $ink; }
 .head { position: relative; padding: 0 40rpx; }
 .title { font-size: 190rpx; line-height: 1; letter-spacing: -8rpx; }
+.en .title { font-size: 150rpx; }
 .d1, .d2 { position: absolute; width: 130rpx; height: 130rpx; animation: hop 2.400s ease-in-out infinite; }
 .d1 { right: 30rpx; bottom: -56rpx; }
 .d2 { right: 16rpx; bottom: 84rpx; width: 112rpx; height: 112rpx; animation-delay: -1s; }
@@ -46,6 +48,8 @@ const open = (id: string) => uni.navigateTo({ url: `/minigames/${id}` });
 .art { position: absolute; right: 26rpx; bottom: 0; width: 290rpx; height: 290rpx; }
 .wide { width: 100%; height: 400rpx; padding: 40rpx; }
 .wide .name { font-size: 104rpx; letter-spacing: -4rpx; }
+.en .name { font-size: 42rpx; letter-spacing: -1rpx; }
+.en .wide .name { width: 330rpx; font-size: 92rpx; line-height: 1; white-space: normal; }
 .wide .blurb { width: 300rpx; margin-top: 14rpx; font-size: 28rpx; font-weight: 600; line-height: 1.45; }
 .wide .people { margin-top: 14rpx; }
 .wide .art { right: 6rpx; width: 372rpx; height: 400rpx; }

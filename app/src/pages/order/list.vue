@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <TopBar title="我的订单" back />
+    <TopBar :title="t('我的订单')" back />
     <view v-for="o in list" :key="o.id" class="ticket" :class="{ dead: isDead(o.status) }" hover-class="pressed" @click="go(o.orderNo)">
       <!-- 票根：左边是局，右边撕下来的是价钱和状态 -->
       <view class="main" :style="{ background: isDead(o.status) ? '#dfe1e7' : partyTone(o.partyId) }">
@@ -10,20 +10,21 @@
       </view>
       <view class="stub" :class="{ hot: o.status === 'pending' }">
         <text class="disp amt">¥{{ yuan(o.amount) }}</text>
-        <text class="st">{{ o.status === 'pending' ? '去支付' : ORDER_STATUS[o.status] }}</text>
+        <text class="st">{{ t(o.status === 'pending' ? '去支付' : ORDER_STATUS[o.status]) }}</text>
       </view>
     </view>
 
     <view v-if="loaded && !list.length" class="none">
       <Mate :index="1" :size="260" />
-      <text class="disp none-h">还没坐上哪一桌</text>
-      <text class="none-p">今晚有局在等人，去看看。</text>
-      <button class="btn none-b" @click="toHome">看看今晚的局</button>
+      <text class="disp none-h">{{ t('还没坐上哪一桌') }}</text>
+      <text class="none-p">{{ t('今晚有局在等人，去看看。') }}</text>
+      <button class="btn none-b" @click="toHome">{{ t('看看今晚的局') }}</button>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/utils/i18n';
 import { ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';

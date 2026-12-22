@@ -14,6 +14,9 @@
 | 页面顶部 | `<TopBar title="我的订单" back />`，右侧内容放默认插槽 |
 | 刘海或灵动岛下吊一只酒搭子 | `<TopBar peek="olive" />` |
 | 轻提示 | `say('已复制')`，来自 `@/utils/screen`，从灵动岛或刘海里长出来，不用 `uni.showToast` |
+| 界面文字 | `t('还剩 {n} 座', { n })`，来自 `@/utils/i18n`；后端返回的中文提示用 `tServer()` |
+| 二次确认 | `await ask(标题, 说明)`，标题写成能用“确定 / Yes”回答的问句 |
+| 时间、营业时间、地址 | `when()` `hours()` `where()`，来自 `@/utils/format`，两种语言写法不同 |
 | 屏幕尺寸、状态栏、安全区 | `screen`，来自 `@/utils/screen` |
 | 可拖可捏的大图 | `<PanZoom>`，用法看 `pages/map/map.vue` |
 | 写死的大字 | `class="disp"` |
@@ -36,13 +39,14 @@
 <template>
   <view class="page">
     <TopBar back />
-    <view class="head"><text class="disp title">你坐上这桌了</text></view>
+    <view class="head"><text class="disp title">{{ t('你坐上这桌了') }}</text></view>
     <view class="sheet"><!-- 内容 --></view>
   </view>
 </template>
 
 <script setup lang="ts">
 import TopBar from '@/components/TopBar.vue';
+import { t } from '@/utils/i18n';
 </script>
 
 <style lang="scss" scoped>
