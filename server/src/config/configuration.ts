@@ -27,6 +27,12 @@ export default () => ({
     organizerFeePerHead: parseInt(process.env.ORGANIZER_FEE_PER_HEAD ?? '0', 10),
     payTimeoutMin: parseInt(process.env.ORDER_PAY_TIMEOUT_MIN ?? '15', 10),
   },
+  arrival: {
+    codeTtlSec: parseInt(process.env.ARRIVAL_CODE_TTL_SEC ?? '60', 10),
+    earlyMin: parseInt(process.env.ARRIVAL_EARLY_MIN ?? '120', 10),
+    waitHintMin: parseInt(process.env.ARRIVAL_WAIT_HINT_MIN ?? '10', 10),
+    maxFails: parseInt(process.env.ARRIVAL_MAX_FAILS ?? '20', 10),
+  },
   autoApproveOrganizer: (process.env.AUTO_APPROVE_ORGANIZER ?? 'true') === 'true',
   wx: {
     mpAppId: process.env.WX_MP_APPID ?? '',

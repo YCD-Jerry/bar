@@ -8,6 +8,8 @@ import { setupApp } from '../src/bootstrap';
 import { Bar, Party } from '../src/entities';
 import { resetStores } from './env';
 
+/** 发局必填的到店信息 */
+export const arrival = (startAt: string) => ({ slots: [startAt], meetPoint: '正门内服务台旁', contactPhone: '13800001111' });
 export const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
 
 /** 起一个完整应用，并提供登录、发局、报名付款等快捷操作 */
@@ -34,7 +36,7 @@ export async function boot() {
   };
   const party = async (org: string, minPeople = 1, maxPeople = 5) => {
     const startAt = new Date(Date.now() + 5 * 3600_000).toISOString();
-    const res = await http.post('/api/organizer/parties').set(auth(org)).send({ title: '测试局', minPeople, maxPeople, tableCost: 30000, startAt }).expect(201);
+    const res = await http.post('/api/organizer/parties').set(auth(org)).send({ title: '测试局', minPeople, maxPeople, tableCost: 30000, startAt, ...arrival(startAt) }).expect(201);
     return res.body.data as Party;
   };
   const join = async (token: string, partyId: number) =>

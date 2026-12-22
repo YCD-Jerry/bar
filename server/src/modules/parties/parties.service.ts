@@ -2,15 +2,23 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, LessThan, MoreThan, Repository } from 'typeorm';
-import { Organizer, Party, User } from '../../entities';
+import { Order, Organizer, Party, User } from '../../entities';
 import { OrderStatus, OrganizerStatus, PartyStatus, UserRole } from '../../common/enums';
 import { publicParty } from '../../common/public-view';
 import { BizException, ErrorCode } from '../../common/biz.exception';
 import { OrdersService } from '../orders/orders.service';
+import { PickupService } from '../orders/pickup.service';
 import { LedgerService } from '../settlements/ledger.service';
 import { ApplyOrganizerDto, CreatePartyDto, ListPartiesDto } from './parties.dto';
 
 const PAGE = 20;
+
+/** 待接名单的顺序：到了没人接的最前（先到先接），再按约好的时间，已接到的放最后 */
+const byPickup = (a: Order, b: Order) => {
+  const rank = (o: Order) => (o.verifiedAt ? 2 : o.arrivedAt ? 0 : 1);
+  const time = (o: Order) => (o.verifiedAt ?? o.arrivedAt ?? o.arriveAt)?.getTime() ?? 0;
+  return rank(a) - rank(b) || time(a) - time(b) || a.id - b.id;
+};
 
 @Injectable()
 export class PartiesService {
@@ -19,6 +27,7 @@ export class PartiesService {
     @InjectRepository(Organizer) private readonly organizers: Repository<Organizer>,
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly orders: OrdersService,
+    private readonly pickup: PickupService,
     private readonly ledger: LedgerService,
     private readonly config: ConfigService,
   ) {}
@@ -91,6 +100,12 @@ export class PartiesService {
     if (dto.startAt.getTime() < Date.now()) throw new BadRequestException('开场时间必须在未来');
     const deadlineAt = dto.deadlineAt ?? new Date(dto.startAt.getTime() - 2 * 3600_000);
     if (deadlineAt > dto.startAt) throw new BadRequestException('截止时间不能晚于开场');
+    const contactPhone = dto.contactPhone?.trim() ?? '';
+    const contactWechat = dto.contactWechat?.trim() ?? '';
+    if (!contactPhone && !contactWechat) throw new BadRequestException('电话和微信至少留一个，付了款的客人才看得到');
+    const slots = [...new Set(dto.slots.map((s) => s.getTime()))].sort((a, b) => a - b);
+    // 局在开场 12 小时后自动结束，到店时间要留出余地
+    if (slots[0] < deadlineAt.getTime() || slots[slots.length - 1] > dto.startAt.getTime() + 8 * 3600_000) throw new BadRequestException('到店时间要在截止报名之后、开场后 8 小时以内');
     // 组局人定报价，平台加服务费。两项都存在局上，以后调服务费不影响已发的局
     const { quote: asked, ...rest } = dto;
     const { quote: standard, serviceFee, quoteMax } = this.pricing();
@@ -99,6 +114,10 @@ export class PartiesService {
     return this.parties.save(
       this.parties.create({
         ...rest,
+        slots: slots.map((s) => new Date(s).toISOString()),
+        meetPoint: dto.meetPoint.trim(),
+        contactPhone,
+        contactWechat,
         deadlineAt,
         organizerId: org.id,
         barId: org.barId,
@@ -131,15 +150,28 @@ export class PartiesService {
     const orders = await this.orders.byParty(id);
     return {
       ...this.withProgress(p),
-      members: orders.map((o) => ({ orderNo: o.orderNo, status: o.status, nickname: o.user?.nickname, phone: o.user?.phone?.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2'), gender: o.user?.gender })),
+      members: orders.sort(byPickup).map((o) => ({ arriveAt: o.arriveAt, arrivedAt: o.arrivedAt, verifiedAt: o.verifiedAt, orderNo: o.orderNo, status: o.status, nickname: o.user?.nickname, phone: o.user?.phone?.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2'), gender: o.user?.gender })),
     };
+  }
+
+  async lookupPickup(userId: number, id: number, code: string) {
+    return this.pickup.lookup(await this.ownParty(userId, id), code);
+  }
+
+  async verifyPickup(userId: number, id: number, orderNo: string, code: string) {
+    return this.pickup.verify(await this.ownParty(userId, id), orderNo, code, userId);
+  }
+
+  private async ownParty(userId: number, id: number) {
+    const org = await this.approvedOrganizer(userId);
+    const p = await this.parties.findOneBy({ id, organizerId: org.id });
+    if (!p) throw new NotFoundException('局不存在');
+    return p;
   }
 
   /** 组局人手动确认成局（已付款 ≥ 最低人数） */
   async confirm(userId: number, id: number) {
-    const org = await this.approvedOrganizer(userId);
-    const p = await this.parties.findOneBy({ id, organizerId: org.id });
-    if (!p) throw new NotFoundException('局不存在');
+    const p = await this.ownParty(userId, id);
     if (![PartyStatus.OPEN, PartyStatus.FULL].includes(p.status)) throw new BadRequestException('当前状态不可确认');
     if (p.paidCount < p.minPeople) throw new BadRequestException(`已付款 ${p.paidCount} 人，未达最低 ${p.minPeople} 人`);
     await this.parties.update({ id, status: p.status }, { status: PartyStatus.CONFIRMED });
@@ -147,9 +179,7 @@ export class PartiesService {
   }
 
   async cancelByOrganizer(userId: number, id: number) {
-    const org = await this.approvedOrganizer(userId);
-    const p = await this.parties.findOneBy({ id, organizerId: org.id });
-    if (!p) throw new NotFoundException('局不存在');
+    const p = await this.ownParty(userId, id);
     return this.cancel(p, '组局人取消');
   }
 

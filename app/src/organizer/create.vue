@@ -32,6 +32,25 @@
         <text class="hint">{{ t('开场前 2 小时停止报名。到时付款人数不够，自动全额退款。') }}</text>
       </view>
       <view class="field">
+        <text class="label">{{ t('客人可以几点到') }}</text>
+        <view class="slots">
+          <text v-for="(s, i) in choices" :key="i" class="slot" :class="{ on: picked.includes(i) }" @click="toggle(i)">{{ dateTime(s) }}</text>
+        </view>
+        <text class="hint">{{ t('可以多选，客人报名时从里面挑一个。') }}</text>
+      </view>
+      <view class="field">
+        <text class="label">{{ t('在哪儿碰头') }}</text>
+        <input class="input" v-model="form.meetPoint" :placeholder="t('比如：正门内服务台旁')" maxlength="120" />
+      </view>
+      <view class="field">
+        <text class="label">{{ t('客人怎么找你') }}</text>
+        <view class="pair">
+          <input class="input half" v-model="form.contactPhone" type="number" :placeholder="t('电话')" maxlength="20" />
+          <input class="input half" v-model="form.contactWechat" :placeholder="t('微信号')" maxlength="64" />
+        </view>
+        <text class="hint">{{ t('至少填一个。付了款的客人才看得到。') }}</text>
+      </view>
+      <view class="field">
         <text class="label">{{ t('坐哪儿') }}</text>
         <view class="pair">
           <text v-for="x in types" :key="x" class="pick" :class="{ on: form.tableType === x }" @click="form.tableType = x">{{ t(x) }}</text>
@@ -51,7 +70,7 @@
         <text class="label">{{ t('还有什么要说的') }}</text>
         <textarea class="input area" v-model="form.description" :placeholder="t('酒水套餐、着装要求')" />
       </view>
-      <button class="btn submit" :disabled="!form.title || !date || !priceOk || busy" @click="submit">{{ t('发出去') }}</button>
+      <button class="btn submit" :disabled="!form.title || !date || !priceOk || !pickupOk || busy" @click="submit">{{ t('发出去') }}</button>
     </view>
   </view>
 </template>
@@ -64,10 +83,12 @@ import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import PartyTable from '@/components/PartyTable.vue';
 import TopBar from '@/components/TopBar.vue';
+import { dateTime } from '@/utils/format';
+import { slotChoices } from '@/utils/pickup';
 
 const LIMIT = 50; // 与后端一致
 const types = ['卡座', '散台', '包厢']; // 存进数据库的是中文，显示时再翻
-const form = reactive({ title: '', tableType: '卡座', description: '' });
+const form = reactive({ title: '', tableType: '卡座', description: '', meetPoint: '', contactPhone: '', contactWechat: '' });
 const minPeople = ref(6);
 const maxPeople = ref(10);
 const cost = ref('');
@@ -97,6 +118,13 @@ const priceHint = computed(() => {
 });
 const breakEven = computed(() => (priceOk.value ? Math.ceil(Number(cost.value || 0) / Number(quote.value)) : 0));
 
+// 到店时间跟着开场时间走，记的是第几个选项，改了开场时间不用重选
+const startAt = computed(() => new Date(`${date.value || today}T${clock.value}:00+08:00`));
+const choices = computed(() => slotChoices(startAt.value).map((d) => d.toISOString()));
+const picked = ref([1]); // 默认就是开场时间
+const toggle = (i: number) => (picked.value = picked.value.includes(i) ? picked.value.filter((x) => x !== i) : [...picked.value, i]);
+const pickupOk = computed(() => picked.value.length > 0 && !!form.meetPoint.trim() && !!(form.contactPhone.trim() || form.contactWechat.trim()));
+
 // 成局人数不能超过上限，调一个会带着另一个走
 function setMin(n: number) {
   minPeople.value = Math.min(LIMIT, Math.max(1, minPeople.value + n));
@@ -116,7 +144,8 @@ async function submit() {
       tableCost: Math.round(Number(cost.value || 0) * 100),
       minPeople: minPeople.value,
       maxPeople: maxPeople.value,
-      startAt: new Date(`${date.value}T${clock.value}:00+08:00`).toISOString(),
+      startAt: startAt.value.toISOString(),
+      slots: picked.value.map((i) => choices.value[i]),
     });
     say(t('局发出去了'), { note: t('等人来坐满这一桌') });
     uni.redirectTo({ url: `/organizer/detail?id=${p.id}` });
@@ -139,5 +168,7 @@ async function submit() {
 .op { width: 80rpx; height: 80rpx; line-height: 76rpx; border-radius: 50%; background: $ink; color: $white; text-align: center; font-size: 46rpx; &:active { transform: scale(.9); } }
 .n { font-size: 68rpx; line-height: 1; }
 .pick { flex: 1; height: 100rpx; line-height: 100rpx; border-radius: 34rpx; background: $white; text-align: center; font-size: 32rpx; font-weight: 700; & + & { margin-left: 16rpx; } &.on { background: $ink; color: $white; } }
+.slots { display: flex; flex-wrap: wrap; margin: 0 -8rpx; }
+.slot { margin: 8rpx; padding: 0 30rpx; height: 84rpx; line-height: 84rpx; border-radius: 999rpx; background: $white; font-size: 30rpx; font-weight: 700; &.on { background: $ink; color: $white; } }
 .submit { margin-top: 56rpx; height: 116rpx; line-height: 116rpx; font-size: 44rpx; }
 </style>

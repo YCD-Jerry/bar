@@ -22,7 +22,7 @@ test('代码里每句中文都有英文', () => {
     // 模板属性里还套着一层引号，外层交给内层去查
     if (x && HAN.test(x) && !/['`]/.test(x) && !(x in ALL)) missing.push(`${f}: ${x}`);
   }
-  const allow = /format\.ts: [日一二三四五六]$|上海市|settings\.vue: (中文|干杯|说中文了)|drunk-map\.ts/;
+  const allow = /format\.ts: ([日一二三四五六]$|\$\{d\.getMonth)|上海市|settings\.vue: (中文|干杯|说中文了)|drunk-map\.ts/;
   assert.deepEqual(missing.filter((m) => !allow.test(m)), []);
 });
 

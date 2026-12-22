@@ -50,6 +50,24 @@ export class Order extends Base {
   @Column({ type: 'varchar', length: 255, nullable: true })
   refundReason!: string | null;
 
+  // ---- 到店接人（见 pickup.service） ----
+
+  /** 客人选的到店时间 */
+  @Column({ type: 'datetime', nullable: true })
+  arriveAt!: Date | null;
+
+  /** 客人点「我到了」的时间 */
+  @Column({ type: 'datetime', nullable: true })
+  arrivedAt!: Date | null;
+
+  /** 组局人核验动态码、确认接到的时间 */
+  @Column({ type: 'datetime', nullable: true })
+  verifiedAt!: Date | null;
+
+  /** 核验人的用户 id */
+  @Column({ type: 'int', nullable: true })
+  verifiedBy!: number | null;
+
   // ---- 退款处理（仅 status=refunding 时有意义） ----
 
   /** 支付渠道是否已受理退款：受理后只查询结果，不重复发起 */

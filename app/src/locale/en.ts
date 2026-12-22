@@ -115,6 +115,22 @@ export const EN: Record<string, Entry> = {
   '口令一亮，掌心抓、手指逃': 'Hear the word, grab a finger. Or lose one.', '摇一摇，吹牛比大小都能玩': "Shake it for Liar's Dice or high roll", '范围越猜越小，踩雷的喝': 'The range shrinks. Hit the bomb, drink.',
   '答完快传，炸在谁手里谁喝': "Answer, pass, don't be holding it", '三档尺度，从破冰到上头': 'Three levels, from polite to wild', '一桌人里藏着拿错词的人': "Someone here has a different word", '20 秒点酒杯，冲全服榜单': '20 seconds, tap every beer, climb the board',
 
+  // 到店接人
+  你几点到: 'When will you get there?', 先选几点到: 'Pick a time first', 组局人按这个时间接你: 'Your host will meet you then', 先选几点到店: 'Pick an arrival time first', '这个到店时间不能选了，换一个': "That time's gone. Pick another.",
+  '在这儿碰头，付款后能看到组局人的联系方式': "Meet here. You'll see how to reach the host once you've paid.", 到店时间: 'Arrival', 碰头的地方: 'Meeting spot', 打电话: 'Call', 复制微信号: 'Copy WeChat ID',
+  微信号复制好了: 'WeChat ID copied', 去微信里加他: 'Add them in WeChat', 我到了: "I'm here", '{t} 起可以点「我到了」': 'You can check in from {t}',
+  等人来接你: 'Hang tight', '组局人打开名单就能看到你。见到本人，再给他看这个码。': 'Your host can see you on their list. Show this code only once you meet them.',
+  接到你了: "You're in", '{t} 接到的。有哪里不对，随时可以申请售后。': 'Met on {t}. If anything goes wrong, you can still get help.',
+  '{n} 秒后换新码': 'New code in {n}s', '网不太好，正在重试': 'Bad signal, retrying', '等了 {n} 分钟还没人接？直接打电话，或者申请售后。': 'Been {n} minutes? Call the host or get help from us.',
+  '还没到时候，快到店了再点': 'Too early. Tap this when you get to the bar.', '还没成局，成局后再点': "The table isn't on yet. Try again once it is.", '订单状态变了，刷新看看': 'This order has changed. Refresh and try again.', '上一笔订单正在关闭，过一分钟再报名': 'Your last order is still closing. Try again in a minute.',
+  客人可以几点到: 'When can guests arrive?', '可以多选，客人报名时从里面挑一个。': 'Pick as many as you like. Each guest chooses one.', 在哪儿碰头: 'Where do you meet?', '比如：正门内服务台旁': 'e.g. By the front desk',
+  客人怎么找你: 'How can guests reach you?', 电话: 'Phone', '至少填一个。付了款的客人才看得到。': 'Add at least one. Only paid guests can see it.', '电话和微信至少留一个，付了款的客人才看得到': 'Add a phone number or WeChat ID. Only paid guests can see it.',
+  电话号码不对: "That phone number doesn't look right", '到店时间要在截止报名之后、开场后 8 小时以内': 'Arrival times must be after sign-ups close and within 8 hours of the start',
+  '{n} 位到了，等你接': (v) => `${many(v.n, 'guest')} waiting for you`, '见到人，核对一下码': 'Check their code when you meet', '6 位数字': '6 digits', 核对: 'Check', 扫客人的二维码: 'Scan their QR code',
+  '{t} 到店': 'Arriving {t}', 接到了: 'Met', '到了，等你接': 'Here, waiting', 还没到: 'Not here yet', '接到 {name} 了？': 'Met {name}?', '订单尾号 {no}，约的 {t} 到店。确认后不能改。': "Order ending {no}, arriving {t}. You can't undo this.",
+  这不是到店码: 'Not a check-in code', 让客人打开订单页: 'Ask them to open their order', 这是另一桌的客人: 'Wrong table', 看看他报的是哪一局: 'Check which table they booked',
+  '码不对或者过期了，让客人刷新一下': 'Wrong or expired code. Ask them for a new one.', '码是 6 位数字': 'The code is 6 digits', '这位不是这一局的': "They're not at this table", 这位已经接到了: "You've already met them", '试错太多次了，过 10 分钟再来': 'Too many wrong tries. Wait 10 minutes.',
+
   // 组局人
   你来开局: 'You host', 我们凑人: 'We fill it', '价格你来定，平台另加服务费。': 'You set the price. We add a service fee on top.', 你在哪家酒吧: 'Which bar are you with?', 选一家: 'Pick a bar',
   '没找到你的店，在「我的」里联系客服入驻。': "Can't find it? Message us from the Me tab and we'll add it.", 真实姓名: 'Legal name', 结算打款用: 'So we can pay you', 微信号: 'WeChat ID', '选填，方便我们联系你': 'Optional, so we can reach you',

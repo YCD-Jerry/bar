@@ -1,4 +1,4 @@
-import { http } from './request';
+import { http, request } from './request';
 import type { Bar, Order, Party, User } from './types';
 
 /** 所有后端接口集中在这里，页面只调这里的函数 */
@@ -18,12 +18,15 @@ export const api = {
   bar: (id: number) => http.get<Bar & { parties: Party[] }>(`/bars/${id}`),
   barMap: (q: Record<string, number | string> = {}) => http.get<Bar[]>('/bars/map', q),
 
-  createOrder: (partyId: number) => http.post<Order>('/orders', { partyId }),
+  createOrder: (partyId: number, arriveAt?: string) => http.post<Order>('/orders', { partyId, arriveAt }),
   myOrders: () => http.get<Order[]>('/orders'),
   order: (no: string) => http.get<Order>(`/orders/${no}`),
+  orderQuietly: (no: string) => request<Order>('GET', `/orders/${no}`, undefined, { silent: true }),
   prepay: (no: string, channel: 'jsapi' | 'app' | 'h5') => http.post<{ provider: string; params: any }>(`/orders/${no}/pay`, { channel }),
   mockPay: (no: string) => http.post<Order>(`/payments/mock/confirm/${no}`),
   cancelOrder: (no: string) => http.post<Order>(`/orders/${no}/cancel`),
+  arrive: (no: string) => http.post<Order>(`/orders/${no}/arrive`),
+  pickupCode: (no: string) => request<{ code: string; partyId: number; refreshIn: number; waitHintMin: number }>('GET', `/orders/${no}/code`, undefined, { silent: true }),
   afterSale: (body: { orderNo: string; category: string; content: string }) => http.post('/after-sales', body),
 
   // 小游戏
@@ -36,7 +39,10 @@ export const api = {
   myParties: () => http.get<Party[]>('/organizer/parties'),
   createParty: (body: Record<string, any>) => http.post<Party>('/organizer/parties', body),
   organizerParty: (id: number) => http.get<Party>(`/organizer/parties/${id}`),
+  organizerPartyQuietly: (id: number) => request<Party>('GET', `/organizer/parties/${id}`, undefined, { silent: true }),
   confirmParty: (id: number) => http.post<Party>(`/organizer/parties/${id}/confirm`),
   cancelParty: (id: number) => http.post<Party>(`/organizer/parties/${id}/cancel`),
+  lookupPickup: (id: number, code: string) => http.post<{ orderNo: string; nickname: string; arriveAt: string | null }>(`/organizer/parties/${id}/pickup/lookup`, { code }),
+  verifyPickup: (id: number, orderNo: string, code: string) => http.post(`/organizer/parties/${id}/pickup/verify`, { orderNo, code }),
   earnings: () => http.get<{ pending: number; available: number; withdrawn: number }>('/organizer/earnings'),
 };

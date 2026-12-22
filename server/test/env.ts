@@ -34,7 +34,7 @@ export async function resetStores(app: INestApplication) {
   if (!isMysql) return;
   await app.get(DataSource).synchronize(true);
   const redis = new Redis(e.REDIS_URL!);
-  for (const prefix of ['sms:', 'track:', 'active:', 'game:', 'cron:']) {
+  for (const prefix of ['sms:', 'track:', 'active:', 'game:', 'cron:', 'pickup:']) {
     const keys = await redis.keys(`${prefix}*`);
     if (keys.length) await redis.del(...keys);
   }

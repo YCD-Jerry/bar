@@ -22,6 +22,15 @@
         <view class="col"><text class="strong">{{ t('{type}，最多坐 {n} 人', { type: t(p.tableType), n: p.maxPeople }) }}</text><text class="soft">{{ t('满 {n} 人成局', { n: p.minPeople }) }}</text></view>
       </view>
 
+      <view v-if="p.meetPoint" class="info">
+        <view class="ico" style="background: #5fdccb"><image src="/static/art/hand.svg" mode="aspectFit" /></view>
+        <view class="col"><text class="strong">{{ p.meetPoint }}</text><text class="soft">{{ t('在这儿碰头，付款后能看到组局人的联系方式') }}</text></view>
+      </view>
+      <view v-if="p.status === 'open' && slots.length" class="arrive">
+        <text class="disp arrive-h">{{ t('你几点到') }}</text>
+        <view class="slots"><text v-for="s in slots" :key="s" class="slot" :class="{ on: slot === s }" @click="slot = s">{{ dateTime(s) }}</text></view>
+      </view>
+
       <view class="safe">
         <image class="safe-art" src="/static/art/umbrella.svg" mode="aspectFit" />
         <text class="disp safe-h">{{ t('没凑齐，钱原路退') }}</text>
@@ -46,7 +55,7 @@ import { api } from '@/api';
 import type { Party } from '@/api/types';
 import PartyTable from '@/components/PartyTable.vue';
 import TopBar from '@/components/TopBar.vue';
-import { PARTY_STATUS, partyTone, when, where, yuan } from '@/utils/format';
+import { dateTime, PARTY_STATUS, partyTone, when, where, yuan } from '@/utils/format';
 import { payOrder } from '@/utils/pay';
 import { requireLogin } from '@/store/user';
 import { track } from '@/utils/track';
@@ -56,7 +65,12 @@ const busy = ref(false);
 const tone = computed(() => partyTone(p.value?.id ?? 0));
 let id = 0;
 
-const load = async () => (p.value = await api.party(id));
+const slots = computed(() => p.value?.slots ?? []);
+const slot = ref(''); // 去登录再回来，这一页还在，选过的时间不会丢
+const load = async () => {
+  p.value = await api.party(id);
+  if (!slots.value.includes(slot.value)) slot.value = slots.value.length === 1 ? slots.value[0] : '';
+};
 onLoad((q) => {
   id = Number(q?.id);
   load();
@@ -65,14 +79,15 @@ onLoad((q) => {
 const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${p.value!.barId}` });
 
 async function join() {
+  if (slots.value.length && !slot.value) return say(t('先选几点到'), { note: t('组局人按这个时间接你'), art: 'mate-lemon' });
   if (!requireLogin()) return;
   busy.value = true;
   track('join_click', { partyId: id });
   try {
-    const order = await api.createOrder(id);
+    const order = await api.createOrder(id, slot.value || undefined);
     try {
       await payOrder(order.orderNo);
-      say(t('你坐上这桌了'), { note: t('{t} 见', { t: when(p.value!.startAt) }) });
+      say(t('你坐上这桌了'), { note: t('{t} 见', { t: slot.value ? dateTime(slot.value) : when(p.value!.startAt) }) });
     } catch {
       say(t('还没付成'), { note: t('座位给你留 15 分钟'), art: 'mate-peanut' });
     }
@@ -96,6 +111,10 @@ async function join() {
 .strong { font-size: 34rpx; font-weight: 800; }
 .soft { font-size: 26rpx; font-weight: 500; opacity: .6; margin-top: 2rpx; }
 .go { width: 32rpx; height: 32rpx; }
+.arrive { padding: 18rpx 14rpx 0; }
+.arrive-h { display: block; margin-bottom: 12rpx; font-size: 40rpx; }
+.slots { display: flex; flex-wrap: wrap; margin: 0 -8rpx; }
+.slot { margin: 8rpx; padding: 0 30rpx; height: 84rpx; line-height: 84rpx; border-radius: 999rpx; background: $white; font-size: 30rpx; font-weight: 700; &.on { background: $ink; color: $white; } }
 .safe { position: relative; overflow: hidden; margin-top: 26rpx; padding: 40rpx 270rpx 40rpx 36rpx; border-radius: 52rpx; background: $blue; color: $white; display: flex; flex-direction: column; }
 .safe-art { position: absolute; right: 4rpx; bottom: -20rpx; width: 270rpx; height: 270rpx; }
 .safe-h { font-size: 46rpx; line-height: 1.15; }
