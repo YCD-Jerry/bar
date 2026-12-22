@@ -28,11 +28,42 @@ const user: User = { id: 3, nickname: '演示用户', phone: '138****0000', role
 const orders: Order[] = [];
 const wait = <T>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120));
 
+/** 组局人端：名单按座位数编出来，成本固定 800 元 */
+const asOrganizer = (p: Party): Party => {
+  const earned = p.paidCount * 10000;
+  const tableCost = p.tableCost ?? 80000;
+  return {
+    ...p, organizerPrice: 10000, tableCost, earned, breakEven: tableCost ? earned / tableCost : null,
+    members: Array.from({ length: p.joinedCount }, (_, i) => ({ nickname: `示例酒友 ${i + 1}`, phone: `138****000${i}`, orderNo: `D${i}`, status: i < p.paidCount ? 'paid' : 'pending' } as const)),
+  };
+};
+function demoOrganizer(what: string, id?: string, act?: string, data?: Record<string, any>) {
+  if (what === 'apply') {
+    user.organizer = { id: 1, status: 'approved', barId: Number(data?.barId) };
+    return { status: 'approved' };
+  }
+  if (what === 'earnings') return { pending: 220000, available: 90000, withdrawn: 460000 };
+  if (id) {
+    const p = parties.find((x) => x.id === Number(id))!;
+    if (act) p.status = act === 'confirm' ? 'confirmed' : 'cancelled';
+    return asOrganizer(p);
+  }
+  if (!data?.title) return parties.map(asOrganizer);
+  const p = { ...party(parties.length + 5, parties[0].bar!, data.title, 0, data.minPeople, data.maxPeople, 0, data.description), ...data } as Party;
+  parties.unshift(p);
+  return p;
+}
+
 export function demoRequest(method: string, url: string, data?: Record<string, any>): Promise<unknown> {
   const [, a, b, c] = url.split('/');
+  if (a === 'organizer') return wait(demoOrganizer(b, c, url.split('/')[4], data));
+  if (a === 'bars') {
+    const all = parties.map((p) => p.bar!);
+    return wait(b && b !== 'map' ? { ...all.find((x) => x.id === Number(b)), parties: parties.filter((p) => p.barId === Number(b) && ['open', 'full'].includes(p.status)) } : all);
+  }
   if (a === 'auth') return wait(b === 'sms' && c === 'send' ? { sent: true, devCode: '000000' } : { token: 'demo', user });
   if (a === 'users') return wait(user);
-  if (a === 'parties') return wait(b ? parties.find((p) => p.id === Number(b)) : parties.filter((p) => !data?.district || p.bar?.district === data.district));
+  if (a === 'parties') return wait(b ? { ...parties.find((p) => p.id === Number(b)) } : parties.filter((p) => !data?.district || p.bar?.district === data.district));
   if (a === 'orders' && method === 'POST' && !b) {
     const p = parties.find((x) => x.id === data?.partyId)!;
     p.joinedCount++; p.paidCount++; p.seatsLeft = p.maxPeople - p.joinedCount;
@@ -41,12 +72,12 @@ export function demoRequest(method: string, url: string, data?: Record<string, a
     orders.unshift(o);
     return wait(o);
   }
-  if (a === 'orders' && !b) return wait(orders);
+  if (a === 'orders' && !b) return wait([...orders]);
   const order = orders.find((o) => url.includes(o.orderNo));
   if (order && c === 'pay') return wait({ provider: 'mock', params: {} });
   if (order && a === 'payments') { order.status = 'paid'; order.paidAt = new Date().toISOString(); }
   if (order && c === 'cancel') order.status = 'refunded';
-  if (order) return wait(order);
+  if (order) return wait({ ...order });
   if (a === 'games' && c === 'leaderboard') return wait([[0, '示例玩家 1', 31], [2, '示例玩家 2', 28], [5, '示例玩家 3', 24]].map(([userId, nickname, best]) => ({ userId, nickname, best })));
   return wait([]);
 }

@@ -139,6 +139,11 @@ const I = {
   go: '<path d="M18 8l16 16l-16 16" fill="none" stroke="#111114" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 for (const [k, v] of Object.entries(I)) icon(k, v);
+// 地图点位：有局的店是扎啤，没局的是小白点。同样由 gen-tabs.sh 转成 static/map/*.png。
+const drop = (fill) => `<path d="M100 246c-22 -30 -90 -66 -90 -144a90 90 0 0 1 180 0c0 78 -68 114 -90 144z" fill="${fill}"/>`;
+writeFileSync(`${OUT}p-pin-on.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="96" height="120">${drop(C.ink)}<circle cx="100" cy="102" r="76" fill="${C.yellow}"/>${at(34, 34, 0.68, M.beer({ mood: 'laugh', blink: false }))}</svg>`);
+writeFileSync(`${OUT}p-pin.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" width="96" height="120">${drop(C.ink)}<circle cx="100" cy="102" r="38" fill="#fff"/></svg>`);
+
 // tabBar 图标：未选中灰、选中墨黑带一块颜色。小程序只收 PNG，由 gen-tabs.sh 转成 static/tab/*.png。
 const T = {
   party: (a, b) => `<ellipse cx="24" cy="27" rx="15" ry="11" fill="${a}"/><circle cx="24" cy="8" r="6" fill="${b}"/><circle cx="7" cy="17" r="5.500" fill="${a}"/><circle cx="41" cy="17" r="5.500" fill="${a}"/><circle cx="12" cy="41" r="5.500" fill="${a}"/><circle cx="36" cy="41" r="5.500" fill="${a}"/>`,

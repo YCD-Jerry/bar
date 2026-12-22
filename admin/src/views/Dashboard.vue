@@ -9,56 +9,71 @@
       <el-button :icon="Refresh" round @click="load">刷新</el-button>
     </div>
 
-    <div class="kpis" v-if="ov">
-      <div v-for="(c, i) in cards" :key="c.label" class="kpi" :class="{ solid: i < 4 }" :data-hue="c.hue">
-        <div class="kpi-top">
-          <span class="kpi-label">{{ c.label }}</span>
-          <el-icon class="kpi-icon"><component :is="c.icon" /></el-icon>
-        </div>
-        <div class="kpi-value num">{{ c.value }}</div>
-        <div class="kpi-sub">{{ c.sub }}</div>
+    <div class="heroes" v-if="ov">
+      <section class="hero">
+        <p class="lab">{{ days === 1 ? '今天' : `近 ${days} 天` }}交易额</p>
+        <p class="big">{{ yuan(ov.gmv) }}</p>
+        <p class="lab">平台收入 {{ yuan(ov.platformRevenue) }}，营销分成 {{ yuan(ov.organizerPayout) }}，退款 {{ yuan(ov.refundAmount) }}</p>
+        <img class="hero-art" :src="mateOf(2).src" alt="" />
+      </section>
+      <section class="todo" :class="{ busy: todos.length }">
+        <p class="big sm">{{ todos.length ? '有人在等你' : '都处理完了' }}</p>
+        <router-link v-for="t in todos" :key="t.to" :to="t.to" class="todo-a">{{ t.text }}</router-link>
+        <img v-if="!todos.length" class="todo-art" :src="mateOf(10).src" alt="" />
+      </section>
+    </div>
+
+    <div class="stats" v-if="ov">
+      <div v-for="c in stats" :key="c.label" class="stat">
+        <p class="stat-l">{{ c.label }}</p>
+        <p class="num stat-v">{{ c.value }}</p>
+        <p class="stat-s">{{ c.sub }}</p>
       </div>
     </div>
 
     <div class="row">
-      <section class="panel span-2">
-        <div class="panel-title">使用趋势 <span class="en">USAGE</span></div>
+      <section class="panel">
+        <div class="panel-title">每天有多少人用</div>
         <div ref="trendEl" class="chart" />
       </section>
       <section class="panel">
-        <div class="panel-title">报名转化漏斗 <span class="en">FUNNEL</span></div>
-        <div ref="funnelEl" class="chart" />
+        <div class="panel-title">从看到局到付款</div>
+        <div v-for="(f, i) in funnel" :key="f.step" class="bar-row">
+          <div class="bar-t"><span>{{ f.step }}</span><span><b class="num">{{ f.value }}</b><small v-if="i && funnel[i - 1].value">，上一步的 {{ Math.round((f.value / funnel[i - 1].value) * 100) }}%</small></span></div>
+          <div class="bar"><i :style="{ width: share(f.value, funnel.map((x) => x.value)) }" /></div>
+        </div>
       </section>
     </div>
 
     <div class="row">
-      <section class="panel span-2">
-        <div class="panel-title">交易额与平台收入（元） <span class="en">REVENUE</span></div>
+      <section class="panel">
+        <div class="panel-title">每天收了多少钱（元）</div>
         <div ref="moneyEl" class="chart" />
       </section>
       <section class="panel">
-        <div class="panel-title">平台分布 <span class="en">PLATFORM</span></div>
-        <div ref="platEl" class="chart" />
+        <div class="panel-title">从哪儿打开的</div>
+        <div v-for="p in platforms" :key="p.platform" class="bar-row">
+          <div class="bar-t"><span>{{ PLAT[p.platform] ?? p.platform }}</span><span><b class="num">{{ p.devices }}</b><small> 台设备</small></span></div>
+          <div class="bar"><i :style="{ width: share(p.devices, platforms.map((x) => x.devices)) }" /></div>
+        </div>
+        <div v-if="!platforms.length" class="empty">暂无数据</div>
       </section>
     </div>
 
     <div class="row half">
       <section class="panel">
-        <div class="panel-title">页面访问排行 <span class="en">TOP PAGES</span></div>
-        <div v-for="(p, i) in pages" :key="p.page" class="rank">
-          <span class="idx num" :class="{ top: i < 3 }">{{ String(i + 1).padStart(2, '0') }}</span>
-          <span class="rank-name">{{ PAGE_NAME[p.page] ?? p.page }}</span>
-          <div class="rank-bar"><i :style="{ width: (p.pv / maxPv) * 100 + '%' }" /></div>
-          <span class="num rank-val">{{ p.pv }}<small> / {{ p.uv }}台</small></span>
+        <div class="panel-title">大家在看哪些页面</div>
+        <div v-for="p in pages" :key="p.page" class="bar-row">
+          <div class="bar-t"><span>{{ PAGE_NAME[p.page] ?? p.page }}</span><span><b class="num">{{ p.pv }}</b><small> 次，{{ p.uv }} 台设备</small></span></div>
+          <div class="bar"><i :style="{ width: share(p.pv, pages.map((x) => x.pv)) }" /></div>
         </div>
         <div v-if="!pages.length" class="empty">暂无数据</div>
       </section>
       <section class="panel">
-        <div class="panel-title">功能使用次数 <span class="en">EVENTS</span></div>
-        <div v-for="e in events" :key="e.event" class="ev">
-          <span>{{ EVENT_NAME[e.event] ?? e.event }}</span>
-          <span class="num ev-val">{{ e.count }}</span>
-          <span class="ev-dev">{{ e.devices }} 台设备</span>
+        <div class="panel-title">大家在用什么功能</div>
+        <div v-for="e in events" :key="e.event" class="bar-row">
+          <div class="bar-t"><span>{{ EVENT_NAME[e.event] ?? e.event }}</span><span><b class="num">{{ e.count }}</b><small> 次，{{ e.devices }} 台设备</small></span></div>
+          <div class="bar"><i :style="{ width: share(e.count, events.map((x) => x.count)) }" /></div>
         </div>
         <div v-if="!events.length" class="empty">暂无数据</div>
       </section>
@@ -67,14 +82,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ECharts } from 'echarts';
-import { Refresh, Iphone, Pointer, UserFilled, Tickets, Money, Coin, Calendar, Bell } from '@element-plus/icons-vue';
-import { get, yuan } from '@/api/http';
+import { Refresh } from '@element-plus/icons-vue';
+import { get, session, yuan as yuan2 } from '@/api/http';
 import { cssVar, initChart } from '@/charts';
+import { mateOf } from '@/mates';
 
 const PAGE_NAME: Record<string, string> = {
-  'pages/index/index': '首页 · 局列表', 'pages/map/map': '酒鬼地图', 'pages/games/games': '小游戏', 'pages/mine/mine': '我的',
+  'pages/index/index': '首页', 'pages/map/map': '酒鬼地图', 'pages/games/games': '小游戏', 'pages/mine/mine': '我的',
   'pages/party/detail': '局详情', 'pages/bar/detail': '酒吧详情', 'pages/order/list': '我的订单', 'pages/order/detail': '订单详情',
   'pages/login/login': '登录', 'organizer/home': '组局人工作台', 'organizer/create': '发布新局', 'organizer/detail': '局管理（组局人）', 'organizer/apply': '申请组局人',
 };
@@ -86,27 +102,30 @@ const days = ref(7);
 const ov = ref<any>(null);
 const pages = ref<any[]>([]);
 const events = ref<any[]>([]);
-const maxPv = computed(() => Math.max(1, ...pages.value.map((p) => p.pv)));
+const funnel = ref<Array<{ step: string; value: number }>>([]);
+const platforms = ref<Array<{ platform: string; devices: number }>>([]);
 const trendEl = ref<HTMLElement>();
-const funnelEl = ref<HTMLElement>();
 const moneyEl = ref<HTMLElement>();
-const platEl = ref<HTMLElement>();
 const charts: ECharts[] = [];
 
-const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
-const cards = computed(() => {
+const PLAT: Record<string, string> = { 'mp-weixin': '微信小程序', app: 'APP', h5: '手机网页', web: '网页' };
+const yuan = (fen: number) => yuan2(fen).replace(/\.00$/, '');
+const share = (v: number, all: number[]) => `${(v / Math.max(1, ...all)) * 100}%`;
+const stats = computed(() => {
   const o = ov.value;
   return [
-    { label: '活跃设备', value: o.activeDevices, sub: `登录用户 ${o.activeUsers}`, hue: 'blue', icon: markRaw(Iphone) },
-    { label: '启动次数', value: o.launches, sub: `页面访问 ${o.pageViews}`, hue: 'yellow', icon: markRaw(Pointer) },
-    { label: '新增用户', value: o.newUsers, sub: `累计 ${o.totalUsers}`, hue: 'pink', icon: markRaw(UserFilled) },
-    { label: '付款订单', value: o.paidOrders, sub: `付款人数 ${o.payingUsers}`, hue: 'green', icon: markRaw(Tickets) },
-    { label: '交易额 GMV', value: yuan(o.gmv), sub: `退款 ${yuan(o.refundAmount)} · ${o.refundOrders} 单`, hue: 'red', icon: markRaw(Money) },
-    { label: '平台收入', value: yuan(o.platformRevenue), sub: `营销分成 ${yuan(o.organizerPayout)}`, hue: 'pink', icon: markRaw(Coin) },
-    { label: '发局数', value: o.partiesCreated, sub: `成局率 ${pct(o.partySuccessRate)}`, hue: 'purple', icon: markRaw(Calendar) },
-    { label: '待处理', value: o.pendingOrganizers + o.openAfterSales, sub: `审核 ${o.pendingOrganizers} · 售后 ${o.openAfterSales}`, hue: 'ink', icon: markRaw(Bell) },
+    { label: '活跃设备', value: o.activeDevices, sub: `其中 ${o.activeUsers} 人登录了` },
+    { label: '启动次数', value: o.launches, sub: `看了 ${o.pageViews} 个页面` },
+    { label: '新增用户', value: o.newUsers, sub: `累计 ${o.totalUsers} 人` },
+    { label: '付款订单', value: o.paidOrders, sub: `${o.payingUsers} 人付过款` },
+    { label: '发出的局', value: o.partiesCreated, sub: `成局率 ${Math.round(o.partySuccessRate * 100)}%` },
   ];
 });
+/** 只列出当前管理员有权限处理的 */
+const todos = computed(() => [
+  { n: ov.value.pendingOrganizers, to: '/organizers', perm: 'organizers:review', text: `${ov.value.pendingOrganizers} 个组局人待审核` },
+  { n: ov.value.openAfterSales, to: '/after-sales', perm: 'after_sales:handle', text: `${ov.value.openAfterSales} 个售后待处理` },
+].filter((t) => t.n && session.can(t.perm)));
 
 function draw(el: HTMLElement | undefined, opt: any) {
   if (!el) return;
@@ -117,55 +136,28 @@ function draw(el: HTMLElement | undefined, opt: any) {
 
 async function load() {
   const q = { from: new Date(Date.now() - days.value * 86_400_000).toISOString() };
-  const [o, daily, funnel, p, e, plat] = await Promise.all([
+  const [o, daily, fn, p, e, plat] = await Promise.all([
     get('/admin/stats/overview', q), get<any[]>('/admin/stats/daily', q), get<any[]>('/admin/stats/funnel', q),
     get<any[]>('/admin/stats/pages', q), get<any[]>('/admin/stats/events', q), get<any[]>('/admin/stats/platforms', q),
   ]);
   ov.value = o;
   pages.value = p.slice(0, 8);
   events.value = e;
+  funnel.value = fn;
+  platforms.value = plat;
   await nextTick();
   const x = daily.map((d) => d.day.slice(5));
-  const [blue, red, green, yellow, pink, purple, ink] = ['--blue', '--red', '--green', '--yellow', '--pink', '--purple', '--ink'].map(cssVar);
-  const grid = { left: 40, right: 16, top: 44, bottom: 28 };
+  const grid = { left: 8, right: 16, top: 44, bottom: 4, containLabel: true };
+  const line = (name: string, key: string, color: string) => ({ name, type: 'line', data: daily.map((d) => d[key]), color: cssVar(color), showSymbol: daily.length < 2 });
+  const bar = (name: string, key: string, color: string) => ({ name, type: 'bar', barMaxWidth: 18, barGap: '12%', data: daily.map((d) => d[key] / 100), color: cssVar(color) });
+  const base = { legend: { top: 0, left: 0 }, grid, xAxis: { type: 'category', data: x } };
   draw(trendEl.value, {
-    tooltip: { trigger: 'axis' }, legend: { top: 0, right: 0 }, grid,
-    xAxis: { type: 'category', data: x }, yAxis: { type: 'value', minInterval: 1 },
-    series: [
-      { name: '日活设备', type: 'line', data: daily.map((d) => d.dau), color: blue, areaStyle: { color: blue, opacity: 0.12 } },
-      { name: '启动次数', type: 'line', data: daily.map((d) => d.launches), color: red },
-      { name: '页面访问', type: 'line', data: daily.map((d) => d.pageViews), color: green },
-      { name: '新增用户', type: 'bar', barMaxWidth: 16, data: daily.map((d) => d.newUsers), color: yellow },
-    ],
+    ...base, tooltip: { trigger: 'axis' }, yAxis: { type: 'value', minInterval: 1 },
+    series: [line('活跃设备', 'dau', '--blue'), line('启动次数', 'launches', '--red'), line('页面访问', 'pageViews', '--chart-teal')],
   });
   draw(moneyEl.value, {
-    tooltip: { trigger: 'axis', valueFormatter: (v: number) => `¥${v.toFixed(2)}` }, legend: { top: 0, right: 0 }, grid: { ...grid, left: 56 },
-    xAxis: { type: 'category', data: x }, yAxis: { type: 'value' },
-    series: [
-      { name: 'GMV', type: 'bar', barMaxWidth: 26, data: daily.map((d) => d.gmv / 100), color: ink },
-      { name: '平台收入', type: 'bar', barMaxWidth: 26, data: daily.map((d) => d.platformRevenue / 100), color: pink },
-    ],
-  });
-  draw(funnelEl.value, {
-    tooltip: {},
-    color: [blue, purple, pink, yellow],
-    series: [{
-      type: 'funnel', sort: 'none', left: 0, right: 0, top: 6, bottom: 6, gap: 6, minSize: '30%',
-      label: { position: 'inside', formatter: '{b}\n{c}', color: '#fff', fontWeight: 900, fontSize: 13, lineHeight: 17 },
-      itemStyle: { borderWidth: 0, borderRadius: 12 },
-      data: funnel.map((f, i) => ({ name: f.step, value: f.value, label: i === 3 ? { color: ink } : undefined })),
-    }],
-  });
-  const PLAT: Record<string, string> = { 'mp-weixin': '微信小程序', app: 'APP', h5: 'H5', web: '网页' };
-  const total = plat.reduce((s, p) => s + p.devices, 0);
-  draw(platEl.value, {
-    tooltip: {}, legend: { bottom: 0 }, color: [green, blue, yellow, pink],
-    title: { text: String(total), subtext: '台设备', left: 'center', top: '33%', textStyle: { color: ink, fontSize: 44, fontFamily: cssVar('--font-num'), fontWeight: 400 }, subtextStyle: { color: cssVar('--mute'), fontWeight: 700 } },
-    series: [{
-      type: 'pie', radius: ['58%', '80%'], center: ['50%', '44%'], padAngle: 4, label: { show: false },
-      itemStyle: { borderRadius: 12 },
-      data: plat.map((p) => ({ name: PLAT[p.platform] ?? p.platform, value: p.devices })),
-    }],
+    ...base, tooltip: { trigger: 'axis', valueFormatter: (v: number) => `¥${v.toFixed(2)}` }, yAxis: { type: 'value' },
+    series: [bar('交易额', 'gmv', '--blue'), bar('平台收入', 'platformRevenue', '--red')],
   });
 }
 
@@ -181,42 +173,35 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+p { margin: 0; }
 .between { justify-content: space-between; }
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
-.kpi { position: relative; overflow: hidden; padding: 20px 22px 18px; border-radius: var(--radius); background: var(--card); transition: transform .18s; }
-.kpi:hover { transform: translateY(-3px) rotate(-.4deg); }
-.kpi-top { display: flex; justify-content: space-between; align-items: center; }
-.kpi-label { font-weight: 800; font-size: 14px; color: var(--ink-2); }
-.kpi-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: var(--hue); color: var(--on); }
-.kpi-value { font-size: 52px; line-height: 1; margin: 14px 0 8px; color: var(--ink); }
-.kpi-sub { font-size: 12px; font-weight: 700; color: var(--mute); }
-/* 第一排：整块平涂色 */
-.kpi.solid { background: var(--hue); color: var(--on); }
-.kpi.solid .kpi-label, .kpi.solid .kpi-value, .kpi.solid .kpi-sub { color: var(--on); }
-.kpi.solid .kpi-sub { opacity: .8; }
-.kpi.solid .kpi-icon { background: var(--on); color: var(--hue); }
-.kpi.solid::after { content: ''; position: absolute; right: -36px; bottom: -36px; width: 120px; height: 120px; border-radius: 50%; background: var(--on); opacity: .12; }
+.heroes { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.hero, .todo { position: relative; overflow: hidden; min-height: 208px; box-sizing: border-box; padding: 28px 32px; border-radius: 36px; }
+.hero { background: var(--blue); color: #fff; padding-right: 220px; }
+.lab { font-size: 15px; font-weight: 700; line-height: 1.6; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: clamp(56px, 6.4vw, 100px); line-height: 1.12; letter-spacing: -.02em; }
+.big.sm { font-size: 40px; letter-spacing: 0; margin-bottom: 14px; }
+.hero-art { position: absolute; right: 14px; bottom: -22px; width: 210px; }
+.todo { background: var(--lime); }
+.todo.busy { background: var(--pink); }
+.todo-art { position: absolute; right: 10px; bottom: -14px; width: 130px; }
+.todo-a { display: block; width: fit-content; margin-top: 8px; padding: 11px 20px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+.todo-a:hover { background: #fff; color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 16px; padding: 22px 8px; border-radius: var(--radius); background: var(--card); }
+.stat { padding: 0 22px; }
+.stat-l { font-weight: 700; font-size: 14px; }
+.stat-v { font-size: 46px; line-height: 1.2; }
+.stat-s { font-size: 13px; font-weight: 600; color: #6d6e79; }
 
 .row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
 .row.half { grid-template-columns: 1fr 1fr; }
 .row .panel + .panel { margin-top: 0; }
-.chart { height: 300px; }
-
-.rank { display: grid; grid-template-columns: 34px 120px 1fr 100px; align-items: center; gap: 12px; padding: 9px 0; font-size: 14px; font-weight: 700; }
-.idx { font-size: 22px; color: #c9c7be; }
-.idx.top { color: var(--ink); }
-.rank-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rank-bar { height: 12px; background: #f0eee6; border-radius: 12px; overflow: hidden; }
-.rank-bar i { display: block; height: 100%; border-radius: 12px; background: var(--blue); }
-.rank:nth-child(2) .rank-bar i { background: var(--red); }
-.rank:nth-child(3) .rank-bar i { background: var(--yellow); }
-.rank:nth-child(4) .rank-bar i { background: var(--green); }
-.rank-val { text-align: right; font-size: 22px; }
-.rank-val small { color: var(--mute); font-size: 12px; font-family: var(--font-body); font-weight: 700; }
-.ev { display: grid; grid-template-columns: 1fr 90px 90px; align-items: center; padding: 11px 0; font-size: 14px; font-weight: 700; border-bottom: 2px dotted var(--line); }
-.ev:last-child { border-bottom: none; }
-.ev-val { text-align: right; font-size: 26px; }
-.ev-dev { text-align: right; color: var(--mute); font-size: 12px; }
-.empty { color: var(--mute); text-align: center; padding: 40px 0; font-weight: 700; }
-@media (max-width: 1200px) { .kpis { grid-template-columns: repeat(2, 1fr); } .row, .row.half { grid-template-columns: 1fr; } }
+.chart { height: 290px; }
+.bar-row { margin-bottom: 16px; }
+.bar-t { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 700; }
+.bar-t b { font-size: 24px; }
+.bar-t small { font-size: 13px; font-weight: 600; color: #6d6e79; }
+.bar { height: 14px; margin-top: 4px; border-radius: 4px; background: var(--paper); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--blue); }
+@media (max-width: 1200px) { .heroes, .row, .row.half { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); row-gap: 18px; } }
 </style>

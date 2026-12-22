@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "@fontsource/anton": "^5.3.1",
-    "@fontsource/archivo-black": "^5.3.1",
     "echarts": "^5.6.0",
     "element-plus": "^2.9.0",
     "vue": "^3.5.0",

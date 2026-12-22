@@ -1,37 +1,49 @@
 <template>
-  <view v-if="o">
-    <view class="card">
-      <view class="st">{{ ORDER_STATUS[o.status] }}</view>
-      <view class="muted" v-if="o.status === 'pending'">请在 {{ time(o.payExpireAt) }} 前完成支付，超时座位自动释放</view>
-      <view class="muted" v-if="o.refundReason">{{ o.refundReason }}</view>
+  <view v-if="o" class="page" :style="{ background: tone }">
+    <TopBar back />
+    <view class="head">
+      <text class="disp h">{{ say.h }}</text>
+      <text class="p">{{ say.p }}</text>
     </view>
-    <view class="card" @click="goParty">
-      <view class="title">{{ o.party?.title }} ›</view>
-      <view class="muted line">{{ o.party?.bar?.name }} · {{ o.party?.bar?.address }}</view>
-      <view class="muted line">{{ o.party && time(o.party.startAt) }} 开场</view>
-    </view>
-    <view class="card">
-      <view class="row"><text class="muted">订单号</text><text>{{ o.orderNo }}</text></view>
-      <view class="row line"><text class="muted">实付</text><text class="price">¥{{ yuan(o.amount) }}</text></view>
-    </view>
+    <view class="seat"><Mate :index="user?.id ?? 0" :size="300" /></view>
 
-    <view class="actions">
-      <button v-if="o.status === 'pending'" class="btn" @click="pay">去支付</button>
-      <button v-if="o.status === 'pending' || o.status === 'paid'" class="btn-ghost" @click="cancel">取消报名</button>
-      <button v-if="o.status === 'paid' || o.status === 'completed'" class="btn-ghost" @click="afterSale">申请售后</button>
+    <view class="sheet">
+      <view class="info" @click="goParty">
+        <view class="col"><text class="disp-dyn title">{{ o.party?.title }}</text><text class="soft">{{ o.party && when(o.party.startAt) }} 开场</text></view>
+        <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
+      </view>
+      <view class="info" @click="goBar">
+        <view class="ico" style="background: #ff8fbf"><image src="/static/art/i-pin.svg" mode="aspectFit" /></view>
+        <view class="col"><text class="strong">{{ o.party?.bar?.name }}</text><text class="soft">{{ o.party?.bar?.address }}</text></view>
+        <image class="go" src="/static/art/i-go.svg" mode="aspectFit" />
+      </view>
+      <view class="bill">
+        <view class="row"><text>{{ o.paidAt ? '实付' : '应付' }}</text><text class="disp amt">¥{{ yuan(o.amount) }}</text></view>
+        <view class="row small"><text>订单号</text><text>{{ o.orderNo }}</text></view>
+        <view v-if="o.refundReason" class="row small"><text>原因</text><text class="reason">{{ o.refundReason }}</text></view>
+      </view>
+
+      <button v-if="o.status === 'pending'" class="btn act" @click="pay">去支付</button>
+      <button v-if="o.status === 'completed'" class="btn act" @click="afterSale">申请售后</button>
+      <view v-if="canCancel" class="quit" @click="cancel">不去了，取消报名</view>
+      <view v-if="o.status === 'paid'" class="quit" @click="afterSale">有问题，申请售后</view>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Order } from '@/api/types';
-import { ORDER_STATUS, time, yuan } from '@/utils/format';
+import Mate from '@/components/Mate.vue';
+import TopBar from '@/components/TopBar.vue';
+import { userStore } from '@/store/user';
+import { partyTone, when, yuan } from '@/utils/format';
 import { payOrder } from '@/utils/pay';
 
 const o = ref<Order>();
+const user = computed(() => userStore.user);
 let no = '';
 const load = async () => (o.value = await api.order(no));
 onLoad((q) => {
@@ -39,7 +51,30 @@ onLoad((q) => {
   load();
 });
 
+const over = computed(() => ['cancelled', 'refunded'].includes(o.value!.status));
+const tone = computed(() => (over.value ? '#d9dbe2' : partyTone(o.value!.partyId)));
+const say = computed(() => {
+  const x = o.value!;
+  switch (x.status) {
+    case 'pending': return { h: '位子先给你留着', p: `${when(x.payExpireAt)} 前付款，过时就让给别人了。` };
+    case 'paid': return x.party?.status === 'confirmed'
+      ? { h: '成局了，到场见', p: '人数够了，准时来就行。' }
+      : { h: '你坐上这桌了', p: '等人凑齐就成局，没凑齐全额退。' };
+    case 'completed': return { h: '这局喝完了', p: '有哪里不对，可以申请售后。' };
+    case 'refunding': return { h: '钱正在退回', p: '支付平台确认后原路退回，不用再操作。' };
+    case 'refunded': return { h: '钱已经退了', p: '原路退回，到账时间看你的付款方式。' };
+    default: return { h: '这单取消了', p: '位子已经放出去了。' };
+  }
+});
+// 与后端规则一致：待支付随时可取消；已支付只能在成局前、截止前取消
+const canCancel = computed(() => {
+  const x = o.value!;
+  if (x.status === 'pending') return true;
+  return x.status === 'paid' && x.party?.status !== 'confirmed' && new Date(x.party!.deadlineAt).getTime() > Date.now();
+});
+
 const goParty = () => uni.navigateTo({ url: `/pages/party/detail?id=${o.value!.partyId}` });
+const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${o.value!.party!.barId}` });
 
 async function pay() {
   await payOrder(no).catch(() => uni.showToast({ title: '支付未完成', icon: 'none' }));
@@ -48,7 +83,7 @@ async function pay() {
 function cancel() {
   uni.showModal({
     title: '取消报名',
-    content: '截止前取消将全额原路退款',
+    content: o.value!.status === 'pending' ? '位子会放给别人，确定吗？' : '位子会放给别人，钱全额原路退回。',
     success: async (r) => {
       if (!r.confirm) return;
       await api.cancelOrder(no);
@@ -72,8 +107,23 @@ function afterSale() {
 </script>
 
 <style lang="scss" scoped>
-.st { font-size: 40rpx; font-weight: 800; margin-bottom: 10rpx; }
-.title { font-size: 32rpx; font-weight: 700; }
-.line { margin-top: 12rpx; }
-.actions { padding: 0 24rpx; button { margin-bottom: 20rpx; } }
+.page { min-height: 100vh; display: flex; flex-direction: column; color: $ink; }
+.head { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 12rpx 40rpx 0; }
+.h { max-width: 640rpx; font-size: 92rpx; line-height: 1.08; letter-spacing: -2rpx; }
+.p { max-width: 460rpx; margin-top: 18rpx; font-size: 30rpx; font-weight: 600; line-height: 1.5; }
+.seat { align-self: flex-end; height: 262rpx; margin: -40rpx 24rpx 0 0; overflow: hidden; }
+.sheet { flex: 1; padding: 30rpx 24rpx calc(60rpx + env(safe-area-inset-bottom)); border-radius: 52rpx 52rpx 0 0; background: $paper; }
+.info { display: flex; align-items: center; padding: 18rpx 14rpx; }
+.title { font-size: 46rpx; line-height: 1.2; }
+.ico { flex: none; width: 92rpx; height: 92rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center; margin-right: 26rpx; image { width: 46rpx; height: 46rpx; } }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.strong { font-size: 34rpx; font-weight: 800; }
+.soft { font-size: 26rpx; font-weight: 500; opacity: .6; margin-top: 2rpx; }
+.go { flex: none; width: 32rpx; height: 32rpx; }
+.bill { margin: 20rpx 0 36rpx; padding: 26rpx 34rpx; border-radius: 44rpx; background: $white; font-size: 30rpx; font-weight: 700; }
+.amt { font-size: 60rpx; }
+.small { margin-top: 12rpx; font-size: 26rpx; font-weight: 500; opacity: .65; }
+.reason { max-width: 460rpx; text-align: right; }
+.act { height: 112rpx; line-height: 112rpx; font-size: 42rpx; }
+.quit { padding: 24rpx; text-align: center; font-size: 30rpx; font-weight: 700; opacity: .6; }
 </style>

@@ -27,5 +27,5 @@ onMounted(load);
 
 <style scoped>
 .code { color: var(--purple); font-size: 12px; }
-.path { font-family: var(--font-num); color: var(--text-2); }
+.path { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
 </style>

@@ -1,20 +1,30 @@
 <template>
-  <view>
-    <view class="card">
-      <view class="title">成为组局人</view>
-      <view class="muted">面向酒吧在职营销。发布卡座拼局，平台帮你招人，按 ¥{{ yuan(10000) }}/人 结算，告别亏本。</view>
+  <view class="page">
+    <view class="top">
+      <TopBar back />
+      <text class="disp h">你来开局</text>
+      <text class="disp h">我们凑人</text>
+      <text class="p">坐一位，你到手 100 元。</text>
+      <image class="art" src="/static/art/mate-shaker.svg" mode="aspectFit" />
     </view>
-    <view class="card">
-      <view class="label">所在酒吧</view>
-      <picker :range="bars" range-key="name" @change="(e: any) => (barIdx = Number(e.detail.value))">
-        <view class="input">{{ bars[barIdx]?.name || '请选择（没有你的酒吧？联系平台入驻）' }}</view>
-      </picker>
-      <view class="label">真实姓名</view>
-      <input class="input" v-model="realName" placeholder="用于结算打款" />
-      <view class="label">微信号</view>
-      <input class="input" v-model="wechatId" placeholder="方便平台联系" />
+    <view class="form">
+      <view class="field">
+        <text class="label">你在哪家酒吧</text>
+        <picker :range="bars" range-key="name" @change="(e: any) => (barIdx = Number(e.detail.value))">
+          <view class="input" :class="{ ph: barIdx < 0 }">{{ bars[barIdx]?.name || '选一家' }}</view>
+        </picker>
+        <text class="hint">没找到你的店，在「我的」里联系客服入驻。</text>
+      </view>
+      <view class="field">
+        <text class="label">真实姓名</text>
+        <input class="input" v-model="realName" placeholder="结算打款用" />
+      </view>
+      <view class="field">
+        <text class="label">微信号</text>
+        <input class="input" v-model="wechatId" placeholder="选填，方便我们联系你" />
+      </view>
+      <button class="btn submit" :disabled="barIdx < 0 || !realName" @click="submit">提交申请</button>
     </view>
-    <button class="btn submit" :disabled="barIdx < 0 || !realName" @click="submit">提交申请</button>
   </view>
 </template>
 
@@ -23,8 +33,8 @@ import { ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Bar } from '@/api/types';
+import TopBar from '@/components/TopBar.vue';
 import { userStore } from '@/store/user';
-import { yuan } from '@/utils/format';
 
 const bars = ref<Bar[]>([]);
 const barIdx = ref(-1);
@@ -44,8 +54,12 @@ async function submit() {
 </script>
 
 <style lang="scss" scoped>
-.title { font-size: 36rpx; font-weight: 800; margin-bottom: 12rpx; }
-.label { margin: 24rpx 0 12rpx; }
-.input { background: $paper; border-radius: 20rpx; height: 88rpx; line-height: 88rpx; padding: 0 24rpx; color: $text; }
-.submit { margin: 0 24rpx; }
+@import '@/styles/form.scss';
+.page { min-height: 100vh; background: $paper; color: $ink; }
+.top { position: relative; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 60rpx; border-radius: 0 0 60rpx 60rpx; background: $lime; }
+.h { padding: 0 40rpx; font-size: 116rpx; line-height: 1.08; letter-spacing: -4rpx; }
+.p { padding: 18rpx 40rpx 0; font-size: 32rpx; font-weight: 700; }
+.art { position: absolute; right: -30rpx; bottom: -30rpx; width: 290rpx; height: 290rpx; }
+.form { padding: 10rpx 32rpx calc(60rpx + env(safe-area-inset-bottom)); }
+.submit { margin-top: 56rpx; height: 116rpx; line-height: 116rpx; font-size: 44rpx; }
 </style>

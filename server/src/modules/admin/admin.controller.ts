@@ -228,6 +228,16 @@ export class AdminController {
     return res;
   }
 
+  /** 立即重试一笔卡住的退款（平时由定时任务自动重试） */
+  @RequirePerm(Perm.ORDERS_REFUND)
+  @Post('orders/:orderNo/refund/retry')
+  async retryRefund(@Param('orderNo') orderNo: string) {
+    const order = await this.orderRepo.findOneByOrFail({ orderNo });
+    if (order.status !== OrderStatus.REFUNDING) throw new BizException(40012, '该订单不在退款中');
+    await this.orders.processRefund(order.id);
+    return this.orderRepo.findOneByOrFail({ id: order.id });
+  }
+
   // ---------- 售后 ----------
 
   @RequirePerm(Perm.AFTER_SALES_HANDLE)

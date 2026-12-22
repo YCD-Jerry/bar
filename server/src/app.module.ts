@@ -6,6 +6,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import configuration from './config/configuration';
 import { ENTITIES } from './entities';
+import { createDataSource } from './database/data-source';
 import { CommonModule } from './common/common.module';
 import { AuthGuard } from './common/auth.guard';
 import { AuthModule } from './modules/auth/auth.module';
@@ -24,6 +25,7 @@ import { HealthController } from './health.controller';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
     TypeOrmModule.forRootAsync({
+      dataSourceFactory: createDataSource,
       inject: [ConfigService],
       useFactory: (c: ConfigService) =>
         c.get('db.type') === 'better-sqlite3'
@@ -39,6 +41,8 @@ import { HealthController } from './health.controller';
               timezone: '+08:00',
               entities: ENTITIES,
               synchronize: c.get('db.sync'),
+              ...(c.get('db.ssl') ? { ssl: { rejectUnauthorized: true } } : {}),
+              extra: { allowPublicKeyRetrieval: c.get('db.allowPublicKeyRetrieval') },
             },
     }),
     JwtModule.registerAsync({

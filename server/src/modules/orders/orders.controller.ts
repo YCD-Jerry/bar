@@ -5,6 +5,7 @@ import { IsIn, IsInt } from 'class-validator';
 import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 import { CurrentUser, JwtUser, Public } from '../../common/auth.decorators';
+import { publicOrder } from '../../common/public-view';
 import { OrdersService } from './orders.service';
 import { PaymentsService } from '../payments/payments.service';
 
@@ -21,18 +22,18 @@ export class OrdersController {
   constructor(private readonly orders: OrdersService) {}
 
   @Post()
-  create(@CurrentUser() u: JwtUser, @Body() dto: CreateOrderDto) {
-    return this.orders.create(u.sub, dto.partyId);
+  async create(@CurrentUser() u: JwtUser, @Body() dto: CreateOrderDto) {
+    return publicOrder(await this.orders.create(u.sub, dto.partyId));
   }
 
   @Get()
-  mine(@CurrentUser() u: JwtUser) {
-    return this.orders.mine(u.sub);
+  async mine(@CurrentUser() u: JwtUser) {
+    return (await this.orders.mine(u.sub)).map(publicOrder);
   }
 
   @Get(':orderNo')
-  detail(@CurrentUser() u: JwtUser, @Param('orderNo') no: string) {
-    return this.orders.detail(u.sub, no);
+  async detail(@CurrentUser() u: JwtUser, @Param('orderNo') no: string) {
+    return publicOrder(await this.orders.detail(u.sub, no));
   }
 
   @Post(':orderNo/pay')
@@ -41,8 +42,9 @@ export class OrdersController {
   }
 
   @Post(':orderNo/cancel')
-  cancel(@CurrentUser() u: JwtUser, @Param('orderNo') no: string) {
-    return this.orders.cancelByUser(u.sub, no);
+  async cancel(@CurrentUser() u: JwtUser, @Param('orderNo') no: string) {
+    const order = await this.orders.cancelByUser(u.sub, no);
+    return order && publicOrder(order);
   }
 }
 
@@ -71,6 +73,6 @@ export class PaymentNotifyController {
     if (this.payments.providerName !== 'mock' || this.config.get('env') === 'production') throw new ForbiddenException();
     const order = await this.orders.detail(u.sub, no);
     const r = await this.payments.parseNotify({}, JSON.stringify({ orderNo: order.orderNo }));
-    return this.orders.markPaid(r.orderNo, r.tradeNo, r.raw);
+    return publicOrder(await this.orders.markPaid(r.orderNo, r.tradeNo, r.raw));
   }
 }

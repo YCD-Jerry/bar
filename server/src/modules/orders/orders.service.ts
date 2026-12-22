@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, LessThan, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, LessThan, LessThanOrEqual, Repository } from 'typeorm';
 import { Order, Party, User } from '../../entities';
 import { OrderStatus, PartyStatus } from '../../common/enums';
 import { BizException, ErrorCode } from '../../common/biz.exception';
@@ -18,6 +18,7 @@ const ACTIVE_ORDER = [OrderStatus.PENDING, OrderStatus.PAID];
  *  1. 防超卖：用条件 UPDATE（joinedCount < maxPeople）原子占座，不依赖先查后改。
  *  2. 待支付订单 N 分钟内不付款自动释放座位（见 tasks 模块）。
  *  3. 支付回调幂等：只有 pending → paid 才会入账。
+ *  4. 加锁顺序固定为 局 → 用户 → 订单（见 lockParty），否则 MySQL 会死锁。
  */
 @Injectable()
 export class OrdersService {
@@ -34,6 +35,9 @@ export class OrdersService {
   /** 报名：占座 + 创建待支付订单 */
   async create(userId: number, partyId: number) {
     return this.ds.transaction(async (em) => {
+      await this.lockParty(em, partyId);
+      // 再锁住用户这一行，让同一用户的并发报名（连点按钮）排队，否则会重复占座
+      await em.update(User, { id: userId }, { lastActiveAt: new Date() });
       const me = await em.findOneBy(User, { id: userId });
       if (!me || me.banned) throw new BizException(ErrorCode.FORBIDDEN, '账号不可用，请联系客服', 403);
       const party = await em.findOneBy(Party, { id: partyId });
@@ -89,27 +93,31 @@ export class OrdersService {
     return { provider: this.payments.providerName, params };
   }
 
-  /** 支付成功回调（幂等） */
+  /** 支付成功回调（幂等：重复通知不会重复入账，也不会误触发退款） */
   async markPaid(orderNo: string, tradeNo: string, raw: string) {
-    return this.ds.transaction(async (em) => {
+    const { id, late } = await this.ds.transaction(async (em) => {
       const order = await em.findOneBy(Order, { orderNo });
       if (!order) throw new BizException(ErrorCode.ORDER_NOT_FOUND, '订单不存在', 404);
-      const upd = await em.update(Order, { id: order.id, status: OrderStatus.PENDING }, { status: OrderStatus.PAID, paidAt: new Date() });
-      if (!upd.affected) {
-        if (order.status === OrderStatus.PAID) return order; // 重复回调
-        // 已超时取消但用户其实付了钱：直接原路退款，避免吞钱
-        this.logger.warn(`订单 ${orderNo} 状态 ${order.status} 收到支付成功，自动退款`);
+      await this.lockParty(em, order.partyId);
+      const paidAt = new Date();
+      const paid = await em.update(Order, { id: order.id, status: OrderStatus.PENDING }, { status: OrderStatus.PAID, paidAt });
+      if (paid.affected) {
+        await em.increment(Party, { id: order.partyId }, 'paidCount', 1);
+        const party = await em.findOneByOrFail(Party, { id: order.partyId });
         await this.payments.recordPay(em, order, tradeNo, raw);
-        await this.payments.refund(order, '订单已超时关闭，自动退款');
-        await em.update(Order, order.id, { status: OrderStatus.REFUNDED, refundReason: '支付超时自动退款' });
-        return order;
+        await this.ledger.income(em, order, party);
+        return { id: order.id, late: false };
       }
-      await em.increment(Party, { id: order.partyId }, 'paidCount', 1);
-      const party = await em.findOneByOrFail(Party, { id: order.partyId });
-      await this.payments.recordPay(em, order, tradeNo, raw);
-      await this.ledger.income(em, order, party);
-      return em.findOneByOrFail(Order, { id: order.id });
+      // 座位已释放但用户其实付了钱：转入退款，避免吞钱。这笔钱没进营销账本，所以不用冲回
+      const claimed = await em.update(Order, { id: order.id, status: OrderStatus.CANCELLED }, { ...this.startRefund('订单已关闭后才收到付款，自动退款'), paidAt });
+      if (claimed.affected) await this.payments.recordPay(em, order, tradeNo, raw);
+      return { id: order.id, late: !!claimed.affected };
     });
+    if (late) {
+      this.logger.warn(`订单 ${orderNo} 关闭后收到付款，自动退款`);
+      await this.processRefund(id);
+    }
+    return this.orders.findOneByOrFail({ id });
   }
 
   /** 用户取消：待支付直接取消；已支付在截止前可全额退款 */
@@ -130,6 +138,7 @@ export class OrdersService {
   /** 释放座位（待支付取消/超时） */
   async releaseSeat(order: Order, status: OrderStatus, reason: string) {
     return this.ds.transaction(async (em) => {
+      await this.lockParty(em, order.partyId);
       const upd = await em.update(Order, { id: order.id, status: OrderStatus.PENDING }, { status, refundReason: reason });
       if (!upd.affected) return null;
       await this.decrementSeat(em, order.partyId, false);
@@ -137,10 +146,19 @@ export class OrdersService {
     });
   }
 
-  /** 已支付订单退款（用户取消 / 局取消 / 售后） */
+  /** 进入「退款中」要写的字段。refundNextAt 设为现在，进程此刻崩溃也会被定时任务接手 */
+  private startRefund(reason: string) {
+    return { status: OrderStatus.REFUNDING, refundReason: reason.slice(0, 255), refundNextAt: new Date(), refundAttempts: 0, refundAccepted: false, refundError: null };
+  }
+
+  /**
+   * 已支付订单退款（用户取消 / 局取消 / 售后）。
+   * 先把订单置为 refunding，再调支付渠道；只有渠道确认到账才变成 refunded，失败由定时任务重试。
+   */
   async refundOne(order: Order, reason: string, freeSeat: boolean) {
     const claimed = await this.ds.transaction(async (em) => {
-      const upd = await em.update(Order, { id: order.id, status: In([OrderStatus.PAID, OrderStatus.COMPLETED]) }, { status: OrderStatus.REFUNDED, refundReason: reason });
+      await this.lockParty(em, order.partyId);
+      const upd = await em.update(Order, { id: order.id, status: In([OrderStatus.PAID, OrderStatus.COMPLETED]) }, this.startRefund(reason));
       if (!upd.affected) return false;
       const party = await em.findOneByOrFail(Party, { id: order.partyId });
       await this.ledger.reversal(em, order, party);
@@ -148,13 +166,62 @@ export class OrdersService {
       return true;
     });
     if (!claimed) return null;
-    // 调第三方放在事务外；失败需告警人工处理（TODO：退款重试队列）
-    try {
-      await this.payments.refund(order, reason);
-    } catch (e) {
-      this.logger.error(`退款失败 ${order.orderNo}: ${(e as Error).message}`);
-    }
+    await this.processRefund(order.id);
     return this.orders.findOneByOrFail({ id: order.id });
+  }
+
+  /** 处理一笔退款：发起或查询结果。可安全重复调用，不会重复退钱 */
+  async processRefund(orderId: number): Promise<void> {
+    const order = await this.orders.findOneBy({ id: orderId, status: OrderStatus.REFUNDING });
+    if (!order) return;
+    const attempt = order.refundAttempts + 1;
+    // 抢占：同一次只允许一个请求 / 实例处理。间隔 2、4、8… 分钟，最长 6 小时；进程中途退出也会按此时间重试
+    const next = new Date(Date.now() + Math.min(2 ** Math.min(attempt, 10), 360) * 60_000);
+    const claim = await this.orders.update({ id: orderId, status: OrderStatus.REFUNDING, refundAttempts: order.refundAttempts }, { refundAttempts: attempt, refundNextAt: next });
+    if (!claim.affected) return;
+
+    try {
+      const res = await this.payments.refund(order);
+      if (res.status === 'success') {
+        await this.ds.transaction(async (em) => {
+          await this.lockParty(em, order.partyId);
+          const done = await em.update(Order, { id: orderId, status: OrderStatus.REFUNDING }, { status: OrderStatus.REFUNDED, refundAccepted: true, refundNextAt: null, refundError: null });
+          if (done.affected) await this.payments.recordRefund(em, order, res);
+        });
+        return;
+      }
+      if (res.status === 'processing') {
+        await this.orders.update({ id: orderId, status: OrderStatus.REFUNDING }, { refundAccepted: true, refundError: null });
+        return;
+      }
+      // 渠道明确失败（如用户银行卡已注销）：需要人工在商户平台处理，之后继续查询结果
+      await this.failRefund(order, true, `支付渠道退款失败，需人工处理：${res.raw}`);
+    } catch (e) {
+      await this.failRefund(order, order.refundAccepted, (e as Error).message);
+    }
+  }
+
+  private async failRefund(order: Order, refundAccepted: boolean, message: string) {
+    this.logger.error(`退款未完成 ${order.orderNo}: ${message}`);
+    await this.orders.update({ id: order.id, status: OrderStatus.REFUNDING }, { refundAccepted, refundError: message.slice(0, 255) });
+  }
+
+  /** 定时任务：重试到期的退款；并补退「局已取消但订单仍是已支付」的漏网订单（如取消途中进程退出） */
+  async retryRefunds() {
+    const stranded = await this.orders.find({ where: { status: OrderStatus.PAID, party: { status: PartyStatus.CANCELLED } }, take: 100 });
+    for (const o of stranded) await this.refundOne(o, '局已取消', false);
+    const due = await this.orders.find({ where: { status: OrderStatus.REFUNDING, refundNextAt: LessThanOrEqual(new Date()) }, order: { refundNextAt: 'ASC' }, take: 100 });
+    for (const o of due) await this.processRefund(o.id);
+    return stranded.length + due.length;
+  }
+
+  /**
+   * 事务里改订单状态前，先锁住所属的局。
+   * 改 orders.status 会触发外键检查，对局加共享锁；多人同时付款时各持共享锁又都要改局的人数，就会死锁。
+   * 用一次不改变数据的 UPDATE 加锁，MySQL 和 SQLite 都适用。
+   */
+  private lockParty(em: EntityManager, partyId: number) {
+    return em.createQueryBuilder().update(Party).set({ joinedCount: () => 'joinedCount' }).where('id = :id', { id: partyId }).execute();
   }
 
   private async decrementSeat(em: EntityManager, partyId: number, paid: boolean) {
@@ -190,8 +257,9 @@ export class OrdersService {
     return this.orders.find({ where: { partyId, status: In(statuses) }, relations: { user: true }, order: { id: 'ASC' } });
   }
 
-  async completeParty(partyId: number) {
-    await this.orders.update({ partyId, status: OrderStatus.PAID }, { status: OrderStatus.COMPLETED });
+  /** 须在已锁住该局的事务里调用 */
+  async completeParty(em: EntityManager, partyId: number) {
+    await em.update(Order, { partyId, status: OrderStatus.PAID }, { status: OrderStatus.COMPLETED });
   }
 
   findByNo(orderNo: string) {

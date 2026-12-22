@@ -56,4 +56,4 @@ export const post = <T = any>(url: string, body?: unknown) => api<T>('POST', url
 export const put = <T = any>(url: string, body?: unknown) => api<T>('PUT', url, body ?? {});
 
 export const yuan = (fen: number) => `¥${((fen ?? 0) / 100).toFixed(2)}`;
-export const dt = (s?: string | null) => (s ? new Date(s).toLocaleString('zh-CN', { hour12: false }) : '-');
+export const dt = (s?: string | null) => (s ? new Date(s).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' }) : '-');

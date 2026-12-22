@@ -17,7 +17,8 @@ export class TasksService {
       const expired = await this.orders.expirePending();
       const settled = await this.parties.settleDeadlines();
       const finished = await this.parties.finishPast();
-      if (expired + settled + finished) this.logger.log(`超时订单 ${expired}，截止结算 ${settled}，结束 ${finished}`);
+      const refunds = await this.orders.retryRefunds();
+      if (expired + settled + finished + refunds) this.logger.log(`超时订单 ${expired}，截止结算 ${settled}，结束 ${finished}，退款处理 ${refunds}`);
     } catch (e) {
       this.logger.error(e);
     }
