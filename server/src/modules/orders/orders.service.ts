@@ -15,7 +15,7 @@ const ACTIVE_ORDER = [OrderStatus.PENDING, OrderStatus.PAID];
 /**
  * 订单 = 用户在某个局里占一个座位。
  * 关键点：
- *  1. 防超卖：用条件 UPDATE（joinedCount < maxPeople）原子占座，不依赖先查后改。
+ *  1. 防超卖：用条件 UPDATE（joinedCount + offlineCount < maxPeople）原子占座，不依赖先查后改。
  *  2. 待支付订单 N 分钟内不付款自动释放座位（见 tasks 模块）。
  *  3. 支付回调幂等：只有 pending → paid 才会入账。
  *  4. 加锁顺序固定为 局 → 用户 → 订单（见 lockParty），否则 MySQL 会死锁。
@@ -61,14 +61,14 @@ export class OrdersService {
         .createQueryBuilder()
         .update(Party)
         .set({ joinedCount: () => 'joinedCount + 1' })
-        .where('id = :id AND status = :st AND joinedCount < maxPeople', { id: partyId, st: PartyStatus.OPEN })
+        .where('id = :id AND status = :st AND joinedCount + offlineCount < maxPeople', { id: partyId, st: PartyStatus.OPEN })
         .execute();
       if (!res.affected) throw new BizException(ErrorCode.PARTY_FULL, '手慢了，座位已满');
       await em
         .createQueryBuilder()
         .update(Party)
         .set({ status: PartyStatus.FULL })
-        .where('id = :id AND status = :st AND joinedCount >= maxPeople', { id: partyId, st: PartyStatus.OPEN })
+        .where('id = :id AND status = :st AND joinedCount + offlineCount >= maxPeople', { id: partyId, st: PartyStatus.OPEN })
         .execute();
 
       const fee = this.config.get<number>('pricing.organizerFeePerHead') ?? 0;
@@ -249,7 +249,7 @@ export class OrdersService {
       .createQueryBuilder()
       .update(Party)
       .set({ status: PartyStatus.OPEN })
-      .where('id = :id AND status = :st AND joinedCount < maxPeople', { id: partyId, st: PartyStatus.FULL })
+      .where('id = :id AND status = :st AND joinedCount + offlineCount < maxPeople', { id: partyId, st: PartyStatus.FULL })
       .execute();
   }
 

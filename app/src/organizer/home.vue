@@ -9,10 +9,11 @@
       </view>
       <image class="art" src="/static/art/mate-shaker.svg" mode="aspectFit" />
     </view>
-    <view class="facts">
+    <view class="facts" @click="more">
       <view class="fact"><text class="f-l">{{ t('可提现') }}</text><text class="disp f-v">¥{{ yuan(earn.available) }}</text></view>
       <view class="fact"><text class="f-l">{{ t('已提现') }}</text><text class="disp f-v">¥{{ yuan(earn.withdrawn) }}</text></view>
     </view>
+    <view v-if="earn.parties.length" class="more" @click="more"><text>{{ t('每一桌到手多少') }}</text><image class="more-i" src="/static/art/i-go.svg" mode="aspectFit" /></view>
     <button class="btn create" @click="create">{{ t('发新局') }}</button>
 
     <template v-if="list.length">
@@ -32,20 +33,21 @@ import { t } from '@/utils/i18n';
 import { ref } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
-import type { Party } from '@/api/types';
+import type { Earnings, Party } from '@/api/types';
 import Mate from '@/components/Mate.vue';
 import PartyCard from '@/components/PartyCard.vue';
 import TopBar from '@/components/TopBar.vue';
 import { yuan } from '@/utils/format';
 
 const list = ref<Party[]>([]);
-const earn = ref({ pending: 0, available: 0, withdrawn: 0 });
+const earn = ref<Earnings>({ pending: 0, available: 0, withdrawn: 0, parties: [] });
 const loaded = ref(false);
 
 onShow(async () => {
   [list.value, earn.value] = await Promise.all([api.myParties(), api.earnings()]);
   loaded.value = true;
 });
+const more = () => uni.navigateTo({ url: '/organizer/earnings' });
 const create = () => uni.navigateTo({ url: '/organizer/create' });
 </script>
 
@@ -60,6 +62,8 @@ const create = () => uni.navigateTo({ url: '/organizer/create' });
 .fact { box-sizing: border-box; width: calc(50% - 10rpx); padding: 26rpx 32rpx; border-radius: 44rpx; background: $white; display: flex; flex-direction: column; }
 .f-l { font-size: 26rpx; font-weight: 700; opacity: .6; }
 .f-v { font-size: 48rpx; line-height: 1.25; }
+.more { display: flex; align-items: center; justify-content: space-between; margin: 20rpx 24rpx 0; padding: 30rpx 32rpx; border-radius: 44rpx; background: $white; font-size: 32rpx; font-weight: 800; }
+.more-i { width: 32rpx; height: 32rpx; }
 .create { margin: 24rpx 24rpx 0; height: 116rpx; line-height: 116rpx; font-size: 44rpx; }
 .sec { display: block; padding: 48rpx 36rpx 26rpx; font-size: 48rpx; }
 .none { display: flex; flex-direction: column; align-items: center; padding: 70rpx 0; }

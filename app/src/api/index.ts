@@ -1,5 +1,5 @@
 import { http, request } from './request';
-import type { Bar, Order, Party, User } from './types';
+import type { Bar, Earnings, Order, Party, User } from './types';
 
 /** 所有后端接口集中在这里，页面只调这里的函数 */
 export const api = {
@@ -38,11 +38,13 @@ export const api = {
   pricing: () => http.get<{ quote: number; quoteMax: number; serviceFee: number }>('/organizer/pricing'),
   myParties: () => http.get<Party[]>('/organizer/parties'),
   createParty: (body: Record<string, any>) => http.post<Party>('/organizer/parties', body),
+  updateParty: (id: number, body: Record<string, any>) => http.put<Party>(`/organizer/parties/${id}`, body),
+  setOffline: (id: number, count: number) => http.put<Party>(`/organizer/parties/${id}/offline`, { count }),
   organizerParty: (id: number) => http.get<Party>(`/organizer/parties/${id}`),
   organizerPartyQuietly: (id: number) => request<Party>('GET', `/organizer/parties/${id}`, undefined, { silent: true }),
   confirmParty: (id: number) => http.post<Party>(`/organizer/parties/${id}/confirm`),
   cancelParty: (id: number) => http.post<Party>(`/organizer/parties/${id}/cancel`),
   lookupPickup: (id: number, code: string) => http.post<{ orderNo: string; nickname: string; arriveAt: string | null }>(`/organizer/parties/${id}/pickup/lookup`, { code }),
   verifyPickup: (id: number, orderNo: string, code: string) => http.post(`/organizer/parties/${id}/pickup/verify`, { orderNo, code }),
-  earnings: () => http.get<{ pending: number; available: number; withdrawn: number }>('/organizer/earnings'),
+  earnings: () => http.get<Earnings>('/organizer/earnings'),
 };

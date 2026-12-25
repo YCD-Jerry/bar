@@ -5,7 +5,7 @@
       <text class="disp-dyn title">{{ p.title }}</text>
       <text class="when">{{ t('{t} 开场，{s}', { t: when(p.startAt), s: t(PARTY_STATUS[p.status]) }) }}</text>
     </view>
-    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :invite="false" :label="recruiting ? '' : t(PARTY_STATUS[p.status])" />
+    <PartyTable large :joined="p.joinedCount" :offline="p.offlineCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :invite="false" :label="recruiting ? '' : t(PARTY_STATUS[p.status])" />
 
     <view class="sheet">
       <view v-if="p.status !== 'cancelled'" class="even">
@@ -14,6 +14,20 @@
           <text class="disp even-h">{{ evenText }}</text>
           <text class="even-p">{{ t(p.tableCost ? '{n} 人付了款，到手 ¥{m}，成本 ¥{c}' : '{n} 人付了款，到手 ¥{m}', { n: p.paidCount, m: yuan(p.earned), c: yuan(p.tableCost) }) }}</text>
         </view>
+      </view>
+
+      <view v-if="live" class="tools">
+        <!-- #ifdef MP-WEIXIN -->
+        <button class="btn tool" open-type="share">{{ t('叫人来') }}</button>
+        <!-- #endif -->
+        <!-- #ifndef MP-WEIXIN -->
+        <button class="btn tool" @click="copyInvite(p)">{{ t('叫人来') }}</button>
+        <!-- #endif -->
+        <button class="btn tool pale" @click="edit">{{ t('改一改') }}</button>
+      </view>
+      <view v-if="live" class="offline">
+        <view class="col off-l"><text class="strong">{{ t('线下约好的人') }}</text><text class="soft">{{ t('只占座位，不算进成局人数') }}</text></view>
+        <view class="step"><text class="disp op" :class="{ off: !p.offlineCount }" @click="setOffline(-1)">-</text><text class="disp n">{{ p.offlineCount ?? 0 }}</text><text class="disp op" :class="{ off: full }" @click="setOffline(1)">+</text></view>
       </view>
 
       <view v-if="p.status === 'confirmed'" class="pick">
@@ -40,14 +54,13 @@
         <view class="quit" @click="cancel">{{ t('取消这桌，给大家退款') }}</view>
       </view>
     </view>
-    <!-- TODO: 分享卡片（小程序 onShareAppMessage / 生成海报）方便营销转发到微信群 -->
   </view>
 </template>
 
 <script setup lang="ts">
 import { ask, t } from '@/utils/i18n';
 import { computed, ref } from 'vue';
-import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app';
+import { onHide, onLoad, onShareAppMessage, onShow, onUnload } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Party } from '@/api/types';
 import Mate from '@/components/Mate.vue';
@@ -56,9 +69,12 @@ import TopBar from '@/components/TopBar.vue';
 import { dateTime, ORDER_STATUS, PARTY_STATUS, partyTone, when, yuan } from '@/utils/format';
 import { readPickup } from '@/utils/pickup';
 import { say } from '@/utils/screen';
+import { copyInvite, shareCard } from '@/utils/share';
 
 const p = ref<Party>();
 const recruiting = computed(() => ['open', 'full'].includes(p.value!.status));
+const live = computed(() => recruiting.value || p.value!.status === 'confirmed');
+const full = computed(() => p.value!.joinedCount + (p.value!.offlineCount ?? 0) >= p.value!.maxPeople);
 const tone = computed(() => (['cancelled', 'finished'].includes(p.value!.status) ? '#d9dbe2' : partyTone(p.value!.id)));
 const evenText = computed(() => {
   const x = p.value!;
@@ -80,6 +96,22 @@ onShow(() => {
 });
 onHide(stop);
 onUnload(stop);
+
+onShareAppMessage(() => shareCard(p.value!));
+const edit = () => uni.navigateTo({ url: `/organizer/create?id=${id}` });
+let saving = false;
+async function setOffline(step: number) {
+  const count = (p.value!.offlineCount ?? 0) + step;
+  if (saving || count < 0 || (step > 0 && full.value)) return;
+  saving = true;
+  try {
+    p.value = await api.setOffline(id, count);
+  } catch {
+    load(); // 提示已经弹过了，把数字改回真实的
+  } finally {
+    saving = false;
+  }
+}
 
 type Member = NonNullable<Party['members']>[number];
 const waitingCount = computed(() => p.value!.members?.filter((m) => m.arrivedAt && !m.verifiedAt).length ?? 0);
@@ -147,6 +179,14 @@ async function cancel() {
 .even-in { position: relative; display: flex; flex-direction: column; padding: 32rpx 36rpx; }
 .even-h { font-size: 52rpx; line-height: 1.15; }
 .even-p { margin-top: 8rpx; font-size: 28rpx; font-weight: 600; }
+.tools { display: flex; margin-top: 24rpx; }
+.tool { flex: 1; margin: 0; height: 104rpx; line-height: 104rpx; font-size: 38rpx; & + & { margin-left: 16rpx; } }
+.pale { background: $white; color: $ink; }
+.offline { display: flex; align-items: center; margin-top: 24rpx; padding: 26rpx 28rpx 26rpx 34rpx; border-radius: 44rpx; background: $white; }
+.offline .off-l { margin-left: 0; }
+.step { flex: none; display: flex; align-items: center; }
+.op { width: 76rpx; height: 76rpx; line-height: 72rpx; border-radius: 50%; background: $ink; color: $white; text-align: center; font-size: 44rpx; &:active { transform: scale(.9); } &.off { opacity: .2; } }
+.n { min-width: 84rpx; text-align: center; font-size: 56rpx; line-height: 1; }
 .pick { margin-top: 24rpx; padding: 34rpx; border-radius: 44rpx; background: $white; }
 .pick-h { font-size: 46rpx; line-height: 1.2; }
 .pick-r { display: flex; margin-top: 22rpx; }

@@ -30,6 +30,8 @@ export interface Party {
   minPeople: number;
   maxPeople: number;
   joinedCount: number;
+  /** 组局人线下约好的人，只占座 */
+  offlineCount?: number;
   paidCount: number;
   seatsLeft?: number;
   startAt: string;
@@ -40,11 +42,21 @@ export interface Party {
   slots?: string[] | null;
   meetPoint?: string;
   // 仅组局人端
+  contactPhone?: string;
+  contactWechat?: string;
   tableCost?: number;
   organizerPrice?: number;
   earned?: number;
   breakEven?: number | null;
   members?: Array<{ nickname?: string; avatar?: string; gender?: number; orderNo?: string; status?: OrderStatus; phone?: string; arriveAt?: string | null; arrivedAt?: string | null; verifiedAt?: string | null }>;
+}
+
+/** 组局人收入：汇总，加上每一桌挣了多少（分） */
+export interface Earnings {
+  pending: number;
+  available: number;
+  withdrawn: number;
+  parties: Array<{ partyId: number; title: string; status: PartyStatus; income: number; refunded: number; net: number }>;
 }
 
 export interface Order {
