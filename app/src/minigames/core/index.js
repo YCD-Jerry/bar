@@ -6,3 +6,4 @@ export * from './fingerGrab.js';
 export * from './timeBomb.js';
 export * from './undercover.js';
 export * from './party.js';
+export * from './werewolf.js';

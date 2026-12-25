@@ -1,5 +1,5 @@
 <template>
-  <view class="mg-page" :class="[lang, { short: isShort }]" :style="style">
+  <view class="mg-page" :class="[lang, { short: isShort, fixed }]" :style="style">
     <TopBar back :title="t(game.name)"><view class="mg-rules pop" @click="rulesOpen = true">?</view></TopBar>
     <view class="mg-stage"><slot /></view>
     <view class="mg-dock"><slot name="dock" /></view>
@@ -40,15 +40,16 @@ import type { FlashOptions } from '../fx';
 // iPhone SE 这类矮屏放不下整套间距，压一压，保证按钮不用滚就能按到
 const isShort = (screen.h - screen.top - screen.bottom) / screen.w < 1.75;
 
-const props = defineProps<{ id: string }>();
+/** hue 换掉本游戏的底色，例如狼人杀的白天和黑夜；fixed 是内容长的时候只滚中间，按钮留在底下 */
+const props = defineProps<{ id: string; hue?: string; fixed?: boolean }>();
 const all = [...GAMES, ...RANKED_GAMES];
 const game = computed(() => all.find((g) => g.id === props.id) || all[0]);
 const rules = computed<string[]>(() => (content().RULES as Record<string, string[]>)[props.id] || []);
-const style = computed(() => hueStyle(game.value.hue));
+const style = computed(() => hueStyle(props.hue || game.value.hue));
 
 const rulesOpen = ref(false);
 const flashState = ref<FlashOptions | null>(null);
-const flashStyle = computed(() => hueStyle(flashState.value?.hue || game.value.hue));
+const flashStyle = computed(() => hueStyle(flashState.value?.hue || props.hue || game.value.hue));
 let shownAt = 0;
 
 function flash(options: FlashOptions) {

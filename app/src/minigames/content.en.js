@@ -4,6 +4,7 @@
 import { flags } from './quiz-bank.js';
 
 export * from './party.en.js';
+export * from './wolf-text.en.js';
 export { EMOJI_EN as EMOJI_BANK } from './quiz-bank.js';
 export const FLAG_BANK = flags(2);
 
@@ -134,6 +135,14 @@ export const RULES = {
     'Pick a level, then pick truth or dare.',
     "Don't want to? Take a sip and skip it. Nobody has to do anything.",
   ],
+  wolf: [
+    'Wolves are hiding among you. Every night they take someone out. Every day you talk it over and vote.',
+    'Get every wolf out and the good side wins. Lose too many people first and the wolves win.',
+    'Phone as host: at night the phone goes around once. Everyone taps something, so nobody can tell who has a power.',
+    "Someone as host: they don't play. They read the lines on the screen and tap for everyone.",
+    'First time? Set the number of players and go. Every card tells you what to do.',
+    'Know your way around? Turn on pro mode to change roles, sheriff, last words and talk time.',
+  ],
   spy: [
     'Set the number of players and pass the phone around. Everyone checks their own word and keeps it secret.',
     'Most people get the same word (civilians). A few get a similar one (spies). A blank gets nothing.',
@@ -220,6 +229,22 @@ export const EN_UI = {
   发词: 'Deal the words', '我是{m}，看词': "I'm {m}, show me", '记住了，开始': "Got it, let's play", '记住了，传下去': 'Got it, pass it on', 重新开局: 'New game',
   平民赢: 'Civilians win', 卧底赢: 'Spies win', '{m}是{r}': (v) => `${v.m} was a ${low(v.r)}`, '平民是「{a}」，卧底是「{b}」': 'Civilians had "{a}". Spies had "{b}".', 卧底和白板喝: 'Spies and blanks drink', 平民喝: 'Civilians drink',
   '冤枉{m}了，继续': '{m} was innocent. Keep going.', '{m}露馅了，继续': '{m} got caught. Keep going.',
+  // 狼人杀
+  '{n} 号': 'Player {n}', '、': ', ', '大家低头，把手机给': 'Eyes down. Pass the phone to', '确认没人偷看再往下点': "Make sure nobody's looking", '{n} 号的身份': 'Player {n}, you are', '你的同伴：{a}': 'Your pack: {a}', 都选完了: "That's everyone", '把手机放到桌子中间，大家抬头。': 'Put the phone in the middle. Heads up, everyone.',
+  把手机给法官: 'Give the phone to the host', '接下来只有法官能看手机。大字照着念就行。': 'Only the host looks at the phone from here. Read the big lines out loud.', '第 {n} 夜，念出来': 'Night {n}. Read this out', 念出来: 'Read this out', 救了: 'Saved', 用解药: 'Save',
+  先选警长: 'Elect a sheriff', '想当的举手，每人说几句，其他人投票。点选出来的那位。': 'Hands up if you want it. Say your piece, everyone else votes. Tap the winner.', '第 {n} 天，天亮了': 'Day {n}. The sun is up', '昨晚倒下的是 {a}': 'Last night we lost {a}', 昨晚是平安夜: 'A quiet night', '{a}是{r}': '{a}: {r}', '身份先保密，结束再揭晓。': 'Keep the role secret until the end.', '没有人倒下。': "Everyone's still here.",
+  '{a}的警徽给谁？': 'Who gets the badge from {a}?', '{a}是{r}，带走谁？': '{a} is the {r}. Who goes down with them?', 最后说几句: 'Last words', '平票，再说一轮': 'Tied. One more round', '第 {n} 天，轮到': 'Day {n}. Now talking', 暂停: 'Paused', '下一位是 {a}': 'Up next: {a}', 换个方向: 'Go the other way', '不知道说什么？': 'Not sure what to say?', '三二一，一起指': '3, 2, 1, point', 好人赢: 'Good wins', 狼人赢: 'Wolves win',
+  '直觉最准：{a}，夜里猜中 {h} 次狼人': (v) => `Best instincts: ${v.a}, right about a wolf ${v.h === 1 ? 'once' : `${v.h} times`}`, '谁自爆？自爆后马上天黑。': "Who's revealing? Night falls right after.", '只有狼人自己能点。自爆后马上天黑。': 'Wolves only, and only for yourself. Night falls right after.', '点对手。对手是狼人，对手出局，马上天黑；不是，骑士出局。': "Tap who you're challenging. If they're a wolf, they're out and night falls. If not, the Knight is out.", 自爆: 'Reveal', 决斗: 'Duel', 回到牌局: 'Back to the game',
+  '今晚选谁出局？': 'Who goes tonight?', '今晚查谁？': 'Who do you check?', '今晚守谁？': 'Who do you guard?', '你最怀疑谁？': 'Who do you suspect?', 这局: 'This game', 可以这么说: 'Try this', 他们在说什么: 'What are they saying?', 所有人的身份: "Everyone's roles", 狼人自爆: 'A wolf reveals', 骑士决斗: "Knight's duel", '狼人是 {a}': 'The wolves: {a}', 输的那边喝一口: 'Losing side takes a sip', 翻牌了: 'Flipped!', '留在场上，但是没有票了': 'Stays in, but loses the vote',
+  '{a}出局': "{a} is out", 没人出局: 'Nobody goes', 直接天黑: 'Straight to night', '{a}被带走': '{a} goes too', '他不是狼人，不能自爆': "That one's not a wolf", 现在不能决斗: 'No duel right now', '{a}自爆': '{a} is a wolf', '发言停下，马上天黑': 'No more talking. Night falls.', 找对了: 'Got one!', 找错了: 'Wrong one', '{a}是狼人，出局': '{a} was a wolf and is out', '{a}不是狼人，骑士出局': "{a} isn't a wolf. The Knight is out.",
+  同伴: 'Your pack', 同伴选他: 'Pack pick', 今晚谁都没选: 'No one tonight', '狼人今晚选 {a}': "The pack picks {a}", '{a}是狼人': '{a} is a wolf', '{a}是好人': '{a} is good', '今晚守着 {a}': 'Guarding {a}', '你怀疑 {a}': 'You suspect {a}', '同伴选得不一样时，听多数的；一样多，听最后点的。': 'If the pack disagrees, most picks wins. If it ties, the last pick wins.', '就剩你一只狼了，稳住。': "You're the last wolf. Stay cool.", '记住了，白天要不要说，自己决定。': "Remember it. Whether you share it tomorrow is up to you.", '他今晚被狼人选中也没事。': "If the wolves come for them, they'll be fine.", '猜中了，收局的时候会夸你。': "Get it right and you'll get a shout-out at the end.",
+  '他已经出局了，照样念，停三秒再往下。': 'This one is already out. Read it anyway, wait three seconds, move on.', '狼人是 {a}。他们指谁，你点谁。': 'The wolves are {a}. Tap whoever they point at.', '女巫是 {a}。要毒谁，点谁；不毒就不点。': 'The Witch is {a}. Tap who she poisons, or nobody.', '他是 {a}。他指谁，你点谁。': "That's {a}. Tap whoever they point at.", '解药用过了，别告诉她谁倒下。': "Her saving potion is gone. Don't show her who went down.", '今晚没人倒下。': 'Nobody went down tonight.', '倒下的是 {a}，指给她看。': '{a} went down. Point them out to her.', '倒下的是她自己，这次不能救。': "It's her, and she can't save herself.", 昨晚守过: 'Last night', 倒下了: 'Went down', '是狼人，大拇指朝下': 'A wolf. Thumbs down', '是好人，大拇指朝上': 'Good. Thumbs up',
+  '警长的票算一票半。': "The sheriff's vote counts as one and a half.", '其他 {n} 个人投票，点票多的那位。': (v) => `The other ${v.n} vote. Tap whoever gets more.`, '{n} 个人投票，点票最多的。一样多就都点上。': '{n} votes. Tap whoever gets the most. If it ties, tap them all.', 翻过牌: 'Flipped',
+  发牌: 'Deal', '我是{a}，看一眼': "I'm {a}, show me", '记住了，给法官': 'Got it, to the host', 记住了: 'Got it', 就选他: 'That one', '看完了，传下去': 'Done, pass it on', 看完了: 'Done', 天亮了: 'Sunrise', '我是法官，开始': "I'm the host, start", 下一步: 'Next', 公布昨晚: 'Break the news', 就是他: "That's the one", 继续: 'Continue', 带走他: 'Take them', 给他: 'Hand it over', 说完了: 'Done talking', '说完了，投票': 'Time to vote', '说完了，下一位': 'Done, next', 就他出局: 'Vote them out', '平票，没人出局': 'Tied, nobody goes', 原班人马再来: 'Play again', 不选: 'Skip', 没选出来: 'No sheriff', 不带人: 'Hold fire', 撕掉: 'Tear it up', 换人数: 'Change setup',
+  撤回一步: 'Undo', 点错了就退回去: 'Tapped the wrong thing?', 只给法官看: 'Host only', 一局一次: 'Once a game', '查杀、金水、跳，都在这儿': 'Red check, claim, bandwagon...', 结束这局: 'End this game', 回到选人数: 'Back to setup', '结束这局？': 'End this game?', '这局不会留下来。': "You can't pick it up again later.", '第 {n} 天': 'Day {n}', '第 {n} 夜': 'Night {n}',
+  '守卫守 {a}': 'Guard protected {a}', 狼人谁都没选: 'Wolves held back', '狼人选 {a}': 'Wolves picked {a}', '女巫救了 {a}': 'Witch saved {a}', '女巫毒了 {a}': 'Witch poisoned {a}', '预言家查 {a}，是狼人': 'Seer checked {a}: wolf', '预言家查 {a}，是好人': 'Seer checked {a}: good', '倒下的是 {a}': 'Lost {a}', 平安夜: 'Nobody went down', '{a}当警长': '{a} became sheriff', 没选出警长: 'No sheriff', '{a}被投出去': '{a} was voted out', '{a}翻牌，留在场上': '{a} flipped and stayed', '骑士找 {a} 决斗': 'Knight challenged {a}', '{a}带走 {b}': '{a} took {b} down', '{a}没带人': '{a} held fire', '警徽给了 {b}': 'Badge went to {b}', 警徽撕了: 'Badge torn up',
+  上次那局还没打完: "Last game isn't over", 接着打: 'Resume', 有人当法官: 'Someone hosts', 手机当法官: 'Phone hosts', '另找一个人不上场，照着手机念就行。': "One extra person sits out and reads what's on the screen.", '天黑后手机传一圈，每人点一下就行。': 'At night the phone goes around. Everyone taps once.', 专业模式: 'Pro mode', '身份、警长、遗言、时间，都自己定': 'Roles, sheriff, last words, talk time', 身份: 'Roles', 剩下的都是平民: 'Everyone else', '女巫要先知道谁倒下，得有人当法官才能玩。': 'The Witch has to know who went down, so she needs a real host.', 每人发言: 'Talk time', '{n} 秒': '{n} sec', 不限时: 'No limit', 恢复推荐设置: 'Back to recommended',
+  '手机当法官的时候不能有女巫。': "The Witch doesn't work with the phone as host.", '至少要有一只狼。': 'You need at least one wolf.', '狼太多了，要比好人少。': 'Too many wolves. Keep them outnumbered.', '身份太多了，至少留一个平民。': 'Too many roles. Leave room for one villager.',
   // 手速干杯
   杯: 'beers', 秒: 'sec', 快点它: 'Tap the beer', 开始: 'Start', 排行榜: 'Leaderboard', 酒友: 'Guest', '还没人上榜，第一名空着呢。': 'Nobody yet. First place is wide open.', '{n} 杯': (v) => `${v.n} ${v.n === 1 ? 'beer' : 'beers'}`,
   '这手速，今晚你开酒': "Hands like that? You're opening the bottles tonight.", '再来一把，能更快': "Go again. You've got more in you.",

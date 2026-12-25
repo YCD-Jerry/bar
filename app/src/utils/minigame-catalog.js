@@ -10,6 +10,7 @@ export const GAMES = [
   { id: 'dice', group: 'hands', name: '骰盅', en: 'DICE', tag: '经典', players: '2 人起', hue: 'cyan', blurb: '摇一摇，吹牛比大小都能玩' },
   { id: 'number', group: 'hands', name: '数字炸弹', en: 'BOOM', tag: '心跳', players: '3 人起', hue: 'amber', blurb: '范围越猜越小，踩雷的喝' },
   { id: 'fuse', group: 'hands', name: '定时炸弹', en: 'FUSE', tag: '接龙', players: '4 人起', hue: 'coral', blurb: '答完快传，炸在谁手里谁喝' },
+  { id: 'wolf', group: 'talk', name: '狼人杀', en: 'WOLF', tag: '推理', players: '6–12 人', hue: 'amber', blurb: '手机当法官，第一次玩也能开' },
   { id: 'likely', group: 'talk', name: '谁最有可能', en: 'WHO', tag: '指认', players: '4 人起', hue: 'sky', blurb: '倒数三二一，一起指一个人' },
   { id: 'truth', group: 'talk', name: '真心话大冒险', en: 'T / D', tag: '破冰', players: '2 人起', hue: 'violet', blurb: '三档尺度，从破冰到上头' },
   { id: 'dare', group: 'talk', name: '敢不敢', en: 'DARE', tag: '胆量', players: '3 人起', hue: 'orange', blurb: '做到了加注，认罚的全喝' },

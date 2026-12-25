@@ -30,7 +30,7 @@ function face(cx, cy, { s = 1, mood = 'smile', look = [2, 1], gap = 40, blink = 
     tongue: `<path d="M-13 26q13 11 26 0" ${ink}/><path d="M0 31h13v8a6.500 6.500 0 0 1 -13 0z" fill="${C.red}"/>`,
   };
   const g = gap / 2;
-  return `<g transform="translate(${cx} ${cy}) scale(${s})">${eye(-g, mood === 'zen')}${eye(g, mood === 'zen' || mood === 'tongue')}${mouths[mood] || mouths.smile}</g>`;
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">${eye(-g, mood === 'zen')}${eye(g, mood === 'zen' || mood === 'tongue')}${mood === 'none' ? '' : mouths[mood] || mouths.smile}</g>`;
 }
 
 /** 有暗面的形体：shape 是形状标签（不带 fill），暗面用同一形状平移后裁出来。 */
@@ -171,6 +171,31 @@ save('game-wheel', 240, 240, `<g transform="translate(14 22) scale(.53)">${disc}
 save('bottle', 160, 440, `${solid(path('M56 10h48v110q44 26 44 84v196a32 32 0 0 1 -32 32h-72a32 32 0 0 1 -32 -32v-196q0 -58 44 -84z'), '#18b56b', '#0b7a45', -14, 0)}<rect x="50" y="4" width="60" height="38" rx="12" fill="${C.red}"/><rect x="12" y="236" width="136" height="124" fill="#fff"/><path d="M36 190q4 -30 20 -42" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".6"/>${face(80, 288, { s: 1.15, mood: 'wow', look: [0, -4] })}`);
 
 save('game-sign', 240, 240, `${solid(el('rect', 'x="22" y="12" width="196" height="108" rx="26" transform="rotate(-5 120 66)"'), '#fff', '#dfe3ec', 0, -10)}<g transform="rotate(-5 120 66)" fill="${C.ink}"><path d="M52 44h54v14h-54zM52 72h36v14h-36z"/>${burst(166, 66, 16, 32, 8, C.red)}</g><path d="M62 118l10 50M178 108l-6 60" stroke="${C.ink}" stroke-width="13" stroke-linecap="round"/>${at(38, 96, 0.82, M.fizz({ mood: 'laugh', look: [0, -4] }))}`);
+
+// ---------------------------------------------------------------- 狼人杀的身份（200×210）。不用酒搭子的造型，免得和玩家头像混
+const before = uid; // 编号用完还回去，后面的图不用跟着全部重画
+const tiara = (x, y, s, fill = C.yellow) => `<path d="M0 34l-4 -34l20 15l14 -23l14 23l20 -15l-4 34z" transform="translate(${x} ${y}) scale(${s})" fill="${fill}" stroke="${fill}" stroke-width="6" stroke-linejoin="round"/>`;
+const wolfHead = (fur, shade, muzzle, f, more = '') => `<path d="M34 92l-8 -78q34 10 52 44zM166 92l8 -78q-34 10 -52 44z" fill="${shade}"/><path d="M42 74l-4 -40q16 8 26 24zM158 74l4 -40q-16 8 -26 24z" fill="${C.pink}"/>${solid(path('M100 38c46 0 72 28 74 66l22 22l-24 4l10 24l-28 -4c-12 24 -32 38 -54 38s-42 -14 -54 -38l-28 4l10 -24l-24 -4l22 -22c2 -38 28 -66 74 -66z'), fur, shade, -10, -8)}<ellipse cx="100" cy="140" rx="42" ry="33" fill="${muzzle}"/><path d="M86 118h28q-2 16 -14 16t-14 -16z" fill="${C.ink}"/>${face(100, 88, { gap: 54, mood: 'none', ...f })}<path d="M74 144q26 18 52 0" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M80 148l4 14l8 -10zM120 148l-4 14l-8 -10z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${more}`;
+const R = {
+  wolf: () => wolfHead('#8d86b8', '#655d93', '#d9d5f0', { look: [3, 1] }),
+  king: () => wolfHead('#e2574c', '#b0352c', '#ffd9cf', { look: [-3, 1] }, tiara(66, 8, 1.1)),
+  white: () => wolfHead('#ffffff', '#c3cbe0', '#e8ecf7', { look: [0, -3] }, burst(100, 40, 10, 25, 5, C.red)),
+  villager: () => `${solid(path('M100 56c50 0 78 34 78 78s-30 62 -78 62s-78 -18 -78 -62s28 -78 78 -78z'), '#f0b36b', '#cf8a3e')}${face(100, 124, { mood: 'smile' })}<ellipse cx="100" cy="72" rx="96" ry="19" fill="#f5c93b"/><path d="M50 68q2 -56 50 -56t50 56q-50 16 -100 0z" fill="#ffe07a"/><path d="M50 58q50 16 100 0v12q-50 14 -100 0z" fill="${C.red}"/>`,
+  seer: () => `<path d="M46 168h108l14 34h-136z" fill="#f5a800" stroke="#f5a800" stroke-width="8" stroke-linejoin="round"/><path d="M44 170h112v12h-112z" fill="${C.yellow}"/>${solid(el('circle', 'cx="100" cy="94" r="82"'), '#8f6bff', '#5f34e0')}<path d="M40 76a64 64 0 0 1 30 -36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".75"/>${burst(150, 50, 6, 17, 4, C.yellow)}${burst(52, 132, 4, 11, 4, '#fff')}${face(100, 92, { mood: 'wow', look: [0, -3] })}`,
+  witch: () => `${solid(path('M74 78h52v28c34 12 52 34 52 58c0 26 -20 36 -44 36h-68c-24 0 -44 -10 -44 -36c0 -24 18 -46 52 -58z'), '#4fd08a', '#1f9a5c', -12, -4)}<circle cx="46" cy="172" r="7" fill="#fff" opacity=".6"/><circle cx="60" cy="184" r="4" fill="#fff" opacity=".6"/>${face(100, 138, { mood: 'smirk', look: [3, 0] })}<ellipse cx="100" cy="82" rx="78" ry="15" fill="#46289e"/><path d="M58 78q22 -40 26 -74q36 -4 66 30l-24 -4q8 26 16 48q-42 14 -84 0z" fill="#5f34e0"/><path d="M60 66q40 14 78 0l4 12q-42 14 -86 0z" fill="${C.yellow}"/>`,
+  hunter: () => `${solid(path('M100 50c48 0 76 32 76 76s-28 72 -76 72s-76 -28 -76 -72s28 -76 76 -76z'), '#a9693c', '#7d4622')}<path d="M34 150q66 40 132 0q-10 48 -66 48t-66 -48z" fill="#e2b27c"/>${face(100, 120, { mood: 'flat', look: [4, 0] })}<path d="M160 60q8 -44 34 -52q2 40 -20 62z" fill="${C.red}"/><path d="M8 84q92 -34 184 0q-8 14 -30 12q-62 -18 -124 0q-22 2 -30 -12z" fill="#0b7a45"/><path d="M46 76q4 -56 54 -56t54 56q-54 -18 -108 0z" fill="#18a45c"/>`,
+  guard: () => `${solid(path('M100 8q36 26 84 24v66c0 52 -38 86 -84 106c-46 -20 -84 -54 -84 -106v-66q48 2 84 -24z'), '#4aa3ff', '#1d6fe0', -12, -6)}<path d="M100 34q26 18 60 18v46c0 38 -26 62 -60 78c-34 -16 -60 -40 -60 -78v-46q34 0 60 -18z" fill="#fff"/><path d="M100 34q26 18 60 18v46h-60zM100 98v78c-34 -16 -60 -40 -60 -78z" fill="#bfe0ff"/>${face(100, 100, { mood: 'flat', look: [0, 1] })}`,
+  idiot: () => `<path d="M100 66c-18 -44 -58 -54 -84 -36c14 6 16 30 14 58zM100 66c18 -44 58 -54 84 -36c-14 6 -16 30 -14 58z" fill="${C.pink}"/><path d="M66 74q8 -52 34 -68q26 16 34 68z" fill="${C.yellow}"/><circle cx="17" cy="33" r="13" fill="${C.yellow}"/><circle cx="183" cy="33" r="13" fill="${C.yellow}"/><circle cx="100" cy="15" r="13" fill="${C.pink}"/>${solid(path('M100 60c46 0 74 28 74 70s-28 68 -74 68s-74 -26 -74 -68s28 -70 74 -70z'), '#ffb3d1', '#f57fae')}<path d="M28 98q72 -44 144 0l-2 -22q-70 -36 -140 0z" fill="#d6307a"/><circle cx="54" cy="150" r="11" fill="${C.pink}"/><circle cx="146" cy="150" r="11" fill="${C.pink}"/>${face(100, 126, { mood: 'tongue' })}`,
+  knight: () => `<path d="M108 40q-4 -36 42 -36q36 4 40 60q-22 -26 -44 -14z" fill="${C.red}"/>${solid(path('M100 26c46 0 72 32 72 76v62c0 24 -30 38 -72 38s-72 -14 -72 -38v-62c0 -44 26 -76 72 -76z'), '#d5dbe8', '#98a3bb', -14, 0)}<path d="M36 86h128v40h-128z" fill="${C.ink}" stroke="${C.ink}" stroke-width="12" stroke-linejoin="round"/>${face(100, 108, { mood: 'none', gap: 50, look: [2, 0] })}<g stroke="#7a86a1" stroke-width="7" stroke-linecap="round"><path d="M74 152v28M100 152v32M126 152v28"/></g><path d="M50 62q12 -18 32 -24" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>`,
+};
+for (const [k, draw] of Object.entries(R)) save(`role-${k}`, 200, 210, draw());
+const moonShape = path('M128 12a92 92 0 1 0 64 134a78 78 0 0 1 -64 -134z');
+const moon = (f = {}) => `${solid(moonShape, C.yellow, '#f5a800', -8, -8)}${face(66, 118, { s: 0.95, gap: 40, mood: 'smile', ...f })}`;
+save('moon', 220, 220, `${moon({ mood: 'zen' })}${burst(168, 52, 6, 17, 4, '#fff')}${burst(196, 92, 4, 10, 4, '#fff')}`);
+save('sun', 220, 220, `${burst(110, 110, 80, 106, 12, '#ff8a1f')}${solid(el('circle', 'cx="110" cy="110" r="70"'), '#fff', '#ffe9a8')}${face(110, 104, { s: 1.15, mood: 'laugh' })}`);
+save('badge', 200, 200, `${burst(100, 100, 46, 88, 5, '#f5a800')}${burst(96, 95, 44, 84, 5, C.yellow)}${face(97, 94, { s: 0.8, gap: 36, mood: 'grin' })}`);
+save('game-wolf', 240, 240, `<circle cx="172" cy="66" r="58" fill="${C.yellow}"/><circle cx="188" cy="50" r="9" fill="#f5a800"/><circle cx="162" cy="34" r="6" fill="#f5a800"/>${at(26, 62, 0.86, R.wolf(), -5)}`);
+uid = before;
 
 // ---------------------------------------------------------------- 其他场景
 save('ticket', 220, 180, `<g transform="rotate(-9 110 90)">${solid(path('M26 30h168a14 14 0 0 1 14 14v24a22 22 0 0 0 0 44v24a14 14 0 0 1 -14 14h-168a14 14 0 0 1 -14 -14v-24a22 22 0 0 0 0 -44v-24a14 14 0 0 1 14 -14z'), '#fff', '#ffe58a', 0, -10)}<path d="M154 46v88" stroke="${C.ink}" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/>${face(88, 82, { s: 1.05, mood: 'smile' })}</g>`);
