@@ -37,7 +37,7 @@ export function tServer(message: string): string {
 const TITLES: Record<string, string> = {
   'pages/index/index': '今晚组局', 'pages/map/map': '酒鬼地图', 'pages/games/games': '游戏厅', 'pages/mine/mine': '我的', 'pages/settings/settings': '设置',
   'pages/login/login': '登录', 'pages/party/detail': '局详情', 'pages/bar/detail': '酒吧', 'pages/order/list': '我的订单', 'pages/order/detail': '订单详情',
-  'organizer/home': '组局人工作台', 'organizer/apply': '成为组局人', 'organizer/create': '发新局', 'organizer/detail': '局管理',
+  'organizer/home': '组局人工作台', 'organizer/apply': '成为组局人', 'organizer/create': '发新局', 'organizer/detail': '局管理', 'organizer/earnings': '每桌收入',
   'minigames/grab': '抓手指', 'minigames/dice': '骰盅', 'minigames/number': '数字炸弹', 'minigames/fuse': '定时炸弹', 'minigames/truth': '真心话大冒险', 'minigames/spy': '谁是卧底', 'minigames/cheers': '手速干杯',
   'minigames/likely': '谁最有可能', 'minigames/dare': '敢不敢', 'minigames/garden': '逛三园', 'minigames/riddle': '脑筋急转弯', 'minigames/emoji': '表情猜词', 'minigames/flag': '猜国旗', 'minigames/boss': '听我的', 'minigames/wheel': '大转盘', 'minigames/sign': '举牌',
 };

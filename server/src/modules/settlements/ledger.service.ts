@@ -36,7 +36,26 @@ export class LedgerService {
       .groupBy('l.status')
       .getRawMany<{ status: LedgerStatus; total: string }>();
     const get = (s: LedgerStatus) => Number(rows.find((r) => r.status === s)?.total ?? 0);
-    const recent = await this.ledger.find({ where: { organizerId }, order: { id: 'DESC' }, take: 50 });
-    return { pending: get(LedgerStatus.PENDING), available: get(LedgerStatus.AVAILABLE), withdrawn: get(LedgerStatus.WITHDRAWN), recent };
+    return { pending: get(LedgerStatus.PENDING), available: get(LedgerStatus.AVAILABLE), withdrawn: get(LedgerStatus.WITHDRAWN) };
+  }
+
+  /** 收入明细：按局合计，最近的在前。组局人关心的是每一桌挣了多少 */
+  async byParty(organizerId: number) {
+    const rows = await this.ledger
+      .createQueryBuilder('l')
+      .innerJoin(Party, 'p', 'p.id = l.partyId')
+      .select('l.partyId', 'partyId')
+      .addSelect('p.title', 'title')
+      .addSelect('p.status', 'status')
+      .addSelect('SUM(CASE WHEN l.amount > 0 THEN l.amount ELSE 0 END)', 'income')
+      .addSelect('SUM(CASE WHEN l.amount < 0 THEN -l.amount ELSE 0 END)', 'refunded')
+      .where('l.organizerId = :organizerId', { organizerId })
+      .groupBy('l.partyId')
+      .addGroupBy('p.title')
+      .addGroupBy('p.status')
+      .orderBy('MAX(p.startAt)', 'DESC')
+      .limit(100)
+      .getRawMany();
+    return rows.map((r) => ({ partyId: Number(r.partyId), title: r.title as string, status: r.status as PartyStatus, income: Number(r.income), refunded: Number(r.refunded), net: Number(r.income) - Number(r.refunded) }));
   }
 }

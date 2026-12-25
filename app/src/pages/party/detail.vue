@@ -5,7 +5,7 @@
       <text class="disp-dyn title">{{ p.title }}</text>
       <text v-if="p.description" class="desc">{{ p.description }}</text>
     </view>
-    <PartyTable large :joined="p.joinedCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :label="['open', 'full'].includes(p.status) ? '' : t(PARTY_STATUS[p.status])" />
+    <PartyTable large :joined="p.joinedCount" :offline="p.offlineCount" :max="p.maxPeople" :min="p.minPeople" :seed="p.id" :open="p.status === 'open'" :label="['open', 'full'].includes(p.status) ? '' : t(PARTY_STATUS[p.status])" />
 
     <view class="sheet">
       <view class="info">
@@ -19,7 +19,7 @@
       </view>
       <view class="info">
         <view class="ico" style="background: #c6f432"><image src="/static/art/i-sofa.svg" mode="aspectFit" /></view>
-        <view class="col"><text class="strong">{{ t('{type}，最多坐 {n} 人', { type: t(p.tableType), n: p.maxPeople }) }}</text><text class="soft">{{ t('满 {n} 人成局', { n: p.minPeople }) }}</text></view>
+        <view class="col"><text class="strong">{{ t('{type}，最多坐 {n} 人', { type: t(p.tableType), n: p.maxPeople }) }}</text><text class="soft">{{ t(p.offlineCount ? '满 {n} 人成局，另有 {m} 位是组局人自己约的' : '满 {n} 人成局', { n: p.minPeople, m: p.offlineCount ?? 0 }) }}</text></view>
       </view>
 
       <view v-if="p.meetPoint" class="info">
@@ -50,13 +50,14 @@
 import { t } from '@/utils/i18n';
 import { say } from '@/utils/screen';
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad, onShareAppMessage } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Party } from '@/api/types';
 import PartyTable from '@/components/PartyTable.vue';
 import TopBar from '@/components/TopBar.vue';
 import { dateTime, PARTY_STATUS, partyTone, when, where, yuan } from '@/utils/format';
 import { payOrder } from '@/utils/pay';
+import { shareCard } from '@/utils/share';
 import { requireLogin } from '@/store/user';
 import { track } from '@/utils/track';
 
@@ -76,6 +77,7 @@ onLoad((q) => {
   load();
 });
 
+onShareAppMessage(() => shareCard(p.value!));
 const goBar = () => uni.navigateTo({ url: `/pages/bar/detail?id=${p.value!.barId}` });
 
 async function join() {

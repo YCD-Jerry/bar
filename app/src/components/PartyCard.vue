@@ -5,7 +5,7 @@
       <view class="cost"><text class="disp yen">¥</text><text class="disp amt">{{ yuan(party.userPrice) }}</text></view>
     </view>
     <view class="where">{{ party.bar && t('{name}，{district}', { name: party.bar.name, district: t(party.bar.district) }) }}</view>
-    <PartyTable class="table" :joined="party.joinedCount" :max="party.maxPeople" :min="party.minPeople" :seed="party.id" :open="party.status === 'open'" :invite="!organizer" :label="['open', 'full'].includes(party.status) ? '' : t(PARTY_STATUS[party.status])" />
+    <PartyTable class="table" :joined="party.joinedCount" :offline="party.offlineCount" :max="party.maxPeople" :min="party.minPeople" :seed="party.id" :open="party.status === 'open'" :invite="!organizer" :label="['open', 'full'].includes(party.status) ? '' : t(PARTY_STATUS[party.status])" />
     <view class="row foot">
       <text class="when">{{ when(party.startAt) }}</text>
       <text class="status">{{ t(PARTY_STATUS[party.status]) }}</text>

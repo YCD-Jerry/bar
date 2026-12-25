@@ -1,8 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser, JwtUser, Public, Roles } from '../../common/auth.decorators';
 import { UserRole } from '../../common/enums';
-import { ApplyOrganizerDto, CreatePartyDto, ListPartiesDto, PickupCodeDto, VerifyPickupDto } from './parties.dto';
+import { ApplyOrganizerDto, CreatePartyDto, ListPartiesDto, OfflineDto, PickupCodeDto, VerifyPickupDto } from './parties.dto';
 import { PartiesService } from './parties.service';
 
 @ApiTags('C端 · 局')
@@ -56,6 +56,20 @@ export class OrganizerController {
   @Get('parties/:id')
   detail(@CurrentUser() u: JwtUser, @Param('id', ParseIntPipe) id: number) {
     return this.parties.organizerDetail(u.sub, id);
+  }
+
+  /** 改局。有人报名后，客人看着报名的内容（价格、时间、人数、说明）就不能再改 */
+  @Roles(UserRole.ORGANIZER)
+  @Put('parties/:id')
+  update(@CurrentUser() u: JwtUser, @Param('id', ParseIntPipe) id: number, @Body() dto: CreatePartyDto) {
+    return this.parties.update(u.sub, id, dto);
+  }
+
+  /** 线下又约到人、或有人不来了：改占掉的座位数 */
+  @Roles(UserRole.ORGANIZER)
+  @Put('parties/:id/offline')
+  offline(@CurrentUser() u: JwtUser, @Param('id', ParseIntPipe) id: number, @Body() dto: OfflineDto) {
+    return this.parties.setOffline(u.sub, id, dto.count);
   }
 
   /** 扫码或输码：看看是哪位，不改状态 */

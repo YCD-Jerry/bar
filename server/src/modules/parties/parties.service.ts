@@ -65,7 +65,7 @@ export class PartiesService {
 
   /** C 端能看到报价和服务费，看不到卡座成本 */
   private toPublic(p: Party) {
-    return { ...publicParty(p), seatsLeft: p.maxPeople - p.joinedCount };
+    return { ...publicParty(p), seatsLeft: p.maxPeople - p.joinedCount - p.offlineCount };
   }
 
   // ---------------- B 端（组局人） ----------------
@@ -94,11 +94,15 @@ export class PartiesService {
     };
   }
 
-  async create(userId: number, dto: CreatePartyDto) {
-    const org = await this.approvedOrganizer(userId);
+  /** 发局和改局共用的检查，返回可以直接存的字段。改局时传 old，没动过的开场时间不再要求在未来 */
+  private fields(dto: CreatePartyDto, old?: Party) {
+    const { quote: _q, deadlineAt: _d, ...rest } = dto;
     if (dto.minPeople > dto.maxPeople) throw new BadRequestException('最低人数不能大于最多人数');
-    if (dto.startAt.getTime() < Date.now()) throw new BadRequestException('开场时间必须在未来');
-    const deadlineAt = dto.deadlineAt ?? new Date(dto.startAt.getTime() - 2 * 3600_000);
+    const offlineCount = dto.offlineCount ?? old?.offlineCount ?? 0;
+    if (dto.minPeople + offlineCount > dto.maxPeople) throw new BadRequestException('线下的人占太多了，剩下的座位凑不够成局人数');
+    const sameStart = old?.startAt.getTime() === dto.startAt.getTime();
+    if (!sameStart && dto.startAt.getTime() < Date.now()) throw new BadRequestException('开场时间必须在未来');
+    const deadlineAt = dto.deadlineAt ?? (sameStart ? old!.deadlineAt : new Date(dto.startAt.getTime() - 2 * 3600_000));
     if (deadlineAt > dto.startAt) throw new BadRequestException('截止时间不能晚于开场');
     const contactPhone = dto.contactPhone?.trim() ?? '';
     const contactWechat = dto.contactWechat?.trim() ?? '';
@@ -106,28 +110,73 @@ export class PartiesService {
     const slots = [...new Set(dto.slots.map((s) => s.getTime()))].sort((a, b) => a - b);
     // 局在开场 12 小时后自动结束，到店时间要留出余地
     if (slots[0] < deadlineAt.getTime() || slots[slots.length - 1] > dto.startAt.getTime() + 8 * 3600_000) throw new BadRequestException('到店时间要在截止报名之后、开场后 8 小时以内');
-    // 组局人定报价，平台加服务费。两项都存在局上，以后调服务费不影响已发的局
-    const { quote: asked, ...rest } = dto;
-    const { quote: standard, serviceFee, quoteMax } = this.pricing();
-    const quote = asked ?? standard;
-    if (quote > quoteMax) throw new BadRequestException('报价太高了，检查一下是不是多打了一个 0');
-    return this.parties.save(
-      this.parties.create({
-        ...rest,
-        slots: slots.map((s) => new Date(s).toISOString()),
-        meetPoint: dto.meetPoint.trim(),
-        contactPhone,
-        contactWechat,
-        deadlineAt,
-        organizerId: org.id,
-        barId: org.barId,
-        tableType: dto.tableType ?? '卡座',
-        tableCost: dto.tableCost ?? 0,
-        userPrice: quote + serviceFee,
-        organizerPrice: quote,
-        status: PartyStatus.OPEN,
-      }),
-    );
+    return {
+      ...rest,
+      offlineCount,
+      slots: slots.map((s) => new Date(s).toISOString()),
+      meetPoint: dto.meetPoint.trim(),
+      contactPhone,
+      contactWechat,
+      deadlineAt,
+      tableType: dto.tableType ?? old?.tableType ?? '卡座',
+      tableCost: dto.tableCost ?? old?.tableCost ?? 0,
+      description: dto.description ?? null,
+    };
+  }
+
+  /** 组局人定报价，平台加服务费。两项都存在局上，以后调服务费不影响已发的局 */
+  private price(quote: number, serviceFee: number) {
+    if (quote > this.pricing().quoteMax) throw new BadRequestException('报价太高了，检查一下是不是多打了一个 0');
+    return { userPrice: quote + serviceFee, organizerPrice: quote };
+  }
+
+  async create(userId: number, dto: CreatePartyDto) {
+    const org = await this.approvedOrganizer(userId);
+    const { quote, serviceFee } = this.pricing();
+    return this.parties.save(this.parties.create({ ...this.fields(dto), ...this.price(dto.quote ?? quote, serviceFee), organizerId: org.id, barId: org.barId, status: PartyStatus.OPEN }));
+  }
+
+  /** 改局。锁住这一局再看有没有人报名，避免一边有人付款一边改价 */
+  async update(userId: number, id: number, dto: CreatePartyDto) {
+    await this.ownParty(userId, id);
+    return this.parties.manager.transaction(async (em) => {
+      await this.orders.lockParty(em, id);
+      const old = await em.findOneByOrFail(Party, { id });
+      this.assertEditable(old);
+      const next = { ...this.fields(dto, old), ...this.price(dto.quote ?? old.organizerPrice, old.userPrice - old.organizerPrice) };
+      if (old.joinedCount || old.status === PartyStatus.CONFIRMED) {
+        const same = (['title', 'tableType', 'organizerPrice', 'minPeople'] as const).every((k) => old[k] === next[k]) && (old.description ?? '') === (next.description ?? '')
+          && old.startAt.getTime() === next.startAt.getTime() && next.maxPeople <= old.maxPeople && (old.slots ?? []).every((s) => next.slots.includes(s));
+        if (!same) throw new BizException(ErrorCode.PARTY_NOT_JOINABLE, '已经有人报名了，价格、时间、人数和说明不能再改');
+      }
+      if (old.joinedCount + next.offlineCount > next.maxPeople) throw new BadRequestException('座位不够，已经有人报名了');
+      await em.update(Party, { id }, { ...next, status: this.seatStatus(old, next) });
+      return em.findOneByOrFail(Party, { id });
+    });
+  }
+
+  /** 只改线下占座。跟报名走同一把锁，不会超卖 */
+  async setOffline(userId: number, id: number, count: number) {
+    await this.ownParty(userId, id);
+    await this.parties.manager.transaction(async (em) => {
+      await this.orders.lockParty(em, id);
+      const p = await em.findOneByOrFail(Party, { id });
+      this.assertEditable(p);
+      if (p.joinedCount + count > p.maxPeople) throw new BadRequestException('座位不够，已经有人报名了');
+      if (p.status !== PartyStatus.CONFIRMED && p.minPeople + count > p.maxPeople) throw new BadRequestException('线下的人占太多了，剩下的座位凑不够成局人数');
+      await em.update(Party, { id }, { offlineCount: count, status: this.seatStatus(p, { offlineCount: count, maxPeople: p.maxPeople }) });
+    });
+    return this.organizerDetail(userId, id);
+  }
+
+  private assertEditable(p: Party) {
+    if ([PartyStatus.CANCELLED, PartyStatus.FINISHED].includes(p.status)) throw new BadRequestException('这局已经结束或取消，不能改了');
+  }
+
+  /** 招募中和满员由座位数决定，已成局的不动 */
+  private seatStatus(p: Party, next: { offlineCount: number; maxPeople: number }) {
+    if (p.status === PartyStatus.CONFIRMED) return p.status;
+    return p.joinedCount + next.offlineCount >= next.maxPeople ? PartyStatus.FULL : PartyStatus.OPEN;
   }
 
   async mine(userId: number) {
@@ -196,7 +245,7 @@ export class PartiesService {
   }
 
   earnings(userId: number) {
-    return this.approvedOrganizer(userId).then((org) => this.ledger.summary(org.id));
+    return this.approvedOrganizer(userId).then(async (org) => ({ ...(await this.ledger.summary(org.id)), parties: await this.ledger.byParty(org.id) }));
   }
 
   // ---------------- 定时任务调用 ----------------

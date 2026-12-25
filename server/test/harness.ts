@@ -35,7 +35,7 @@ export async function boot() {
     return (await http.post('/api/auth/refresh').set(auth(token)).expect(201)).body.data.token as string;
   };
   const party = async (org: string, minPeople = 1, maxPeople = 5) => {
-    const startAt = new Date(Date.now() + 5 * 3600_000).toISOString();
+    const startAt = new Date(Math.floor(Date.now() / 1000) * 1000 + 5 * 3600_000).toISOString(); // MySQL 的 datetime 只存到秒
     const res = await http.post('/api/organizer/parties').set(auth(org)).send({ title: '测试局', minPeople, maxPeople, tableCost: 30000, startAt, ...arrival(startAt) }).expect(201);
     return res.body.data as Party;
   };

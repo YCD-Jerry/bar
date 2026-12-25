@@ -47,7 +47,11 @@ export class Party extends Base {
   @Column({ type: 'int' })
   maxPeople!: number;
 
-  /** 已占座人数（含待支付），用于防超卖 */
+  /** 组局人在线下已经约好的人，不走平台付款。只占座位，不算进成局人数 */
+  @Column({ type: 'int', default: 0 })
+  offlineCount!: number;
+
+  /** 线上已占座人数（含待支付），加上 offlineCount 不能超过 maxPeople */
   @Column({ type: 'int', default: 0 })
   joinedCount!: number;
 

@@ -3,14 +3,14 @@
   <view class="wrap" :style="{ width: box.w + 'rpx', height: box.h + 'rpx' }">
     <view class="top" :style="topStyle">
       <text class="disp big" :class="{ lg: large }">{{ headline }}</text>
-      <text class="small">{{ t('{a} / {b} 人', { a: joined, b: max }) }}</text>
+      <text class="small">{{ t('{a} / {b} 人', { a: seated, b: max }) }}</text>
     </view>
     <view
-      v-for="(s, i) in seats" :key="i" class="seat" :class="{ vacant: i >= joined, next: i === joined && open && invite }"
+      v-for="(s, i) in seats" :key="i" class="seat" :class="{ vacant: i >= seated, next: i === seated && open && invite }"
       :style="{ left: s.x + 'rpx', top: s.y + 'rpx', width: box.seat + 'rpx', height: box.seat + 'rpx', animationDelay: i * 45 + 'ms' }"
     >
-      <Mate v-if="i < joined" :index="seed + i * 5" :size="box.seat" />
-      <text v-else-if="i === joined && open && invite" class="disp you" :style="{ fontSize: box.seat * (lang === 'zh' ? 0.48 : 0.36) + 'rpx' }">{{ t('你') }}</text>
+      <Mate v-if="i < seated" :index="seed + i * 5" :size="box.seat" />
+      <text v-else-if="i === seated && open && invite" class="disp you" :style="{ fontSize: box.seat * (lang === 'zh' ? 0.48 : 0.36) + 'rpx' }">{{ t('你') }}</text>
     </view>
   </view>
 </template>
@@ -20,8 +20,9 @@ import { lang, t } from '@/utils/i18n';
 import { computed } from 'vue';
 import Mate from './Mate.vue';
 
-const props = withDefaults(defineProps<{ joined: number; max: number; min: number; seed?: number; large?: boolean; open?: boolean; label?: string; invite?: boolean }>(), { seed: 0, large: false, open: true, label: '', invite: true });
+const props = withDefaults(defineProps<{ joined: number; /** 组局人线下约好的人：占座，但不算进成局人数 */ offline?: number; max: number; min: number; seed?: number; large?: boolean; open?: boolean; label?: string; invite?: boolean }>(), { offline: 0, seed: 0, large: false, open: true, label: '', invite: true });
 
+const seated = computed(() => props.joined + props.offline);
 // 座位排在一条跑道形的线上：直边长 L，两端半圆半径 R
 const box = computed(() => {
   const [L, R, full] = props.large ? [250, 158, 116] : [310, 118, 90];
@@ -51,7 +52,7 @@ const headline = computed(() => {
   if (props.label) return props.label; // 已成局、已取消等
   if (!props.open) return t('满座');
   if (props.joined < props.min) return t('差 {n} 人成局', { n: props.min - props.joined });
-  return props.joined < props.max ? t('还剩 {n} 座', { n: props.max - props.joined }) : t('满座');
+  return seated.value < props.max ? t('还剩 {n} 座', { n: props.max - seated.value }) : t('满座');
 });
 </script>
 

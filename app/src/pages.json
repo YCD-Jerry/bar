@@ -18,7 +18,8 @@
         { "path": "home", "style": { "navigationBarTitleText": "组局人工作台", "navigationStyle": "custom" } },
         { "path": "apply", "style": { "navigationBarTitleText": "成为组局人", "navigationStyle": "custom" } },
         { "path": "create", "style": { "navigationBarTitleText": "发布新局", "navigationStyle": "custom" } },
-        { "path": "detail", "style": { "navigationBarTitleText": "局管理", "navigationStyle": "custom" } }
+        { "path": "detail", "style": { "navigationBarTitleText": "局管理", "navigationStyle": "custom" } },
+        { "path": "earnings", "style": { "navigationBarTitleText": "每桌收入", "navigationStyle": "custom" } }
       ]
     },
     {

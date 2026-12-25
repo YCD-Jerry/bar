@@ -115,7 +115,7 @@ users、organizers、bars、parties、orders、payments、ledger_entries、after
 | pages/party/detail | 局详情 + 报名支付 |
 | pages/order/* | 订单列表 / 详情（支付、取消、售后） |
 | pages/bar/detail | 酒吧详情 + 导航 |
-| organizer/*（分包） | 组局人：申请、工作台（收益）、发局、局管理（名单/回本/成局/取消） |
+| organizer/*（分包） | 组局人：申请、工作台（收益）、发局、改局、局管理（名单/回本/成局/取消/线下占座/分享）、每桌收入 |
 
 - 接口全部集中在 `src/api/index.ts`，页面不直接写 URL。
 - 支付统一走 `src/utils/pay.ts`，自动区分 mock / 小程序 / APP。

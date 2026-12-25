@@ -10,6 +10,8 @@ export class CreatePartyDto {
   @IsOptional() @IsInt() @Min(100) @IsDivisibleBy(100) quote?: number;
   @IsInt() @Min(1) @Max(50) minPeople!: number;
   @IsInt() @Min(1) @Max(50) maxPeople!: number;
+  /** 线下已经约好的人，只占座 */
+  @IsOptional() @IsInt() @Min(0) @Max(49) offlineCount?: number;
   @Type(() => Date) @IsDate() startAt!: Date;
   /** 不传默认开场前 2 小时截止 */
   @IsOptional() @Type(() => Date) @IsDate() deadlineAt?: Date;
@@ -20,6 +22,10 @@ export class CreatePartyDto {
   @IsOptional() @Matches(/^(\+?[\d -]{5,19})?$/, { message: '电话号码不对' }) contactPhone?: string;
   @IsOptional() @IsString() @MaxLength(64) contactWechat?: string;
   @IsOptional() @IsString() description?: string;
+}
+
+export class OfflineDto {
+  @IsInt() @Min(0) @Max(49) count!: number;
 }
 
 export class PickupCodeDto {
