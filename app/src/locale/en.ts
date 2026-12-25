@@ -70,6 +70,7 @@ export const EN: Record<string, Entry> = {
   '请描述问题，如到场无座、酒水不符': 'What happened? No seat, wrong drinks...', 收到了: 'Got it', 客服会尽快找你: "We'll get back to you soon",
 
   // 登录
+  '试玩版可以用测试账号：手机号 11 个 1，验证码 6 个 1。': 'Just trying it out? Use the test account: phone number is eleven 1s, code is six 1s.',
   先坐下: 'Pull up', 认识一下: 'a chair', 微信一键登录: 'Continue with WeChat', 或者用手机号: 'or use your phone number', 手机号: 'Phone number', 验证码: 'Code',
   '{n} 秒后重发': 'Resend in {n}s', 发验证码: 'Send code', 登录: 'Log in',
   '登录即同意《用户协议》和《隐私政策》，并确认你已年满 18 周岁。': "By logging in, you agree to the User Agreement and Privacy Policy and confirm that you're 18 or older.",

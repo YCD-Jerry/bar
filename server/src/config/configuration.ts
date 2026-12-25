@@ -1,8 +1,18 @@
+/** 固定验证码的测试管理员。只给开发和测试环境用：验证码写死等于没锁门，所以正式环境配了就不让启动。 */
+function testLogin() {
+  const phone = process.env.TEST_LOGIN_PHONE ?? '';
+  const code = process.env.TEST_LOGIN_CODE ?? '';
+  if (!phone || !code) return null;
+  if (process.env.NODE_ENV === 'production') throw new Error('正式环境不能配置 TEST_LOGIN_PHONE / TEST_LOGIN_CODE，请删掉再启动');
+  return { phone, code };
+}
+
 /**
  * 统一读取环境变量。所有金额单位均为「分」，避免浮点误差。
  */
 export default () => ({
   env: process.env.NODE_ENV ?? 'development',
+  testLogin: testLogin(),
   port: parseInt(process.env.PORT ?? '3000', 10),
   jwt: {
     secret: process.env.JWT_SECRET ?? 'dev-secret',

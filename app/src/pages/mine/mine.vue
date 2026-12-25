@@ -86,6 +86,7 @@ const contact = () => uni.showModal({ title: t('客服售后'), content: t('在�
 .wide { width: 100%; height: 260rpx; }
 .t { display: block; font-size: 48rpx; line-height: 1.1; }
 .wide .t { font-size: 60rpx; }
+.wide .t-p { max-width: 440rpx; line-height: 1.35; }
 .t-p { display: block; margin-top: 12rpx; font-size: 28rpx; font-weight: 600; }
 .t-art { position: absolute; right: 10rpx; bottom: -6rpx; width: 236rpx; height: 210rpx; }
 .wide .t-art { width: 230rpx; height: 230rpx; right: 14rpx; bottom: -24rpx; }

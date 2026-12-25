@@ -15,8 +15,8 @@
     </view>
 
     <view class="sheet">
-      <scroll-view scroll-x :show-scrollbar="false" class="filters">
-        <text v-for="d in districts" :key="d" class="chip" :class="{ on: district === d }" @click="pick(d)">{{ t(d || '全上海') }}</text>
+      <scroll-view scroll-x scroll-with-animation :show-scrollbar="false" class="filters" :scroll-into-view="near">
+        <text v-for="(d, i) in districts" :id="`d${i}`" :key="d" class="chip" :class="{ on: district === d }" @click="pick(d)">{{ t(d || '全上海') }}</text>
       </scroll-view>
       <PartyCard v-for="p in list" :key="p.id" :party="p" />
       <view v-if="!loading && !list.length" class="none">
@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { lang, t } from '@/utils/i18n';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onPullDownRefresh, onShow } from '@dcloudio/uni-app';
 import { api } from '@/api';
 import type { Party } from '@/api/types';
@@ -42,6 +42,8 @@ import TopBar from '@/components/TopBar.vue';
 const crew = ['cherry', 'lemon', '', 'beer', 'berry'];
 const districts = ['', '黄浦', '静安', '徐汇', '长宁', '浦东'];
 const district = ref('');
+/** 点中一个区，就把它前一个滑到最左边，两头藏着的区都会露出来 */
+const near = computed(() => (district.value ? `d${districts.indexOf(district.value) - 1}` : ''));
 const list = ref<Party[]>([]);
 const loading = ref(true);
 
@@ -74,8 +76,9 @@ onPullDownRefresh(load);
 .peek-i { width: 100%; height: 100%; }
 .you { position: absolute; left: 50%; bottom: 92rpx; width: 156rpx; height: 156rpx; margin-left: -78rpx; border-radius: 50%; background: $yellow; color: $ink; display: flex; align-items: center; justify-content: center; font-size: 84rpx; line-height: 1; animation: call 1.600s ease-in-out infinite; &.en { font-size: 62rpx; } }
 .sheet { position: relative; margin-top: -48rpx; padding-top: 34rpx; border-radius: 52rpx 52rpx 0 0; background: $paper; }
-.filters { white-space: nowrap; padding: 0 0 28rpx 24rpx; box-sizing: border-box; }
-.chip { display: inline-block; padding: 16rpx 32rpx; margin-right: 12rpx; border-radius: 999rpx; background: $white; font-size: 28rpx; font-weight: 700; &.on { background: $ink; color: $white; } }
+/* 中文六个区正好一屏放下；英文放不下，左右滑 */
+.filters { white-space: nowrap; }
+.chip { display: inline-block; padding: 18rpx 24rpx; margin: 0 10rpx 28rpx 0; &:first-child { margin-left: 24rpx; } &:last-child { margin-right: 24rpx; } border-radius: 999rpx; background: $white; font-size: 28rpx; font-weight: 700; &.on { background: $ink; color: $white; } }
 .none { display: flex; flex-direction: column; align-items: center; padding: 60rpx 40rpx 100rpx; text-align: center; }
 .none-h { font-size: 52rpx; margin-top: 24rpx; }
 .none-p { margin: 8rpx 0 36rpx; font-weight: 600; opacity: .65; }

@@ -2,6 +2,9 @@ import { createSSRApp } from "vue";
 import App from "./App.vue";
 import { localizeChrome } from "./utils/i18n";
 import { trackPageView } from "./utils/track";
+// #ifdef H5
+import "./utils/drag-scroll";
+// #endif
 
 export function createApp() {
   const app = createSSRApp(App);
