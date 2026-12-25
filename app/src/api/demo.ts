@@ -25,16 +25,34 @@ const parties: Party[] = /*#__PURE__*/ (() => [
   party(6, bar(2, '示例酒吧 B', '静安'), '下班先喝一杯', 7, 6, 8, 0, '精酿畅饮两小时，不劝酒。'),
   party(7, bar(3, '示例酒吧 C', '徐汇'), '生日局求捧场', 3, 8, 12, 1, '寿星请蛋糕，来的都是朋友。'),
   party(8, bar(4, '示例酒吧 D', '长宁'), '骰子高手桌', 8, 6, 8, 2, '会玩吹牛的来，输了不许赖。'),
+  party(9, bar(5, '示例酒吧 E', '浦东'), '江边吹吹风', 2, 4, 6, 1, '露台位，看得到对岸，聊天为主。'),
 ])();
-const user: User = { id: 3, nickname: '演示用户', phone: '138****0000', role: 'user', organizer: null } as User;
+/** 试玩版的测试管理员：手机号 11 个 1，验证码 6 个 1。进去就是一个用了一阵子的账号，有订单，组局人工作台也开着。 */
+const ADMIN = { phone: '1'.repeat(11), code: '1'.repeat(6), token: 'demo-admin' };
+const user: User = {} as User;
 const orders: Order[] = [];
+const demoOrder = (id: number, p: Party, more: Partial<Order>): Order => ({ id, orderNo: `DEMO${1000 + id}`, partyId: p.id, party: p, amount: p.userPrice, arriveAt: p.startAt, arrivedAt: null, verifiedAt: null, status: 'pending', payExpireAt: at(0, 23), paidAt: null, refundReason: null, ...more });
+/** 换成哪个账号。刷新页面后内存会清空，所以每次打开都按本机存的登录状态再来一遍。 */
+function signIn(token: string) {
+  const admin = token === ADMIN.token;
+  Object.assign(user, admin
+    ? { id: 2, nickname: '管理员', phone: '111****1111', role: 'admin', organizer: { id: 1, status: 'approved', barId: 1 } }
+    : { id: 3, nickname: '演示用户', phone: '138****0000', role: 'user', organizer: null });
+  const past = (p: Party, days: number, status: Party['status']): Party => ({ ...p, startAt: at(days, 22), deadlineAt: at(days, 20), status });
+  orders.splice(0, orders.length, ...(admin ? [
+    demoOrder(3, parties[1], { status: 'paid', paidAt: at(-1, 21) }),
+    demoOrder(2, past(parties[2], -6, 'finished'), { status: 'completed', paidAt: at(-8, 20), arrivedAt: at(-6, 22), verifiedAt: at(-6, 22) }),
+    demoOrder(1, past(parties[3], -13, 'cancelled'), { status: 'refunded', paidAt: at(-14, 20) }),
+  ] : []));
+}
 /** 示例局的英文版。真实的局是组局人自己写的，写什么显示什么，不翻译。 */
 const DEMO_EN: Record<string, string> = {
-  '示例酒吧 A': 'Sample Bar A', '示例酒吧 B': 'Sample Bar B', '示例酒吧 C': 'Sample Bar C', '示例酒吧 D': 'Sample Bar D', '示例路 88 号': '88 Sample Rd',
+  '示例酒吧 A': 'Sample Bar A', '示例酒吧 B': 'Sample Bar B', '示例酒吧 C': 'Sample Bar C', '示例酒吧 D': 'Sample Bar D', '示例酒吧 E': 'Sample Bar E', '示例路 88 号': '88 Sample Rd',
   周末电音局: 'Techno Weekend', '含 1 瓶洋酒和果盘，男女不限。': 'One bottle and a fruit platter included. Everyone welcome.',
   下班先喝一杯: 'After-work Beers', '精酿畅饮两小时，不劝酒。': 'Two hours of all-you-can-drink craft beer. Go at your own pace.',
   生日局求捧场: 'Birthday Table', '寿星请蛋糕，来的都是朋友。': "Cake's on the birthday host. Come make friends.",
-  正门内服务台旁: 'By the front desk', 骰子高手桌: "Liar's Dice Pros", '会玩吹牛的来，输了不许赖。': 'Know how to bluff? Sit down. No sore losers.', 演示用户: 'Demo Guest',
+  江边吹吹风: 'Riverside Breeze', '露台位，看得到对岸，聊天为主。': 'Terrace seats with a view across the river. Mostly just talking.',
+  正门内服务台旁: 'By the front desk', 骰子高手桌: "Liar's Dice Pros", '会玩吹牛的来，输了不许赖。': 'Know how to bluff? Sit down. No sore losers.', 演示用户: 'Demo Guest', 管理员: 'Admin',
 };
 const localize = (v: any): any =>
   lang.value === 'zh' ? v
@@ -79,12 +97,21 @@ function demoOrganizer(what: string, id?: string, act?: string, data?: Record<st
 
 export function demoRequest(method: string, url: string, data?: Record<string, any>): Promise<unknown> {
   const [, a, b, c] = url.split('/');
+  if (!user.id) signIn(uni.getStorageSync('zuju_token'));
   if (a === 'organizer') return wait(demoOrganizer(b, c, url.split('/')[4], data));
   if (a === 'bars') {
     const all = parties.map((p) => p.bar!);
     return wait(b && b !== 'map' ? { ...all.find((x) => x.id === Number(b)), parties: parties.filter((p) => p.barId === Number(b) && ['open', 'full'].includes(p.status)) } : all);
   }
-  if (a === 'auth') return wait(b === 'sms' && c === 'send' ? { sent: true, devCode: '000000' } : { token: 'demo', user });
+  if (a === 'auth') {
+    const admin = data?.phone === ADMIN.phone;
+    const code = admin ? ADMIN.code : '000000';
+    if (c === 'send') return wait({ sent: true, devCode: code });
+    if (b === 'sms' && data?.code !== code) return Promise.reject(new Error('验证码错误或已过期'));
+    const token = admin ? ADMIN.token : 'demo';
+    signIn(token);
+    return wait({ token, user });
+  }
   if (a === 'users') {
     if (method === 'PUT') Object.assign(user, data);
     return wait({ ...user });

@@ -1,4 +1,4 @@
-import { IsMobilePhone, IsOptional, IsString, Length } from 'class-validator';
+import { IsOptional, IsString, Length, Matches } from 'class-validator';
 
 export class WxLoginDto {
   /** wx.login() 拿到的 code */
@@ -9,13 +9,14 @@ export class WxLoginDto {
   @IsOptional() @IsString() avatar?: string;
 }
 
+/** 这里只看是不是 11 位，号段由 SmsService 查，因为测试账号的号码不是真号段 */
 export class SmsSendDto {
-  @IsMobilePhone('zh-CN')
+  @Matches(/^1\d{10}$/)
   phone!: string;
 }
 
 export class SmsLoginDto {
-  @IsMobilePhone('zh-CN')
+  @Matches(/^1\d{10}$/)
   phone!: string;
 
   @Length(6, 6)

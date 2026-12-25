@@ -20,6 +20,7 @@
         <view class="send" :class="{ off: cd > 0 }" @click="send">{{ cd > 0 ? t('{n} 秒后重发', { n: cd }) : t('发验证码') }}</view>
       </view>
       <button class="btn big" :disabled="phone.length !== 11 || code.length !== 6" @click="smsLogin">{{ t('登录') }}</button>
+      <text v-if="demo" class="agree">{{ t('试玩版可以用测试账号：手机号 11 个 1，验证码 6 个 1。') }}</text>
       <text class="agree">{{ t('登录即同意《用户协议》和《隐私政策》，并确认你已年满 18 周岁。') }}</text>
     </view>
   </view>
@@ -34,6 +35,7 @@ import TopBar from '@/components/TopBar.vue';
 import { userStore } from '@/store/user';
 import { wechatLogin } from '@/utils/login';
 
+const demo = !!import.meta.env.VITE_DEMO;
 const phone = ref('');
 const code = ref('');
 const cd = ref(0);

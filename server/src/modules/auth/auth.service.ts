@@ -3,6 +3,8 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../entities';
+import { UserRole } from '../../common/enums';
+import { AdminRole } from '../../common/permissions';
 import { WechatClient } from './wechat.client';
 import { SmsService } from './sms.service';
 
@@ -45,7 +47,7 @@ export class AuthService {
   async loginBySms(phone: string, code: string) {
     await this.sms.verify(phone, code);
     let user = await this.users.findOne({ where: { phone } });
-    if (!user) user = await this.users.save(this.users.create({ phone, nickname: `酒友${phone.slice(-4)}` }));
+    if (!user) user = await this.users.save(this.users.create({ phone, nickname: `酒友${phone.slice(-4)}`, ...(this.sms.isTest(phone) && { nickname: '测试管理员', role: UserRole.ADMIN, adminRole: AdminRole.SUPER }) }));
     return this.issue(user);
   }
 

@@ -24,7 +24,13 @@ export class ApiError extends Error {
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export function request<T = any>(method: Method, url: string, data?: Record<string, any>, opts: { silent?: boolean } = {}): Promise<T> {
-  if (import.meta.env.VITE_DEMO) return demoRequest(method, url, data) as Promise<T>; // 演示版：不连后端
+  if (import.meta.env.VITE_DEMO) {
+    // 演示版：不连后端
+    return demoRequest(method, url, data).catch((e: Error) => {
+      say(tServer(e.message), { art: 'mate-peanut' });
+      throw e;
+    }) as Promise<T>;
+  }
   return new Promise((resolve, reject) => {
     const token = tokenStore.get();
     uni.request({
