@@ -88,15 +88,7 @@ import { Refresh } from '@element-plus/icons-vue';
 import { get, session, yuan as yuan2 } from '@/api/http';
 import { cssVar, initChart } from '@/charts';
 import { mateOf } from '@/mates';
-
-const PAGE_NAME: Record<string, string> = {
-  'pages/index/index': '首页', 'pages/map/map': '酒鬼地图', 'pages/games/games': '小游戏', 'pages/mine/mine': '我的',
-  'pages/party/detail': '局详情', 'pages/bar/detail': '酒吧详情', 'pages/order/list': '我的订单', 'pages/order/detail': '订单详情',
-  'pages/login/login': '登录', 'organizer/home': '组局人工作台', 'organizer/create': '发布新局', 'organizer/detail': '局管理（组局人）', 'organizer/apply': '申请组局人',
-};
-const EVENT_NAME: Record<string, string> = {
-  app_launch: '启动应用', page_view: '页面访问', game_play: '玩小游戏', map_marker_tap: '地图点酒吧', join_click: '点击报名', share: '分享',
-};
+import { EVENT_NAME, PAGE_NAME, PLAT } from '@/utils';
 
 const days = ref(7);
 const ov = ref<any>(null);
@@ -108,7 +100,6 @@ const trendEl = ref<HTMLElement>();
 const moneyEl = ref<HTMLElement>();
 const charts: ECharts[] = [];
 
-const PLAT: Record<string, string> = { 'mp-weixin': '微信小程序', app: 'APP', h5: '手机网页', web: '网页' };
 const yuan = (fen: number) => yuan2(fen).replace(/\.00$/, '');
 const share = (v: number, all: number[]) => `${(v / Math.max(1, ...all)) * 100}%`;
 const stats = computed(() => {
@@ -203,5 +194,6 @@ p { margin: 0; }
 .bar-t small { font-size: 13px; font-weight: 600; color: #6d6e79; }
 .bar { height: 14px; margin-top: 4px; border-radius: 4px; background: var(--paper); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--blue); }
+@media (max-width: 640px) { .hero, .todo { min-height: 0; padding: 22px; } .hero { padding-bottom: 96px; } .hero-art { width: 120px; } .chart { height: 240px; } }
 @media (max-width: 1200px) { .heroes, .row, .row.half { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); row-gap: 18px; } }
 </style>

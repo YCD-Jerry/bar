@@ -2,7 +2,9 @@ import { ElMessage } from 'element-plus';
 import { reactive } from 'vue';
 
 const BASE = (import.meta.env.VITE_API_BASE as string) || '/api';
-const TOKEN = 'zuju_admin_token';
+/** 试用版：不连后端，数据来自 demo.ts */
+export const DEMO = !!import.meta.env.VITE_DEMO;
+const TOKEN = DEMO ? 'zuju_admin_demo' : 'zuju_admin_token';
 
 export interface AdminMe {
   id: number;
@@ -30,7 +32,8 @@ export const session = reactive({
   },
 });
 
-export async function api<T = any>(method: string, url: string, body?: unknown, query?: Record<string, unknown>): Promise<T> {
+async function send(method: string, url: string, body?: unknown, query?: Record<string, unknown>): Promise<any> {
+  if (import.meta.env.VITE_DEMO) return (await import('./demo')).demoRequest(method, url, session.token, body, query);
   const qs = query
     ? '?' + new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined && v !== '' && v !== null).map(([k, v]) => [k, String(v)])).toString()
     : '';
@@ -44,6 +47,10 @@ export async function api<T = any>(method: string, url: string, body?: unknown, 
     session.logout();
     location.hash = '#/login';
   }
+  return json;
+}
+export async function api<T = any>(method: string, url: string, body?: unknown, query?: Record<string, unknown>): Promise<T> {
+  const json = await send(method, url, body, query);
   if (json.code !== 0) {
     ElMessage.error(json.message ?? '请求失败');
     throw new Error(json.message);
@@ -56,4 +63,10 @@ export const post = <T = any>(url: string, body?: unknown) => api<T>('POST', url
 export const put = <T = any>(url: string, body?: unknown) => api<T>('PUT', url, body ?? {});
 
 export const yuan = (fen: number) => `¥${((fen ?? 0) / 100).toFixed(2)}`;
-export const dt = (s?: string | null) => (s ? new Date(s).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' }) : '-');
+/** 上海时间，精确到分钟；不是今年的才带年份 */
+export const dt = (s?: string | null) => {
+  if (!s) return '-';
+  const f = (iso: string | number, o: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai', ...o });
+  const year = f(s, { year: 'numeric' }) === f(Date.now(), { year: 'numeric' }) ? undefined : 'numeric';
+  return f(s, { year, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+};

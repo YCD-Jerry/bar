@@ -52,6 +52,7 @@ npm run dev:mp-weixin   # 用「微信开发者工具」导入 app/dist/dev/mp-w
 cd ../admin
 npm install
 npm run dev             # http://localhost:5174 ，用管理员手机号 13800000000 登录
+npm run build:demo      # 不用后端的后台试用版，输出在 admin/dist-demo，数据是编的
 ```
 
 开发环境短信验证码会直接在接口返回（`devCode`），登录页会自动填上；支付走模拟支付（`PAY_PROVIDER=mock`）。

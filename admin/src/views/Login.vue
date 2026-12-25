@@ -16,7 +16,8 @@
           </div>
           <el-button type="primary" size="large" native-type="submit" class="go" :loading="loading">登录</el-button>
         </el-form>
-        <p class="tip">仅限已任命的管理员。首个超级管理员由 <code>npm run seed</code> 创建。</p>
+        <p v-if="DEMO" class="tip">这是试用版，数据都是编的，随便点，刷新就复原。手机号 11 个 1，验证码 6 个 1，已经帮你填好了。</p>
+        <p v-else class="tip">仅限已任命的管理员。首个超级管理员由 <code>npm run seed</code> 创建。</p>
       </div>
     </div>
   </div>
@@ -26,14 +27,14 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Iphone, Lock } from '@element-plus/icons-vue';
-import { post, session } from '@/api/http';
+import { DEMO, post, session } from '@/api/http';
 import { mateOf } from '@/mates';
 
 const crew = [1, 0, 2, 6, 5];
 
 const router = useRouter();
-const phone = ref('');
-const code = ref('');
+const phone = ref(DEMO ? '1'.repeat(11) : '');
+const code = ref(DEMO ? '1'.repeat(6) : '');
 const cd = ref(0);
 const loading = ref(false);
 

@@ -102,3 +102,8 @@ html, body, #app { margin: 0; height: 100%; background: var(--paper); color: var
 .el-table__empty-text { font-weight: 700; }
 .empty { color: var(--mute); text-align: center; padding: 40px 0; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* 固定在右边的操作列要盖住滑过来的表头 */
+.el-table th.el-table-fixed-column--right { background: var(--card) !important; }
+
+.el-dialog, .el-message-box { max-width: calc(100vw - 24px); }

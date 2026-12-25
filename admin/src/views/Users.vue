@@ -5,13 +5,13 @@
     </div>
     <el-table :data="list" stripe>
       <el-table-column prop="id" label="ID" width="70" />
-      <el-table-column label="昵称"><template #default="{ row }"><span class="u"><i :style="{ background: mateOf(row.id).bg }"><img :src="mateOf(row.id).src" alt="" /></i>{{ row.nickname }}</span></template></el-table-column>
-      <el-table-column prop="phone" label="手机号" />
+      <el-table-column label="昵称" min-width="130"><template #default="{ row }"><span class="u"><i :style="{ background: mateOf(row.id).bg }"><img :src="mateOf(row.id).src" alt="" /></i>{{ row.nickname }}</span></template></el-table-column>
+      <el-table-column prop="phone" label="手机号" min-width="130" />
       <el-table-column label="角色" width="110"><template #default="{ row }"><span class="badge" :data-hue="ROLE[row.role][1]">{{ ROLE[row.role][0] }}</span></template></el-table-column>
-      <el-table-column label="注册时间" width="170"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
-      <el-table-column label="最近活跃" width="170"><template #default="{ row }">{{ dt(row.lastActiveAt) }}</template></el-table-column>
+      <el-table-column label="注册时间" width="130"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
+      <el-table-column label="最近活跃" width="130"><template #default="{ row }">{{ dt(row.lastActiveAt) }}</template></el-table-column>
       <el-table-column label="状态" width="80"><template #default="{ row }"><span class="badge" :data-hue="row.banned ? 'red' : 'gray'">{{ row.banned ? '封禁' : '正常' }}</span></template></el-table-column>
-      <el-table-column label="操作" width="160">
+      <el-table-column label="操作" width="120" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="open(row.id)">详情</el-button>
           <el-button v-if="session.can('users:manage') && row.role !== 'admin'" link :type="row.banned ? 'success' : 'danger'" @click="ban(row)">{{ row.banned ? '解封' : '封禁' }}</el-button>
@@ -20,7 +20,7 @@
     </el-table>
     <el-pagination layout="total, prev, pager, next" :total="total" :page-size="20" @current-change="load" />
 
-    <el-drawer v-model="drawer" title="用户详情" size="55%">
+    <el-drawer v-model="drawer" title="用户详情" size="min(760px, 100%)">
       <template v-if="d">
         <el-descriptions :column="2" border>
           <el-descriptions-item label="昵称">{{ d.user.nickname }}</el-descriptions-item>
@@ -33,16 +33,16 @@
         <h4>订单</h4>
         <el-table :data="d.orders" size="small">
           <el-table-column prop="orderNo" label="订单号" width="210" />
-          <el-table-column label="局"><template #default="{ row }">{{ row.party?.title }}</template></el-table-column>
+          <el-table-column label="局" min-width="130"><template #default="{ row }">{{ row.party?.title }}</template></el-table-column>
           <el-table-column label="金额" width="90"><template #default="{ row }">{{ yuan(row.amount) }}</template></el-table-column>
           <el-table-column label="状态" width="100"><template #default="{ row }"><span class="badge" :data-hue="ORDER_STATUS[row.status][1]">{{ ORDER_STATUS[row.status][0] }}</span></template></el-table-column>
         </el-table>
         <h4>最近使用记录</h4>
         <el-table :data="d.recentEvents" size="small">
-          <el-table-column label="时间" width="170"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
-          <el-table-column prop="event" label="事件" width="130" />
-          <el-table-column prop="page" label="页面" />
-          <el-table-column prop="platform" label="平台" width="100" />
+          <el-table-column label="时间" width="130"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
+          <el-table-column label="事件" width="130"><template #default="{ row }">{{ EVENT_NAME[row.event] ?? row.event }}</template></el-table-column>
+          <el-table-column label="页面" min-width="130"><template #default="{ row }">{{ PAGE_NAME[row.page] ?? row.page }}</template></el-table-column>
+          <el-table-column label="平台" width="100"><template #default="{ row }">{{ PLAT[row.platform] ?? row.platform }}</template></el-table-column>
         </el-table>
       </template>
     </el-drawer>
@@ -54,7 +54,7 @@ import { onMounted, ref } from 'vue';
 import { ElMessageBox } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 import { dt, get, put, session, yuan } from '@/api/http';
-import { ORDER_STATUS } from '@/utils';
+import { EVENT_NAME, ORDER_STATUS, PAGE_NAME, PLAT } from '@/utils';
 import { mateOf } from '@/mates';
 
 const ROLE: Record<string, [string, string]> = { user: ['用户', 'gray'], organizer: ['组局人', 'blue'], admin: ['管理员', 'pink'] };
