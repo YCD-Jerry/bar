@@ -30,6 +30,7 @@
         { "path": "number", "style": { "navigationBarTitleText": "数字炸弹", "navigationStyle": "custom" } },
         { "path": "fuse", "style": { "navigationBarTitleText": "定时炸弹", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
         { "path": "truth", "style": { "navigationBarTitleText": "真心话大冒险", "navigationStyle": "custom", "navigationBarTextStyle": "white" } },
+        { "path": "wolf", "style": { "navigationBarTitleText": "狼人杀", "navigationStyle": "custom" } },
         { "path": "spy", "style": { "navigationBarTitleText": "谁是卧底", "navigationStyle": "custom" } },
         { "path": "cheers", "style": { "navigationBarTitleText": "手速干杯", "navigationStyle": "custom" } },
         { "path": "likely", "style": { "navigationBarTitleText": "谁最有可能", "navigationStyle": "custom" } },
