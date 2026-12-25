@@ -7,21 +7,21 @@
       </el-select>
     </div>
     <el-table :data="list" stripe>
-      <el-table-column prop="orderNo" label="订单号" width="236" />
-      <el-table-column label="用户"><template #default="{ row }">{{ row.user?.nickname }} {{ row.user?.phone }}</template></el-table-column>
-      <el-table-column label="局"><template #default="{ row }">{{ row.party?.title }}</template></el-table-column>
+      <el-table-column prop="orderNo" label="订单号" width="180" />
+      <el-table-column label="用户" min-width="130"><template #default="{ row }">{{ row.user?.nickname }}<div class="sub">{{ row.user?.phone }}</div></template></el-table-column>
+      <el-table-column label="局" min-width="130"><template #default="{ row }">{{ row.party?.title }}</template></el-table-column>
       <el-table-column label="实付" width="90"><template #default="{ row }"><span class="num">{{ yuan(row.amount) }}</span></template></el-table-column>
-      <el-table-column label="平台收入" width="90"><template #default="{ row }"><span class="num earn">{{ yuan(row.platformAmount) }}</span></template></el-table-column>
+      <el-table-column label="平台收入" width="84"><template #default="{ row }"><span class="num earn">{{ yuan(row.platformAmount) }}</span></template></el-table-column>
       <el-table-column label="状态" width="100"><template #default="{ row }"><span class="badge" :data-hue="ORDER_STATUS[row.status][1]">{{ ORDER_STATUS[row.status][0] }}</span></template></el-table-column>
-      <el-table-column label="到店" width="190">
+      <el-table-column label="到店" width="150">
         <template #default="{ row }">
           <span v-if="row.verifiedAt">{{ dt(row.verifiedAt) }} 接到</span>
           <span v-else-if="row.arrivedAt">{{ dt(row.arrivedAt) }} 到了，没接到</span>
           <span v-else-if="row.arriveAt">约 {{ dt(row.arriveAt) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="支付时间" width="170"><template #default="{ row }">{{ dt(row.paidAt) }}</template></el-table-column>
-      <el-table-column label="操作" width="80">
+      <el-table-column label="支付时间" width="130"><template #default="{ row }">{{ dt(row.paidAt) }}</template></el-table-column>
+      <el-table-column label="操作" width="80" fixed="right">
         <template #default="{ row }">
           <el-button v-if="session.can('orders:refund') && ['paid', 'completed'].includes(row.status)" link type="danger" @click="refund(row)">退款</el-button>
           <el-tooltip v-if="session.can('orders:refund') && row.status === 'refunding'" :content="row.refundError || '等待支付渠道确认到账，系统会自动查询'">
@@ -63,5 +63,6 @@ onMounted(load);
 </script>
 
 <style scoped>
+.sub { color: var(--mute); font-size: 13px; }
 .earn { color: var(--blue); font-size: 16px; }
 </style>

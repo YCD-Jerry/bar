@@ -8,6 +8,12 @@
           <span>{{ r.meta!.title }}</span>
         </router-link>
       </nav>
+      <label v-if="DEMO" class="try">
+        <span>试用版，换个身份看看</span>
+        <select :value="session.me?.adminRole" @change="actAs(($event.target as HTMLSelectElement).value)">
+          <option v-for="[role, label] in ROLES" :key="role" :value="role">{{ label }}</option>
+        </select>
+      </label>
       <div class="me">
         <div class="avatar" :style="{ background: mate.bg }"><img :src="mate.src" alt="" /></div>
         <div class="who">
@@ -31,11 +37,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, nextTick, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import * as Icons from '@element-plus/icons-vue';
 import { SwitchButton } from '@element-plus/icons-vue';
-import { session } from '@/api/http';
+import { AdminMe, DEMO, get, session } from '@/api/http';
 import { menuRoutes } from '@/router';
 import { mateOf } from '@/mates';
 
@@ -46,6 +52,15 @@ const logout = () => {
   session.logout();
   router.push('/login');
 };
+const ROLES = [['super', '超级管理员'], ['operator', '运营'], ['finance', '财务'], ['support', '客服']];
+/** 试用版：换成另一个角色的管理员，菜单和按钮跟着变 */
+const actAs = async (role: string) => {
+  session.setToken(`demo:${role}`);
+  session.me = await get<AdminMe>('/admin/me');
+  router.push('/');
+};
+// 窄屏的菜单是横着滑的，换页后把当前这项滑出来
+watch(() => route.path, () => nextTick(() => document.querySelector('.nav .on')?.scrollIntoView({ block: 'nearest', inline: 'center' })), { flush: 'post', immediate: true });
 const mate = computed(() => mateOf(session.me?.id ?? 0));
 const today = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
 </script>
@@ -59,6 +74,9 @@ const today = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'nume
 .item:hover { background: rgba(17, 17, 20, .08); }
 .item.on { color: #fff; background: var(--ink); }
 .item:focus-visible, .out:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.try { margin-top: 12px; padding: 0 6px; font-size: 13px; font-weight: 700; }
+.try select { width: 100%; height: 44px; margin-top: 6px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.try select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .me { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px; border-radius: 26px; background: #fff; }
 .avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; }
 .avatar img { width: 34px; height: 34px; }
@@ -74,5 +92,14 @@ const today = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'nume
 .rise-enter-active, .rise-leave-active { transition: opacity .16s, transform .16s; }
 .rise-enter-from { opacity: 0; transform: translateY(8px); }
 .rise-leave-to { opacity: 0; }
-@media (max-width: 900px) { .shell { flex-direction: column; } .aside { width: auto; margin: 10px 10px 0; padding: 14px; } .logo { padding: 0 8px 10px; font-size: 26px; } .nav { flex-direction: row; } .item { white-space: nowrap; } .main { padding: 20px 14px 40px; } }
+@media (max-width: 900px) {
+  .shell { flex-direction: column; }
+  .aside { width: auto; margin: 10px 10px 0; padding: 14px; border-radius: 28px; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; }
+  .logo { padding: 0 0 0 8px; font-size: 26px; }
+  .nav { grid-area: 2 / 1 / 3 / 4; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .item { flex: none; white-space: nowrap; }
+  .try { margin: 0; padding: 0; } .try span { display: none; } .try select { margin: 0; }
+  .me { margin: 0; padding: 4px; } .avatar, .who { display: none; } .out { width: 36px; height: 36px; }
+  .main { padding: 20px 14px 40px; } .head { flex-wrap: wrap; } .head h1 { font-size: 36px; }
+}
 </style>

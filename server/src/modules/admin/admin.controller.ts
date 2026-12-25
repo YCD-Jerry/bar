@@ -242,8 +242,12 @@ export class AdminController {
 
   @RequirePerm(Perm.AFTER_SALES_HANDLE)
   @Get('after-sales')
-  listAfterSales(@Query('status') status?: AfterSaleStatus) {
-    return this.afterSales.find({ where: status ? { status } : {}, order: { id: 'DESC' } });
+  async listAfterSales(@Query('status') status?: AfterSaleStatus) {
+    const list = await this.afterSales.find({ where: status ? { status } : {}, order: { id: 'DESC' } });
+    // 带上订单、客人、局和局头，客服不用再去别的页面拼线索
+    const orders = await this.orderRepo.find({ where: { id: In([...new Set(list.map((t) => t.orderId)), 0]) }, relations: { user: true, party: { bar: true, organizer: { user: true } } } });
+    const byId = new Map(orders.map((o) => [o.id, o]));
+    return list.map((t) => ({ ...t, order: byId.get(t.orderId) ?? null }));
   }
 
   @RequirePerm(Perm.AFTER_SALES_HANDLE)

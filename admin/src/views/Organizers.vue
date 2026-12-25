@@ -7,12 +7,12 @@
     </el-radio-group></div>
     <el-table :data="list" stripe>
       <el-table-column prop="id" label="ID" width="70" />
-      <el-table-column prop="realName" label="姓名" />
-      <el-table-column label="手机号"><template #default="{ row }">{{ row.user?.phone }}</template></el-table-column>
-      <el-table-column prop="wechatId" label="微信号" />
-      <el-table-column label="所属酒吧"><template #default="{ row }">{{ row.bar?.name }}</template></el-table-column>
-      <el-table-column label="申请时间" width="170"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
-      <el-table-column label="操作" width="160">
+      <el-table-column prop="realName" label="姓名" min-width="130" />
+      <el-table-column label="手机号" min-width="130"><template #default="{ row }">{{ row.user?.phone }}</template></el-table-column>
+      <el-table-column prop="wechatId" label="微信号" min-width="130" />
+      <el-table-column label="所属酒吧" min-width="130"><template #default="{ row }">{{ row.bar?.name }}</template></el-table-column>
+      <el-table-column label="申请时间" width="130"><template #default="{ row }">{{ dt(row.createdAt) }}</template></el-table-column>
+      <el-table-column label="操作" width="120" fixed="right">
         <template #default="{ row }">
           <el-button v-if="row.status !== 'approved'" link type="success" @click="review(row, true)">通过</el-button>
           <el-button v-if="row.status !== 'rejected'" link type="danger" @click="review(row, false)">{{ row.status === 'approved' ? '取消资格' : '拒绝' }}</el-button>

@@ -1,7 +1,8 @@
 /** 到店接人：选到店时间 → 付款看联系方式 → 我到了 → 动态码核验（PRD T05、T07、T08、T09） */
 import { arrival, auth, boot } from './harness';
-import { Order, Party } from '../src/entities';
-import { PartyStatus } from '../src/common/enums';
+import { Order, Party, User } from '../src/entities';
+import { PartyStatus, UserRole } from '../src/common/enums';
+import { AdminRole } from '../src/common/permissions';
 import { OrdersService } from '../src/modules/orders/orders.service';
 
 describe('到店接人', () => {
@@ -129,6 +130,11 @@ describe('到店接人', () => {
     expect(members.map((m: { orderNo: string }) => m.orderNo)).toEqual([b.no, a.no]); // 等着的在前，接到的在后
     // 接到之后仍可申请售后
     await post('/after-sales', a.token, { orderNo: a.no, category: 'other', content: '现场超员' }).expect(201);
+    // 客服打开工单就能看到是谁、哪一局、哪位组局人、几点接到的
+    const cs = await t.login();
+    await t.ds.getRepository(User).update({ id: cs.user.id }, { role: UserRole.ADMIN, adminRole: AdminRole.SUPPORT });
+    const [ticket] = (await get('/admin/after-sales?status=open', cs.token).expect(200)).body.data;
+    expect(ticket.order).toMatchObject({ orderNo: a.no, verifiedAt: expect.any(String), user: { phone: expect.any(String) }, party: { id: p.id, bar: { name: expect.any(String) }, organizer: { realName: expect.any(String) } } });
   });
 
   it('退款中的订单不能再核验', async () => {

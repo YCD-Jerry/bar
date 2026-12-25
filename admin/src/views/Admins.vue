@@ -16,8 +16,8 @@
       <div class="panel-title">当前管理员</div>
       <el-table :data="list">
         <el-table-column prop="id" label="用户ID" width="80" />
-        <el-table-column prop="nickname" label="昵称" />
-        <el-table-column prop="phone" label="手机号" />
+        <el-table-column prop="nickname" label="昵称" min-width="130" />
+        <el-table-column prop="phone" label="手机号" min-width="130" />
         <el-table-column label="角色" width="180">
           <template #default="{ row }">
             <el-select :model-value="row.adminRole" size="small" :disabled="row.id === session.me?.id" @change="(v: string) => assign(row.id, v)">
@@ -25,7 +25,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="90">
+        <el-table-column label="操作" width="90" fixed="right">
           <template #default="{ row }"><el-button v-if="row.id !== session.me?.id" link type="danger" @click="assign(row.id, null)">撤销</el-button></template>
         </el-table-column>
       </el-table>
@@ -35,7 +35,7 @@
       <div class="panel-title">角色权限一览</div>
       <el-table :data="permRows" size="small">
         <el-table-column prop="label" label="权限" width="200" />
-        <el-table-column v-for="r in roles" :key="r.role" :label="r.label" align="center">
+        <el-table-column v-for="r in roles" :key="r.role" :label="r.label" align="center" min-width="130">
           <template #default="{ row }"><span v-if="r.perms.includes(row.perm)" class="dot" :data-hue="HUE[r.role]" /></template>
         </el-table-column>
       </el-table>
@@ -74,6 +74,6 @@ onMounted(load);
 
 <style scoped>
 .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--hue);  }
-.bar { display: flex; gap: 8px; align-items: center; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tip { color: var(--mute); font-size: 12px; }
 </style>
