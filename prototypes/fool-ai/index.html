@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>骗过 AI</title>
+<meta name="claude:search" content="酒桌上玩的你画我猜，一台手机传着玩，2 到 8 人。画一个词，要让朋友看懂，又不能让 AI 猜中。画面是大色块配水果和酒杯小人，AI 是一个紫色机器人。A Chinese party drawing game, like Pictionary, where the AI must not guess the word.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Zuju;src:url(zuju.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#111114;--hue:#5cc8ff;--on:#111114}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--hue);color:var(--on);font:600 16px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow:hidden;transition:background .4s}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,.pop{font-family:Zuju,"PingFang SC",sans-serif;font-weight:700;margin:0;line-height:1.1}
+p{margin:0}
+[hidden]{display:none!important}
+#app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0)}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+header h1{font-size:22px;margin-right:auto}
+.score{background:#fff;color:var(--ink);border-radius:99px;padding:6px 14px;font-size:15px}
+.q{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);font-size:21px}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 16px}
+main::before,main::after{content:"";margin:auto 0}
+footer{flex:none;display:flex;gap:10px;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.btn{flex:1;height:60px;border-radius:99px;background:#fff;color:var(--ink);font:700 22px Zuju,"PingFang SC",sans-serif;white-space:nowrap;transition:transform .12s}
+.btn.main{background:var(--ink);color:#fff}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.35}
+.hint,.note,.draw p{text-wrap:balance}
+.hint{font-size:15px;max-width:20em}
+.big{font-size:clamp(56px,20vw,92px);letter-spacing:-2px}
+.mid{font-size:34px}
+.anim{animation:pop .4s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+
+.stage{position:relative;width:min(100%,340px);margin-bottom:14px}
+.stage .ai{width:52%}
+.crowd{display:flex;flex-wrap:wrap;justify-content:center;margin-top:-10px}
+.crowd img{width:78px;height:78px;margin:0 -4px -6px}
+.step{display:flex;align-items:center;justify-content:center;margin:14px 0 12px}
+.step button{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--ink);font-size:26px;font-weight:900}
+.step b{width:3.1em;font-size:46px;line-height:1}
+.seg{display:inline-flex;align-items:center;padding:4px;border-radius:99px;background:rgba(17,17,20,.14)}
+.seg span{padding:0 6px 0 14px;font-size:15px;font-weight:800}
+.seg div{display:flex}
+.seg button{min-height:44px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:800}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.note{margin-top:12px;background:#fff;color:var(--ink);border-radius:18px;padding:10px 16px;font-size:14px;max-width:340px}
+.who{width:200px;height:200px}
+
+.cards{width:min(100%,360px);display:grid;gap:10px;margin:18px 0 0}
+.card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink);border-radius:24px;padding:12px 22px;min-height:76px;text-align:left}
+.card:active{transform:scale(.97)}
+.card span{font-size:14px;color:#6b6b76}
+.card b{font:700 30px/1.1 Zuju,"PingFang SC",sans-serif}
+.own{padding:8px 8px 8px 22px}
+.own input{flex:1;font:600 17px "PingFang SC",sans-serif;border:0;background:none;height:52px;color:var(--ink);outline:0}
+.own:focus-within{outline:3px solid var(--ink)}
+.own button{height:52px;padding:0 18px;border-radius:99px;background:var(--ink);color:#fff}
+.own button:disabled{opacity:.25}
+
+.top{width:min(100%,440px,calc(100dvh - 292px));display:flex;align-items:end;justify-content:space-between;margin-bottom:8px;flex:none}
+.top b{font-size:34px}
+.word{font-size:15px;line-height:1.3;text-align:left}
+.clock{font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.clock.hot{color:#d3260a}
+.sheet{width:min(100%,440px,calc(100dvh - 292px));aspect-ratio:1;background:#fff;border-radius:28px;overflow:hidden;position:relative;flex:none}
+.sheet canvas{width:100%;height:100%;display:block}
+.draw canvas{touch-action:none;cursor:crosshair}
+.draw p{position:absolute;inset:0;display:grid;place-items:center;color:#8a8a96;pointer-events:none;padding:30px}
+.tools{width:min(100%,440px);display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex:none}
+.ink{width:44px;height:44px;display:grid;place-items:center}
+.ink i{width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid #fff}
+.ink[aria-pressed=true] i{width:40px;height:40px}
+.tool{height:44px;padding:0 12px;border-radius:99px;background:#fff;color:var(--ink);font-size:15px}
+.show{width:min(100%,400px,calc(100dvh - 300px))}
+
+.end .show{width:min(62%,calc(100dvh - 480px));min-width:150px;border-radius:22px}
+.duo{position:relative;display:flex;justify-content:center;align-items:end;width:100%}
+.duo .ai{width:34%;max-width:140px;margin-left:-26px;margin-bottom:-14px;z-index:1}
+.end h2{font-size:clamp(50px,17vw,78px);letter-spacing:-2px;margin-top:12px}
+.end .do{font-size:20px;font-weight:800}
+.says{width:min(100%,380px);background:#fff;color:var(--ink);border-radius:22px;padding:12px 18px;margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;text-align:left;align-items:baseline}
+.says dt{font-size:14px;color:#6b6b76}
+.says dd{margin:0;font:700 24px/1.25 Zuju,"PingFang SC",sans-serif;overflow-wrap:anywhere}
+.says p{grid-column:1/-1;font-size:15px;margin-top:4px}
+.link{min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.fx{position:fixed;pointer-events:none;z-index:-1}
+.rays{left:50%;top:40%;width:1100px;height:1100px;margin:-550px 0 0 -550px;animation:spin 40s linear infinite}
+.conf{left:0;top:10px;width:100%;height:300px;animation:fall .9s cubic-bezier(.2,.8,.4,1)}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes fall{from{transform:translateY(-300px)}}
+
+.wall{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px;text-align:left}
+.wall li{list-style:none;background:#fff;color:var(--ink);border-radius:22px;overflow:hidden}
+ul.wall{padding:0}
+.wall canvas{width:100%;aspect-ratio:1;display:block}
+.wall div{padding:8px 14px 12px;border-top:4px solid var(--c)}
+.wall b{display:block;font:700 21px/1.2 Zuju,"PingFang SC",sans-serif}
+.wall span{font-size:14px;color:#55555f}
+
+dialog{border:0;padding:24px 22px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:520px;margin:auto auto 0;border-radius:28px 28px 0 0;color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(17,17,20,.6)}
+dialog h2{font-size:30px;margin-bottom:12px}
+dialog ol{margin:0 0 18px;padding-left:1.4em;display:grid;gap:8px;font-size:16px}
+dialog .btn{width:100%}
+@media(max-height:620px){.who{width:140px;height:140px}.crowd img{width:60px;height:60px}.stage .ai{width:38%}.card{min-height:60px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>骗过 AI</h1><span class="score" id="score" hidden></span><claude-share></claude-share><button class="q pop" id="help" aria-label="玩法">?</button></header>
+  <main id="main"></main>
+  <footer id="dock"></footer>
+</div>
+<dialog id="rules">
+  <h2>怎么玩</h2>
+  <ol>
+    <li>轮到谁，谁偷偷挑一个词，60 秒画出来。不许写字和数字。</li>
+    <li>手机亮给全桌。大家商量好，只能喊一个答案，画的人来判。</li>
+    <li>AI 早就看着画猜好了，这时候才揭晓。</li>
+    <li>朋友懂、AI 不懂，才算骗过。AI 猜中，就是 AI 得分。</li>
+  </ol>
+  <p class="hint" style="margin-bottom:16px">诀窍：别画这个词，画只有你们才懂的事。</p>
+  <button class="btn main" id="ok">懂了</button>
+</dialog>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
